@@ -48,13 +48,14 @@ nav span{display:block;font-size:22px;margin-bottom:2px}
   <div class="big" id="total">0 AED</div>
   <div id="dbudget"></div>
  </div>
+ <div class="card"><h3>Bonus savings this month</h3><div id="bonus"></div></div>
  <div class="card">
   <button id="mic" onclick="listen()"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>Tap and speak</button>
   <div class="in"><input id="txt" placeholder="or type: 50 on tea"><button class="add" onclick="send(txt.value)">Add</button></div>
   <div id="status"></div>
  </div>
  <div class="card"><h3>Today's entries</h3><div id="list"></div></div>
- <div class="btns"><button onclick="exportCsv()">Export CSV</button><button onclick="setKey()">API key</button></div>
+ <div class="btns"><button onclick="exportCsv()">Export CSV</button><button onclick="setKey()">API key</button><button onclick="setVoiceKey()">Voice key</button></div>
 </div>
 
 <div class="page" id="p1">
@@ -162,7 +163,29 @@ function render(){
  lines.push('<div class="stat"><span>Vs last month</span><b>'+cmp+'</b></div>');
  if(num('bm')){lines.push('<div class="stat"><span>You can spend per day from now</span><b>'+r0(Math.max(0,num('bm')-spent)/daysLeft)+' AED</b></div>')}
  $('stats').innerHTML=lines.join('');
+ renderBonus(md);
 }
+function renderBonus(md){
+ const bh=JSON.parse(localStorage.getItem('bh')||'{}'),b=num('bd'),t=today();
+ if(b){data.forEach(e=>{if(bh[e.date]===undefined||e.date===t)bh[e.date]=b});localStorage.setItem('bh',JSON.stringify(bh))}
+ const by={};md.forEach(e=>{by[e.date]=(by[e.date]||0)+e.amount});
+ const dates=Object.keys(by).filter(d=>bh[d]).sort();
+ if(!dates.length){$('bonus').innerHTML='<div class="sub">Set a daily budget and add an expense</div>';return}
+ let run=0,saved=0,over=0;
+ const rows=dates.map(d=>{const x=bh[d]-by[d];run+=x;if(x>=0)saved+=x;else over-=x;return{d,x,run}});
+ const pts=[0,...rows.map(o=>o.run)];
+ const hi=Math.max(...pts,0),lo=Math.min(...pts,0),sp=(hi-lo)||1;
+ const y=v=>5+(hi-v)/sp*70;
+ const line=pts.map((v,i)=>(i/(pts.length-1)*300)+','+y(v)).join(' ');
+ const col=n=>n>=0?'#34d399':'#ef4444';
+ const sg=n=>(n>=0?'+':'')+r0(n);
+ $('bonus').innerHTML='<div class="big" style="color:'+col(run)+'">'+sg(run)+' AED</div>'
+ +'<svg viewBox="0 0 300 80" width="100%"><line x1="0" x2="300" y1="'+y(0)+'" y2="'+y(0)+'" stroke="#2a3350"/><polyline fill="none" stroke="'+col(run)+'" stroke-width="3" points="'+line+'"/></svg>'
+ +'<div class="stat"><span>Saved</span><b style="color:#34d399">'+r0(saved)+' AED</b></div>'
+ +'<div class="stat"><span>Overspent</span><b style="color:#ef4444">'+r0(over)+' AED</b></div>'
+ +rows.slice().reverse().map(o=>'<div class="stat"><span>'+new Date(o.d+'T00:00:00').toLocaleDateString('en',{day:'numeric',month:'short'})+' ('+sg(o.x)+')</span><b>'+sg(o.run)+' AED</b></div>').join('');
+}
+function setVoiceKey(){const k=prompt('Paste your OpenAI key');if(k)localStorage.setItem('okey',k.trim())}
 function setKey(){const k=prompt('Paste your Claude API key');if(k)localStorage.setItem('key',k.trim())}
 async function send(text){
  if(!text.trim())return;
@@ -177,20 +200,39 @@ async function send(text){
     messages:[{role:'user',content:text}]})});
   const j=await r.json();
   if(!j.content)throw new Error(j.error?j.error.message:'no reply');
-  const items=JSON.parse(j.content[0].text.replace(/```json|```/g,'').trim());
+  const m=j.content[0].text.match(/\[[\s\S]*\]/);
+  const items=m?JSON.parse(m[0]):[];
   if(!items.length){$('status').textContent='Amount not clear, please say it again.';return}
   items.forEach(i=>data.push({id:Date.now()+Math.random(),date:today(),item:i.item,amount:Number(i.amount),category:CATS.includes(i.category)?i.category:'Other'}));
   save();$('txt').value='';$('status').textContent='Added '+items.length+' item(s) ✓';
  }catch(e){$('status').textContent='Error: '+e.message}
 }
-function listen(){
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){$('status').textContent='Use the keyboard microphone instead.';return}
- const r=new SR();r.lang='hi-IN';
- r.onresult=e=>{const s=e.results[0][0].transcript;$('txt').value=s;send(s)};
- r.onerror=e=>{$('status').textContent='Mic error: '+e.error;$('mic').classList.remove('on')};
- r.onend=()=>$('mic').classList.remove('on');
- r.start();$('mic').classList.add('on');$('status').textContent='Listening...';
+let rec=null;
+async function listen(){
+ if(rec){rec.stop();return}
+ const key=localStorage.getItem('okey');
+ if(!key){setVoiceKey();return}
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  const mr=new MediaRecorder(stream),chunks=[];
+  mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  mr.onstop=async()=>{
+   stream.getTracks().forEach(t=>t.stop());rec=null;$('mic').classList.remove('on');
+   $('status').textContent='Converting voice...';
+   try{
+    const type=mr.mimeType||'audio/mp4';
+    const f=new FormData();
+    f.append('file',new Blob(chunks,{type}),'audio.'+(type.includes('webm')?'webm':'mp4'));
+    f.append('model','gpt-transcribe');
+    const r=await fetch('https://api.openai.com/v1/audio/transcriptions',{method:'POST',headers:{authorization:'Bearer '+key},body:f});
+    const j=await r.json();
+    if(!r.ok)throw new Error(j.error?j.error.message:'voice error');
+    if(!j.text||!j.text.trim()){$('status').textContent='Nothing heard, try again.';return}
+    $('txt').value=j.text;send(j.text);
+   }catch(e){$('status').textContent='Voice error: '+e.message}
+  };
+  rec=mr;mr.start();$('mic').classList.add('on');$('status').textContent='Listening... tap again to stop';
+ }catch(e){$('status').textContent='Mic error: '+e.name}
 }
 function exportCsv(){
  const rows=['date,item,amount,category',...data.map(e=>[e.date,e.item,e.amount,e.category].join(','))];
