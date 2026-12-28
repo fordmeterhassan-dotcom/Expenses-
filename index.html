@@ -1,63 +1,92 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Expenses</title>
+<meta name="apple-mobile-web-app-title" content="Exp Track">
+<meta name="theme-color" content="#0b1220">
+<title>Exp Track</title>
 <style>
-body{font-family:-apple-system,sans-serif;margin:0;padding:16px;background:#f4f4f6}
-.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px}
- h1{margin:0;font-size:38px}
-input,button{font-size:18px;padding:12px;border-radius:10px;border:1px solid #ccc;width:100%;box-sizing:border-box;margin-top:8px}
-button{background:#2563eb;color:#fff;border:0}
-.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}
-#status{color:#666;margin-top:8px}
+*{box-sizing:border-box}
+body{margin:0;padding:18px 16px 40px;font-family:-apple-system,sans-serif;background:#0b1220;color:#e5e7eb}
+.top{display:flex;gap:12px;margin-bottom:14px}
+.box{flex:1;border-radius:20px;padding:16px;background:linear-gradient(135deg,#059669,#064e3b)}
+.box.m{background:linear-gradient(135deg,#2563eb,#1e3a8a)}
+.box small{opacity:.8;font-size:13px}
+.box h2{margin:6px 0 0;font-size:28px}
+.card{background:#141c2e;border-radius:20px;padding:16px;margin-bottom:14px}
+#mic{width:110px;height:110px;border-radius:50%;border:0;display:block;margin:6px auto 10px;font-size:46px;background:linear-gradient(135deg,#f59e0b,#d97706);box-shadow:0 0 0 8px #f59e0b33}
+#mic.on{background:#ef4444;box-shadow:0 0 0 14px #ef444455}
+.row2{display:flex;gap:8px}
+input{flex:1;font-size:17px;padding:13px;border-radius:12px;border:1px solid #26324d;background:#0b1220;color:#fff;min-width:0}
+button.b{font-size:17px;padding:13px 18px;border-radius:12px;border:0;background:#2563eb;color:#fff}
+#status{text-align:center;color:#9ca3af;margin-top:10px;min-height:20px;font-size:14px}
+h3{margin:0 0 10px;font-size:16px;color:#9ca3af}
+.e{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #1f2a44}
+.e:last-child{border:0}
+.dot{width:12px;height:12px;border-radius:50%}
+.e .n{flex:1}.e .c{font-size:12px;color:#9ca3af}
+.e b{font-size:17px}
+.e i{font-style:normal;color:#ef4444;padding:4px 8px}
+.foot{display:flex;gap:8px}
+.foot button{flex:1;background:#1f2a44}
 </style></head><body>
-<div class="card"><div>Today</div><h1 id="total">0 AED</h1></div>
+<div class="top">
+<div class="box"><small>Today</small><h2 id="today">0 AED</h2></div>
+<div class="box m"><small>This month</small><h2 id="month">0 AED</h2></div>
+</div>
 <div class="card">
-<input id="txt" placeholder="e.g. 50 dirham on tea">
-<button onclick="send(txt.value)">Add</button>
-<button onclick="listen()">Speak</button>
-<div id="status"></div></div>
-<div class="card" id="list"></div>
-<div class="card">
-<button onclick="exportCsv()">Export CSV</button>
-<button onclick="setKey()" style="background:#555">Settings (API key)</button></div>
+<button id="mic" onclick="listen()">🎤</button>
+<div class="row2"><input id="txt" placeholder="50 dirham on tea"><button class="b" onclick="send(txt.value)">Add</button></div>
+<div id="status">Tap the mic and speak</div>
+</div>
+<div class="card"><h3>Today's entries</h3><div id="list"></div></div>
+<div class="foot"><button class="b" onclick="exportCsv()">Export CSV</button><button class="b" onclick="setKey()">API key</button></div>
 <script>
 const $=id=>document.getElementById(id);
+const COL={Food:'#f59e0b',Transport:'#3b82f6',Bills:'#ef4444',Shopping:'#a855f7',Health:'#10b981',Other:'#9ca3af'};
 let data=JSON.parse(localStorage.getItem('exp')||'[]');
-const today=()=>new Date().toISOString().slice(0,10);
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 function save(){localStorage.setItem('exp',JSON.stringify(data));render()}
 function render(){
- const t=data.filter(e=>e.date===today());
- $('total').textContent=t.reduce((s,e)=>s+e.amount,0)+' AED';
- $('list').innerHTML=t.map(e=>`<div class="row"><span>${e.item} (${e.category})</span><b>${e.amount}</b></div>`).join('')||'Nothing yet today';
+ const t=today(),m=t.slice(0,7);
+ const td=data.filter(e=>e.date===t);
+ $('today').textContent=td.reduce((s,e)=>s+e.amount,0)+' AED';
+ $('month').textContent=data.filter(e=>e.date.startsWith(m)).reduce((s,e)=>s+e.amount,0)+' AED';
+ $('list').innerHTML=td.map(e=>{const i=data.indexOf(e);
+  return `<div class="e"><span class="dot" style="background:${COL[e.category]||COL.Other}"></span><div class="n">${e.item}<div class="c">${e.category}</div></div><b>${e.amount}</b><i onclick="del(${i})">✕</i></div>`}).join('')||'<div class="c">Nothing yet today</div>';
 }
-function setKey(){const k=prompt('Paste your Claude API key');if(k)localStorage.setItem('key',k)}
+function del(i){if(confirm('Delete this entry?')){data.splice(i,1);save()}}
+function setKey(){const k=prompt('Paste your Claude API key');if(k)localStorage.setItem('key',k.trim())}
 async function send(text){
  if(!text.trim())return;
  const key=localStorage.getItem('key');
  if(!key){setKey();return}
  $('status').textContent='Thinking...';
  try{
- const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
- headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
- body:JSON.stringify({model:'claude-haiku-4-5',max_tokens:400,
- system:'You manage a daily expense log. The user speaks Urdu, English or a mix, in dirhams (AED). Reply with ONLY a JSON array of entries: [{"item":"short English name","amount":number,"category":"Food, Transport, Bills, Shopping, Health or Other"}]. One entry per expense mentioned. If no clear amount, reply [] .',
- messages:[{role:'user',content:text}]})});
- const j=await r.json();
- const raw=j.content[0].text.replace(/```json|```/g,'').trim();
- const items=JSON.parse(raw);
- if(!items.length){$('status').textContent='Amount not clear, please say it again.';return}
- items.forEach(i=>data.push({date:today(),item:i.item,amount:Number(i.amount),category:i.category}));
- save();$('txt').value='';$('status').textContent='Added '+items.length+' item(s).';
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
+  headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+  body:JSON.stringify({model:'claude-haiku-4-5',max_tokens:400,
+  system:'You manage a daily expense log. The user speaks Urdu, Hindi, English or a mix, in dirhams (AED). Reply with ONLY a JSON array of entries: [{"item":"short English name","amount":number,"category":"Food, Transport, Bills, Shopping, Health or Other"}]. One entry per expense mentioned. If no clear amount, reply [].',
+  messages:[{role:'user',content:text}]})});
+  const j=await r.json();
+  if(!j.content)throw new Error(j.error?j.error.message:'No reply');
+  const raw=j.content[0].text.replace(/```json|```/g,'').trim();
+  const items=JSON.parse(raw);
+  if(!items.length){$('status').textContent='Amount not clear, please say it again.';return}
+  items.forEach(i=>data.push({date:today(),item:i.item,amount:Number(i.amount),category:i.category}));
+  save();$('txt').value='';$('status').textContent='Added '+items.length+' item(s) ✓';
  }catch(e){$('status').textContent='Error: '+e.message}
 }
 function listen(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){$('status').textContent='Use the keyboard microphone instead.';return}
- const r=new SR();r.lang='ur-PK';r.onresult=e=>{const s=e.results[0][0].transcript;$('txt').value=s;send(s)};
- r.onerror=e=>$('status').textContent='Mic error: '+e.error;r.start();$('status').textContent='Listening...';
+ const r=new SR();r.lang='ur-PK';
+ r.onresult=e=>{const s=e.results[0][0].transcript;$('txt').value=s;send(s)};
+ r.onerror=e=>{$('mic').classList.remove('on');$('status').textContent='Mic error: '+e.error};
+ r.onend=()=>$('mic').classList.remove('on');
+ r.start();$('mic').classList.add('on');$('status').textContent='Listening...';
 }
 function exportCsv(){
  const rows=['date,item,amount,category',...data.map(e=>[e.date,e.item,e.amount,e.category].join(','))];
@@ -89,4 +118,5 @@ const l=document.createElement('link');
 l.rel='apple-touch-icon';l.href=c.toDataURL('image/png');
 document.head.appendChild(l);
 })();
-</script></body></html>
+</script>
+</body></html>
