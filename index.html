@@ -66,4 +66,27 @@ function exportCsv(){
  a.download='expenses.csv';a.click();
 }
 render();
+</script>
+<script>
+(function(){
+const c=document.createElement('canvas');c.width=c.height=180;
+const x=c.getContext('2d');
+const g=x.createLinearGradient(0,0,180,180);
+g.addColorStop(0,'#059669');g.addColorStop(1,'#064e3b');
+x.fillStyle=g;x.fillRect(0,0,180,180);
+x.save();x.translate(90,80);x.rotate(-0.15);
+x.fillStyle='#d1fae5';x.fillRect(-65,-38,130,76);
+x.strokeStyle='#047857';x.lineWidth=4;x.strokeRect(-58,-31,116,62);
+x.fillStyle='#10b981';x.beginPath();x.arc(0,0,24,0,7);x.fill();
+x.fillStyle='#fff';x.font='bold 32px sans-serif';
+x.textAlign='center';x.textBaseline='middle';x.fillText('$',0,2);
+x.restore();
+x.beginPath();x.arc(125,128,32,0,7);x.fillStyle='#fbbf24';x.fill();
+x.lineWidth=4;x.strokeStyle='#b45309';x.stroke();
+x.beginPath();x.arc(125,128,22,0,7);x.strokeStyle='#d97706';x.lineWidth=2;x.stroke();
+x.fillStyle='#92400e';x.font='bold 28px sans-serif';x.fillText('$',125,130);
+const l=document.createElement('link');
+l.rel='apple-touch-icon';l.href=c.toDataURL('image/png');
+document.head.appendChild(l);
+})();
 </script></body></html>
