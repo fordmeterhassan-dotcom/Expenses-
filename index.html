@@ -76,11 +76,17 @@ nav span{display:block;font-size:22px;margin-bottom:2px}
  <div class="card"><h3>This month</h3><div id="stats"></div></div>
 </div>
 
+<div class="page" id="p4">
+ <div class="card"><div class="sub">Set aside for goals</div><div class="big" id="gtotal">0 AED</div><div class="btns"><button onclick="goalNew()">+ New goal</button></div></div>
+ <div id="goals"></div>
+</div>
+
 <nav>
  <button class="on" onclick="show(0)"><span>🏠</span>Today</button>
  <button onclick="show(1)"><span>📅</span>Month</button>
  <button onclick="show(2)"><span>🗂️</span>Categories</button>
  <button onclick="show(3)"><span>📊</span>Analytics</button>
+ <button onclick="show(4)"><span>🎯</span>Goals</button>
 </nav>
 
 <script>
@@ -90,6 +96,7 @@ const COL={Food:'#f59e0b',Transport:'#3b82f6',Bills:'#ef4444',Shopping:'#a855f7'
 let data=JSON.parse(localStorage.getItem('exp')||'[]');
 data.forEach(e=>{if(!e.id)e.id=Date.now()+Math.random()});
 let open={};
+let goals=JSON.parse(localStorage.getItem('goals')||'[]');
 const pad=n=>String(n).padStart(2,'0');
 const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>ds(new Date());
@@ -98,7 +105,7 @@ const sum=a=>a.reduce((s,e)=>s+e.amount,0);
 const r0=n=>Math.round(n*100)/100;
 function save(){localStorage.setItem('exp',JSON.stringify(data));render()}
 function show(n){
- for(let i=0;i<4;i++){$('p'+i).classList.toggle('on',i===n);document.querySelectorAll('nav button')[i].classList.toggle('on',i===n)}
+ for(let i=0;i<5;i++){$('p'+i).classList.toggle('on',i===n);document.querySelectorAll('nav button')[i].classList.toggle('on',i===n)}
  window.scrollTo(0,0);
 }
 function setB(key){
@@ -164,6 +171,7 @@ function render(){
  if(num('bm')){lines.push('<div class="stat"><span>You can spend per day from now</span><b>'+r0(Math.max(0,num('bm')-spent)/daysLeft)+' AED</b></div>')}
  $('stats').innerHTML=lines.join('');
  renderBonus(md);
+ renderGoals();
 }
 function renderBonus(md){
  const bh=JSON.parse(localStorage.getItem('bh')||'{}'),b=num('bd'),t=today();
@@ -185,6 +193,42 @@ function renderBonus(md){
  +'<div class="stat"><span>Overspent</span><b style="color:#ef4444">'+r0(over)+' AED</b></div>'
  +rows.slice().reverse().map(o=>'<div class="stat"><span>'+new Date(o.d+'T00:00:00').toLocaleDateString('en',{day:'numeric',month:'short'})+' ('+sg(o.x)+')</span><b>'+sg(o.run)+' AED</b></div>').join('');
 }
+function saveGoals(){localStorage.setItem('goals',JSON.stringify(goals));renderGoals()}
+function putGoal(i){
+ const n=String(i.name||'Goal').replace(/[<>"'&]/g,'').trim()||'Goal';
+ let g=goals.find(x=>x.name.toLowerCase()===n.toLowerCase());
+ if(!g){g={id:Date.now()+Math.random(),name:n,target:0,saved:0};goals.push(g)}
+ if(Number(i.target)>0)g.target=Number(i.target);
+ g.saved=Math.max(0,g.saved+(Number(i.add)||0));
+ saveGoals();
+}
+function goalNew(){
+ const n=prompt('Goal name');if(!n||!n.trim())return;
+ putGoal({name:n,target:prompt('How much is needed in AED?'),add:0});
+}
+function goalAdd(id){
+ const g=goals.find(x=>x.id===id),v=Number(prompt('Add money to '+g.name+' in AED (use minus to take out)'));
+ if(v){g.saved=Math.max(0,g.saved+v);saveGoals()}
+}
+function goalTarget(id){
+ const g=goals.find(x=>x.id===id),v=prompt('Total needed for '+g.name+' in AED',g.target||'');
+ if(v!==null){g.target=Math.max(0,Number(v)||0);saveGoals()}
+}
+function goalDel(id){
+ const g=goals.find(x=>x.id===id);
+ if(confirm('Delete goal '+g.name+'?')){goals=goals.filter(x=>x.id!==id);saveGoals()}
+}
+function renderGoals(){
+ $('gtotal').textContent=r0(goals.reduce((s,g)=>s+g.saved,0))+' AED';
+ $('goals').innerHTML=goals.map(g=>{
+  const p=g.target?Math.min(100,g.saved/g.target*100):0;
+  const note=!g.target?'Tap Target to set the amount needed':g.saved>=g.target?'Goal complete 🎉':r0(g.target-g.saved)+' AED to go · '+Math.floor(p)+'%';
+  return '<div class="card"><div class="brow"><b>'+g.name+'</b><span>'+r0(g.saved)+(g.target?' / '+r0(g.target):'')+' AED</span></div><div class="bar"><i style="width:'+p+'%;background:#34d399"></i></div><div class="sub" style="margin:6px 0 12px">'+note+'</div><div class="btns"><button onclick="goalAdd('+g.id+')">Add money</button><button onclick="goalTarget('+g.id+')">Target</button><button onclick="goalDel('+g.id+')">Delete</button></div></div>';
+ }).join('')||'<div class="card sub">No goals yet. Tap + New goal, or say it on the Today tab.</div>';
+}
+function goalPrompt(){
+ return ' The user also has savings goals, kept separate from expenses. Existing goals: '+JSON.stringify(goals.map(g=>g.name))+'. When the user talks about a goal, a wish, something they want to buy later, or setting money aside for it, do not log an expense. Put this object in the array instead: {"type":"goal","name":"short English name","target":number,"add":number}. target is the total the goal needs, 0 if not said. add is the money being set aside now, 0 if none, negative if taking money out. If it matches an existing goal, copy that name exactly, otherwise invent a clear short name. Money already spent is always an expense, not a goal.';
+}
 function setVoiceKey(){const k=prompt('Paste your OpenAI key');if(k)localStorage.setItem('okey',k.trim())}
 function setKey(){const k=prompt('Paste your Claude API key');if(k)localStorage.setItem('key',k.trim())}
 async function send(text){
@@ -196,15 +240,16 @@ async function send(text){
   const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
    headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
    body:JSON.stringify({model:'claude-haiku-4-5',max_tokens:500,
-    system:'You manage a daily expense log. The user speaks Urdu, Hindi, English or a mix, in dirhams (AED). Reply with ONLY a JSON array: [{"item":"short English name","amount":number,"category":"one of Food, Transport, Bills, Shopping, Health, Grooming, Entertainment, Other"}]. Choose the category yourself: meals, tea, groceries are Food; fuel, taxi, metro, parking are Transport; rent, electricity, phone, internet are Bills; clothes and gadgets are Shopping; medicine, doctor, gym are Health; haircut, salon, perfume, skincare are Grooming; movies, games, outings, subscriptions are Entertainment. One entry per expense mentioned. If no clear amount, reply [].',
+    system:'You manage a daily expense log. The user speaks Urdu, Hindi, English or a mix, in dirhams (AED). Reply with ONLY a JSON array: [{"item":"short English name","amount":number,"category":"one of Food, Transport, Bills, Shopping, Health, Grooming, Entertainment, Other"}]. Choose the category yourself: meals, tea, groceries are Food; fuel, taxi, metro, parking are Transport; rent, electricity, phone, internet are Bills; clothes and gadgets are Shopping; medicine, doctor, gym are Health; haircut, salon, perfume, skincare are Grooming; movies, games, outings, subscriptions are Entertainment. One entry per expense mentioned. If no clear amount, reply [].'+goalPrompt(),
     messages:[{role:'user',content:text}]})});
   const j=await r.json();
   if(!j.content)throw new Error(j.error?j.error.message:'no reply');
   const m=j.content[0].text.match(/\[[\s\S]*\]/);
   const items=m?JSON.parse(m[0]):[];
   if(!items.length){$('status').textContent='Amount not clear, please say it again.';return}
-  items.forEach(i=>data.push({id:Date.now()+Math.random(),date:today(),item:i.item,amount:Number(i.amount),category:CATS.includes(i.category)?i.category:'Other'}));
-  save();$('txt').value='';$('status').textContent='Added '+items.length+' item(s) ✓';
+  const gl=items.filter(i=>i.type==='goal');gl.forEach(putGoal);
+  items.filter(i=>i.type!=='goal').forEach(i=>data.push({id:Date.now()+Math.random(),date:today(),item:i.item,amount:Number(i.amount),category:CATS.includes(i.category)?i.category:'Other'}));
+  save();$('txt').value='';$('status').textContent=gl.length?'Goal updated: '+gl.map(g=>g.name).join(', ')+' ✓':'Added '+items.length+' item(s) ✓';
  }catch(e){$('status').textContent='Error: '+e.message}
 }
 let rec=null;
