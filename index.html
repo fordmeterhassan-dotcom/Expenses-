@@ -186,7 +186,7 @@ async function send(text){
 function listen(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){$('status').textContent='Use the keyboard microphone instead.';return}
- const r=new SR();r.lang='en-US';
+ const r=new SR();r.lang='hi-IN';
  r.onresult=e=>{const s=e.results[0][0].transcript;$('txt').value=s;send(s)};
  r.onerror=e=>{$('status').textContent='Mic error: '+e.error;$('mic').classList.remove('on')};
  r.onend=()=>$('mic').classList.remove('on');
