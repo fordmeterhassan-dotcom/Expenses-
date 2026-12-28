@@ -4,60 +4,165 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Exp Track">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#0b0f1a">
 <title>Exp Track</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:18px 16px 40px;font-family:-apple-system,sans-serif;background:#0b1220;color:#e5e7eb}
-.top{display:flex;gap:12px;margin-bottom:14px}
-.box{flex:1;border-radius:20px;padding:16px;background:linear-gradient(135deg,#059669,#064e3b)}
-.box.m{background:linear-gradient(135deg,#2563eb,#1e3a8a)}
-.box small{opacity:.8;font-size:13px}
-.box h2{margin:6px 0 0;font-size:28px}
-.card{background:#141c2e;border-radius:20px;padding:16px;margin-bottom:14px}
-#mic{width:110px;height:110px;border-radius:50%;border:0;display:block;margin:6px auto 10px;font-size:46px;background:linear-gradient(135deg,#f59e0b,#d97706);box-shadow:0 0 0 8px #f59e0b33}
-#mic.on{background:#ef4444;box-shadow:0 0 0 14px #ef444455}
-.row2{display:flex;gap:8px}
-input{flex:1;font-size:17px;padding:13px;border-radius:12px;border:1px solid #26324d;background:#0b1220;color:#fff;min-width:0}
-button.b{font-size:17px;padding:13px 18px;border-radius:12px;border:0;background:#2563eb;color:#fff}
-#status{text-align:center;color:#9ca3af;margin-top:10px;min-height:20px;font-size:14px}
-h3{margin:0 0 10px;font-size:16px;color:#9ca3af}
-.e{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #1f2a44}
-.e:last-child{border:0}
-.dot{width:12px;height:12px;border-radius:50%}
-.e .n{flex:1}.e .c{font-size:12px;color:#9ca3af}
-.e b{font-size:17px}
-.e i{font-style:normal;color:#ef4444;padding:4px 8px}
-.foot{display:flex;gap:8px}
-.foot button{flex:1;background:#1f2a44}
+body{margin:0;padding:18px 16px 110px;font-family:-apple-system,sans-serif;background:#0b0f1a;color:#e8ecf5}
+.page{display:none}.page.on{display:block}
+.card{background:#151b2c;border-radius:20px;padding:18px;margin-bottom:14px}
+.big{font-size:44px;font-weight:700;margin:4px 0 12px}
+.sub{color:#8b95b0;font-size:14px}
+h3{margin:0 0 10px;font-size:18px}
+.brow{display:flex;justify-content:space-between;margin-bottom:8px;font-size:16px}
+.bar{height:14px;background:#222a42;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:8px;transition:width .4s}
+#mic{width:100%;padding:20px;font-size:21px;font-weight:600;border:0;border-radius:20px;color:#fff;background:linear-gradient(135deg,#10b981,#059669);display:flex;align-items:center;justify-content:center;gap:12px}
+#mic.on{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+.in{display:flex;gap:8px;margin-top:12px}
+input{flex:1;font-size:17px;padding:14px;border-radius:14px;border:1px solid #2a3350;background:#0f1424;color:#fff}
+.add{padding:0 20px;font-size:17px;border:0;border-radius:14px;background:#3b82f6;color:#fff}
+#status{margin-top:10px;color:#8b95b0;min-height:20px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #222a42}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.nm{flex:1}.nm small{display:block;color:#8b95b0}
+.amt{font-weight:700}
+.del{background:none;border:0;color:#6b7592;font-size:20px}
+.day{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #222a42;font-size:16px}
+.sm{padding-left:10px;border-left:3px solid #2a3350;margin:4px 0 8px}
+.btns{display:flex;gap:8px}
+.btns button{flex:1;padding:13px;border-radius:14px;border:0;background:#222a42;color:#cbd3ea;font-size:15px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#10162a;border-top:1px solid #222a42;padding:8px 6px calc(10px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;color:#6b7592;font-size:12px;padding:6px 0}
+nav button.on{color:#34d399}
+nav span{display:block;font-size:22px;margin-bottom:2px}
+.chart{display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:10px}
+.chart div{flex:1;text-align:center;font-size:11px;color:#8b95b0;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.chart i{display:block;background:#3b82f6;border-radius:6px 6px 0 0;min-height:2px}
+.stat{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #222a42}
 </style></head><body>
-<div class="top">
-<div class="box"><small>Today</small><h2 id="today">0 AED</h2></div>
-<div class="box m"><small>This month</small><h2 id="month">0 AED</h2></div>
+
+<div class="page on" id="p0">
+ <div class="card">
+  <div class="sub">Today</div>
+  <div class="big" id="total">0 AED</div>
+  <div id="dbudget"></div>
+ </div>
+ <div class="card">
+  <button id="mic" onclick="listen()"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>Tap and speak</button>
+  <div class="in"><input id="txt" placeholder="or type: 50 on tea"><button class="add" onclick="send(txt.value)">Add</button></div>
+  <div id="status"></div>
+ </div>
+ <div class="card"><h3>Today's entries</h3><div id="list"></div></div>
+ <div class="btns"><button onclick="exportCsv()">Export CSV</button><button onclick="setKey()">API key</button></div>
 </div>
-<div class="card">
-<button id="mic" onclick="listen()">🎤</button>
-<div class="row2"><input id="txt" placeholder="50 dirham on tea"><button class="b" onclick="send(txt.value)">Add</button></div>
-<div id="status">Tap the mic and speak</div>
+
+<div class="page" id="p1">
+ <div class="card">
+  <div class="sub" id="mname">This month</div>
+  <div class="big" id="mtotal">0 AED</div>
+  <div id="mbudget"></div>
+ </div>
+ <div class="card"><h3>Day by day</h3><div id="days"></div></div>
 </div>
-<div class="card"><h3>Today's entries</h3><div id="list"></div></div>
-<div class="foot"><button class="b" onclick="exportCsv()">Export CSV</button><button class="b" onclick="setKey()">API key</button></div>
+
+<div class="page" id="p2">
+ <div class="card"><h3>Categories this month</h3><div id="cats"></div></div>
+</div>
+
+<div class="page" id="p3">
+ <div class="card"><h3>Last 7 days</h3><div class="chart" id="chart"></div></div>
+ <div class="card"><h3>This month</h3><div id="stats"></div></div>
+</div>
+
+<nav>
+ <button class="on" onclick="show(0)"><span>🏠</span>Today</button>
+ <button onclick="show(1)"><span>📅</span>Month</button>
+ <button onclick="show(2)"><span>🗂️</span>Categories</button>
+ <button onclick="show(3)"><span>📊</span>Analytics</button>
+</nav>
+
 <script>
 const $=id=>document.getElementById(id);
-const COL={Food:'#f59e0b',Transport:'#3b82f6',Bills:'#ef4444',Shopping:'#a855f7',Health:'#10b981',Other:'#9ca3af'};
+const CATS=['Food','Transport','Bills','Shopping','Health','Grooming','Entertainment','Other'];
+const COL={Food:'#f59e0b',Transport:'#3b82f6',Bills:'#ef4444',Shopping:'#a855f7',Health:'#10b981',Grooming:'#ec4899',Entertainment:'#06b6d4',Other:'#94a3b8'};
 let data=JSON.parse(localStorage.getItem('exp')||'[]');
+data.forEach(e=>{if(!e.id)e.id=Date.now()+Math.random()});
+let open={};
 const pad=n=>String(n).padStart(2,'0');
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ds(new Date());
+const num=k=>Number(localStorage.getItem(k)||0);
+const sum=a=>a.reduce((s,e)=>s+e.amount,0);
+const r0=n=>Math.round(n*100)/100;
 function save(){localStorage.setItem('exp',JSON.stringify(data));render()}
+function show(n){
+ for(let i=0;i<4;i++){$('p'+i).classList.toggle('on',i===n);document.querySelectorAll('nav button')[i].classList.toggle('on',i===n)}
+ window.scrollTo(0,0);
+}
+function setB(key){
+ const v=prompt('Set '+(key==='bd'?'daily':'monthly')+' budget in AED',num(key)||'');
+ if(v!==null){localStorage.setItem(key,Number(v)||0);render()}
+}
+function budgetHTML(spent,budget,key,label){
+ if(!budget)return '<div class="sub" onclick="setB(\''+key+'\')">Tap here to set your '+label+' budget</div>';
+ const left=budget-spent;
+ const pct=Math.max(0,Math.min(100,left/budget*100));
+ const c=pct>50?'#34d399':pct>20?'#fbbf24':'#ef4444';
+ return '<div onclick="setB(\''+key+'\')"><div class="brow"><span>'+label+' budget</span><b style="color:'+c+'">'+(left>=0?r0(left)+' AED left':r0(-left)+' AED over')+'</b></div><div class="bar"><i style="width:'+pct+'%;background:'+c+'"></i></div><div class="sub" style="margin-top:6px">of '+budget+' AED · tap to change</div></div>';
+}
+function rowHTML(e,withDel){
+ return '<div class="row"><span class="dot" style="background:'+(COL[e.category]||COL.Other)+'"></span><div class="nm">'+e.item+'<small>'+e.category+'</small></div><span class="amt">'+e.amount+'</span>'+(withDel?'<button class="del" onclick="del('+e.id+')">✕</button>':'')+'</div>';
+}
+function del(id){data=data.filter(e=>e.id!==id);save()}
+function tog(k){open[k]=!open[k];render()}
 function render(){
  const t=today(),m=t.slice(0,7);
  const td=data.filter(e=>e.date===t);
- $('today').textContent=td.reduce((s,e)=>s+e.amount,0)+' AED';
- $('month').textContent=data.filter(e=>e.date.startsWith(m)).reduce((s,e)=>s+e.amount,0)+' AED';
- $('list').innerHTML=td.map(e=>{const i=data.indexOf(e);
-  return `<div class="e"><span class="dot" style="background:${COL[e.category]||COL.Other}"></span><div class="n">${e.item}<div class="c">${e.category}</div></div><b>${e.amount}</b><i onclick="del(${i})">✕</i></div>`}).join('')||'<div class="c">Nothing yet today</div>';
+ const md=data.filter(e=>e.date.startsWith(m));
+ $('total').textContent=r0(sum(td))+' AED';
+ $('dbudget').innerHTML=budgetHTML(sum(td),num('bd'),'bd','Daily');
+ $('list').innerHTML=td.map(e=>rowHTML(e,true)).join('')||'<div class="sub">Nothing yet today</div>';
+ $('mname').textContent=new Date().toLocaleString('en',{month:'long',year:'numeric'})+' total';
+ $('mtotal').textContent=r0(sum(md))+' AED';
+ $('mbudget').innerHTML=budgetHTML(sum(md),num('bm'),'bm','Monthly');
+ const byDay={};md.forEach(e=>{(byDay[e.date]=byDay[e.date]||[]).push(e)});
+ $('days').innerHTML=Object.keys(byDay).sort().reverse().map(d=>{
+  const lbl=new Date(d+'T00:00:00').toLocaleDateString('en',{weekday:'short',day:'numeric',month:'short'});
+  return '<div class="day" onclick="tog(\'d'+d+'\')"><span>'+lbl+' ▾</span><b>'+r0(sum(byDay[d]))+' AED</b></div>'+(open['d'+d]?'<div class="sm">'+byDay[d].map(e=>rowHTML(e,false)).join('')+'</div>':'');
+ }).join('')||'<div class="sub">No entries this month yet</div>';
+ const byCat={};md.forEach(e=>{const c=CATS.includes(e.category)?e.category:'Other';(byCat[c]=byCat[c]||[]).push(e)});
+ const mt=sum(md)||1;
+ const catKeys=Object.keys(byCat).sort((a,b)=>sum(byCat[b])-sum(byCat[a]));
+ $('cats').innerHTML=catKeys.map(c=>{
+  const s=sum(byCat[c]);
+  return '<div class="day" onclick="tog(\'c'+c+'\')"><span><span class="dot" style="background:'+COL[c]+';display:inline-block;margin-right:8px"></span>'+c+' · '+Math.round(s/mt*100)+'% ▾</span><b>'+r0(s)+' AED</b></div>'+(open['c'+c]?'<div class="sm">'+byCat[c].map(e=>rowHTML(e,false)).join('')+'</div>':'');
+ }).join('')||'<div class="sub">No entries this month yet</div>';
+ const days=[];
+ for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
+ const vals=days.map(d=>sum(data.filter(e=>e.date===ds(d))));
+ const mx=Math.max(...vals,1);
+ $('chart').innerHTML=days.map((d,i)=>'<div><span>'+(vals[i]?Math.round(vals[i]):'')+'</span><i style="height:'+(vals[i]/mx*90)+'px"></i>'+d.toLocaleDateString('en',{weekday:'short'}).slice(0,2)+'</div>').join('');
+ const now=new Date();
+ const lm=new Date(now.getFullYear(),now.getMonth()-1,1);
+ const lmKey=lm.getFullYear()+'-'+pad(lm.getMonth()+1);
+ const lmSum=sum(data.filter(e=>e.date.startsWith(lmKey)));
+ const spent=sum(md);
+ const avg=spent/now.getDate();
+ const big=md.slice().sort((a,b)=>b.amount-a.amount)[0];
+ const topCat=catKeys[0];
+ let cmp='No data for last month';
+ if(lmSum>0){const p=Math.round((spent-lmSum)/lmSum*100);cmp=Math.abs(p)+'% '+(p>=0?'more':'less')+' than last month'}
+ const daysLeft=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate()+1;
+ const lines=[];
+ lines.push('<div class="stat"><span>Average per day</span><b>'+r0(avg)+' AED</b></div>');
+ lines.push('<div class="stat"><span>Top category</span><b>'+(topCat||'-')+'</b></div>');
+ lines.push('<div class="stat"><span>Biggest expense</span><b>'+(big?big.item+' · '+big.amount:'-')+'</b></div>');
+ lines.push('<div class="stat"><span>Last month total</span><b>'+r0(lmSum)+' AED</b></div>');
+ lines.push('<div class="stat"><span>Vs last month</span><b>'+cmp+'</b></div>');
+ if(num('bm')){lines.push('<div class="stat"><span>You can spend per day from now</span><b>'+r0(Math.max(0,num('bm')-spent)/daysLeft)+' AED</b></div>')}
+ $('stats').innerHTML=lines.join('');
 }
-function del(i){if(confirm('Delete this entry?')){data.splice(i,1);save()}}
 function setKey(){const k=prompt('Paste your Claude API key');if(k)localStorage.setItem('key',k.trim())}
 async function send(text){
  if(!text.trim())return;
@@ -66,16 +171,15 @@ async function send(text){
  $('status').textContent='Thinking...';
  try{
   const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
-  headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-  body:JSON.stringify({model:'claude-haiku-4-5',max_tokens:400,
-  system:'You manage a daily expense log. The user speaks Urdu, Hindi, English or a mix, in dirhams (AED). Reply with ONLY a JSON array of entries: [{"item":"short English name","amount":number,"category":"Food, Transport, Bills, Shopping, Health or Other"}]. One entry per expense mentioned. If no clear amount, reply [].',
-  messages:[{role:'user',content:text}]})});
+   headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+   body:JSON.stringify({model:'claude-haiku-4-5',max_tokens:500,
+    system:'You manage a daily expense log. The user speaks Urdu, Hindi, English or a mix, in dirhams (AED). Reply with ONLY a JSON array: [{"item":"short English name","amount":number,"category":"one of Food, Transport, Bills, Shopping, Health, Grooming, Entertainment, Other"}]. Choose the category yourself: meals, tea, groceries are Food; fuel, taxi, metro, parking are Transport; rent, electricity, phone, internet are Bills; clothes and gadgets are Shopping; medicine, doctor, gym are Health; haircut, salon, perfume, skincare are Grooming; movies, games, outings, subscriptions are Entertainment. One entry per expense mentioned. If no clear amount, reply [].',
+    messages:[{role:'user',content:text}]})});
   const j=await r.json();
-  if(!j.content)throw new Error(j.error?j.error.message:'No reply');
-  const raw=j.content[0].text.replace(/```json|```/g,'').trim();
-  const items=JSON.parse(raw);
+  if(!j.content)throw new Error(j.error?j.error.message:'no reply');
+  const items=JSON.parse(j.content[0].text.replace(/```json|```/g,'').trim());
   if(!items.length){$('status').textContent='Amount not clear, please say it again.';return}
-  items.forEach(i=>data.push({date:today(),item:i.item,amount:Number(i.amount),category:i.category}));
+  items.forEach(i=>data.push({id:Date.now()+Math.random(),date:today(),item:i.item,amount:Number(i.amount),category:CATS.includes(i.category)?i.category:'Other'}));
   save();$('txt').value='';$('status').textContent='Added '+items.length+' item(s) ✓';
  }catch(e){$('status').textContent='Error: '+e.message}
 }
@@ -84,7 +188,7 @@ function listen(){
  if(!SR){$('status').textContent='Use the keyboard microphone instead.';return}
  const r=new SR();r.lang='ur-PK';
  r.onresult=e=>{const s=e.results[0][0].transcript;$('txt').value=s;send(s)};
- r.onerror=e=>{$('mic').classList.remove('on');$('status').textContent='Mic error: '+e.error};
+ r.onerror=e=>{$('status').textContent='Mic error: '+e.error;$('mic').classList.remove('on')};
  r.onend=()=>$('mic').classList.remove('on');
  r.start();$('mic').classList.add('on');$('status').textContent='Listening...';
 }
@@ -94,29 +198,25 @@ function exportCsv(){
  a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));
  a.download='expenses.csv';a.click();
 }
-render();
-</script>
-<script>
 (function(){
-const c=document.createElement('canvas');c.width=c.height=180;
-const x=c.getContext('2d');
-const g=x.createLinearGradient(0,0,180,180);
-g.addColorStop(0,'#059669');g.addColorStop(1,'#064e3b');
-x.fillStyle=g;x.fillRect(0,0,180,180);
-x.save();x.translate(90,80);x.rotate(-0.15);
-x.fillStyle='#d1fae5';x.fillRect(-65,-38,130,76);
-x.strokeStyle='#047857';x.lineWidth=4;x.strokeRect(-58,-31,116,62);
-x.fillStyle='#10b981';x.beginPath();x.arc(0,0,24,0,7);x.fill();
-x.fillStyle='#fff';x.font='bold 32px sans-serif';
-x.textAlign='center';x.textBaseline='middle';x.fillText('$',0,2);
-x.restore();
-x.beginPath();x.arc(125,128,32,0,7);x.fillStyle='#fbbf24';x.fill();
-x.lineWidth=4;x.strokeStyle='#b45309';x.stroke();
-x.beginPath();x.arc(125,128,22,0,7);x.strokeStyle='#d97706';x.lineWidth=2;x.stroke();
-x.fillStyle='#92400e';x.font='bold 28px sans-serif';x.fillText('$',125,130);
-const l=document.createElement('link');
-l.rel='apple-touch-icon';l.href=c.toDataURL('image/png');
-document.head.appendChild(l);
+ const c=document.createElement('canvas');c.width=c.height=180;
+ const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,180,180);
+ g.addColorStop(0,'#059669');g.addColorStop(1,'#064e3b');
+ x.fillStyle=g;x.fillRect(0,0,180,180);
+ x.save();x.translate(90,80);x.rotate(-0.15);
+ x.fillStyle='#d1fae5';x.fillRect(-65,-38,130,76);
+ x.strokeStyle='#047857';x.lineWidth=4;x.strokeRect(-58,-31,116,62);
+ x.fillStyle='#10b981';x.beginPath();x.arc(0,0,24,0,7);x.fill();
+ x.fillStyle='#fff';x.font='bold 32px sans-serif';
+ x.textAlign='center';x.textBaseline='middle';x.fillText('$',0,2);
+ x.restore();
+ x.beginPath();x.arc(125,128,32,0,7);x.fillStyle='#fbbf24';x.fill();
+ x.lineWidth=4;x.strokeStyle='#b45309';x.stroke();
+ x.fillStyle='#92400e';x.font='bold 28px sans-serif';x.fillText('$',125,130);
+ const l=document.createElement('link');
+ l.rel='apple-touch-icon';l.href=c.toDataURL('image/png');
+ document.head.appendChild(l);
 })();
-</script>
-</body></html>
+render();
+</script></body></html>
