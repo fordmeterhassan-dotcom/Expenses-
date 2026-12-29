@@ -862,8 +862,8 @@ function exportCsv(){
 /* only shown here; the daily limit is changed from the Month tab */
 function budgetHTML(spent,b){
  if(!b)return '<div class="sub" style="margin-top:6px">Set your daily budget in Month</div>';
- const left=b-spent,p=Math.max(0,Math.min(100,left/b*100)),c=p>50?'#34d399':p>20?'#fbbf24':'#f87171';
- return '<div class="brow"><span>Daily budget '+fm(b)+' AED</span><b style="color:'+c+'">'+fm(Math.abs(left))+' AED '+(left>=0?'left':'over')+'</b></div><div class="bar"><i style="width:'+p+'%;background:'+c+'"></i></div>';
+ const left=b-spent,p=Math.max(0,Math.min(100,spent/b*100)),c=left<0?'#ef4444':p<50?'#34d399':'#fbbf24';
+ return '<div class="brow"><span>Daily budget '+fm(b)+' AED</span><b style="color:'+(left<0?'#fca5a5':c)+'">'+(left<0?'Overspent '+fm(-left)+' AED':fm(left)+' AED left')+'</b></div><div class="bar"><i style="width:'+p+'%;background:'+c+'"></i></div>';
 }
 function rowHTML(e,x){
  const via=e.src==='mail'?'from bank email'+(S.wal.set&&!e.old?e.w?', taken from balance':', not taken from balance':''):e.pay==='cash'?'cash':'card';
@@ -954,7 +954,7 @@ function render(){
  $('tosort').innerHTML=ws.map(e=>'<button class="link row" onclick="sortMenu('+e.id+')"><span class="num">'+e.sort+'</span><span class="nm"><b>'+fm(e.amount)+' AED</b>, '+esc(e.item)+'<small>'+nice(e.date)+'</small></span><span class="auto">Choose</span></button>').join('')||'<div class="sub">Nothing to sort. Bank payments that are not clear will come here.</div>';
  $('moves').innerHTML=S.moves.slice(-20).reverse().map(x=>'<div class="row"><div class="nm">'+(x.type==='atm'?'ATM withdrawal':esc(x.name))+'<small>'+nice(x.date)+', '+(x.type==='atm'?'bank to cash':'into '+x.to)+'</small></div><span class="amt">'+(x.type==='atm'?'':'+')+fm(x.amount)+'</span><button class="del" aria-label="Delete" onclick="delMove('+x.id+')">✕</button></div>').join('')||'<div class="sub">Nothing yet</div>';
  /* today and month */
- $('total').textContent=fm(spentToday)+' AED';
+ $('total').textContent=fm(spentToday)+' AED';$('total').style.color=S.bd&&spentToday>S.bd?'#fca5a5':'';
  $('dbudget').innerHTML=budgetHTML(spentToday,S.bd);
  $('entn').textContent=td.length||'';
  $('list').innerHTML=td.slice().reverse().map(e=>rowHTML(e,1)).join('')||'<div class="sub">Nothing yet today</div>';
