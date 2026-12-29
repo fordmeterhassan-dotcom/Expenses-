@@ -317,6 +317,10 @@ function addExp(o){
  if(o.src)e.src=o.src;if(o.mid)e.mid=o.mid;if(o.bill)e.bill=o.bill;if(o.old)e.old=1;if(o.idea)e.idea=String(o.idea).slice(0,24);if(o.sort)e.sort=1+Math.max(0,...S.exp.map(x=>x.sort||0));
  e.w=o.old||e.ts<(S.wal.at||0)?0:wmove(e.pay,-e.amount);S.exp.push(e);return e;
 }
+/* a bank email older than the last balance you typed: ask whether that balance already had it */
+const unsure=()=>S.wal.set?S.exp.filter(e=>e.mid&&!e.w&&!e.wok&&!e.old&&e.pay!=='cash'&&Date.now()-e.ts<3*864e5):[];
+const clock=x=>new Date(x).toLocaleString('en',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+function cutNow(id,take){const e=S.exp.find(x=>x.id===id);if(!e||e.w||e.wok)return;if(take)e.w=wmove('card',-e.amount);else e.wok=1;save()}
 function del(id){
  const e=S.exp.find(x=>x.id===id);if(!e)return;
  if(e.w&&!(EM&&e.bill))wmove(e.pay,e.amount);
@@ -836,7 +840,7 @@ function budgetHTML(spent,b,k,label){
  return '<button class="link" onclick="setB(\''+k+'\')"><div class="brow"><span>'+label+' budget</span><b style="color:'+c+'">'+fm(Math.abs(left))+' AED '+(left>=0?'left':'over')+'</b></div><div class="bar"><i style="width:'+p+'%;background:'+c+'"></i></div><div class="sub" style="margin-top:6px">of '+fm(b)+' AED, tap to change</div></button>';
 }
 function rowHTML(e,x){
- const via=e.src==='mail'?'from bank email':e.pay==='cash'?'cash':'card';
+ const via=e.src==='mail'?'from bank email'+(S.wal.set&&!e.old?e.w?', taken from balance':', not taken from balance':''):e.pay==='cash'?'cash':'card';
  return '<div class="row"><span class="dot" style="background:'+(COL[e.category]||COL.Other)+'"></span><div class="nm">'+esc(e.item)+'<small>'+esc(e.category)+', '+via+'</small></div><span class="amt">'+fm(e.amount)+'</span>'+(x?'<button class="del" aria-label="Delete" onclick="del('+e.id+')">✕</button>':'')+'</div>';
 }
 let MONTH={};
@@ -882,7 +886,7 @@ const stat=(a,b,c)=>'<div class="stat"><span>'+a+'</span><b'+(c?' style="color:'
 function render(){
  setCats();
  const t=today(),m=t.slice(0,7),td=S.exp.filter(e=>e.date===t),md=S.exp.filter(e=>e.date.startsWith(m)),spentToday=sum(td.filter(e=>!e.bill));
- $('skips').innerHTML=S.skips.map(s=>'<div class="note"><span>'+esc(s.o.item)+' '+fm(N(s.o.amount))+' AED came twice. Counted once.</span><button onclick="restore('+s.id+',1)">Add it</button><button onclick="restore('+s.id+')">OK</button></div>').join('')+S.notes.map(n=>'<div class="note"><span>'+esc(n.text)+'</span><button onclick="noteOk('+n.id+')">OK</button></div>').join('');
+ $('skips').innerHTML=unsure().map(e=>'<div class="note" style="flex-wrap:wrap"><span style="flex:1 0 100%">'+esc(e.item)+' '+fm(e.amount)+' AED came by bank email but was not taken out of your balance. Email time: '+clock(e.ts)+'. Balance typed: '+(S.wal.at?clock(S.wal.at):'time not saved')+'.</span><button onclick="cutNow('+e.id+',1)">Take out</button><button onclick="cutNow('+e.id+')">Already counted</button></div>').join('')+S.skips.map(s=>'<div class="note"><span>'+esc(s.o.item)+' '+fm(N(s.o.amount))+' AED came twice. Counted once.</span><button onclick="restore('+s.id+',1)">Add it</button><button onclick="restore('+s.id+')">OK</button></div>').join('')+S.notes.map(n=>'<div class="note"><span>'+esc(n.text)+'</span><button onclick="noteOk('+n.id+')">OK</button></div>').join('');
  /* money card */
  const gs=r0(S.goals.reduce((s,g)=>s+g.saved,0)),real=md;
  const all=dues(),h=horizon(),soon=all.filter(d=>d.due<=h),cs=soon.filter(d=>d.monthly),ci=soon.filter(d=>!d.monthly);
