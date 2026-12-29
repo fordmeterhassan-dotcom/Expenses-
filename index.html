@@ -527,6 +527,12 @@ async function goalNew(){const v=await ask('New goal',[['Name','','text'],['How 
 async function goalAdd(id){const g=S.goals.find(x=>x.id===id),v=await ask('Add money to '+g.name,[['Amount (AED), minus to take out','','text']]);if(v){putGoal({name:g.name,add:v[0]});save()}}
 async function goalTarget(id){const g=S.goals.find(x=>x.id===id),v=await ask('Total needed for '+g.name,[['Amount (AED)',g.target||'']]);if(v){S.goals.find(x=>x.id===id).target=Math.max(0,N(v[0]));save()}}
 async function goalDel(id){const g=S.goals.find(x=>x.id===id);if(await ask('Delete goal '+g.name+'?',[],'Delete')){S.goals=S.goals.filter(x=>x.id!==id);save()}}
+/* the month's spending budget makes itself: every day's own limit, added up */
+function monthBudget(){
+ const n=new Date(),t=today(),y=n.getFullYear(),m=n.getMonth(),len=new Date(y,m+1,0).getDate();let b=0;
+ if(S.bd)for(let k=1;k<=len;k++){const d=ds(new Date(y,m,k));b+=d<t?S.bh[d]||S.bd:S.bd}
+ return r0(b);
+}
 function setDaily(v){
  const old=S.bd,t=today();
  if(old){const a=S.exp.map(e=>e.date).sort()[0]||t,d=pd(a<t.slice(0,7)+'-01'?a:t.slice(0,7)+'-01');for(let i=0;i<1500&&ds(d)<t;i++,d.setDate(d.getDate()+1))if(S.bh[ds(d)]===undefined)S.bh[ds(d)]=old}
@@ -739,7 +745,7 @@ function apply(i){
    if(!l.length&&!i.always)return '!No payment was found to move';
    return l.length+' payment'+(l.length===1?'':'s')+' moved to '+c+(i.always?', later ones from '+i.always+' too':'')}
   case 'unpay':{const e=S.exp.filter(x=>x.bill&&x.item.toLowerCase()===String(i.name).toLowerCase()).at(-1);if(!e)return;del(e.id);return e.item+' marked unpaid'}
-  case 'budget':{const o=[];if(N(i.daily)>0){setDaily(N(i.daily));o.push('Daily budget '+aed(i.daily))}if(N(i.monthly)>0){S.bm=N(i.monthly);o.push('Monthly budget '+aed(i.monthly))}if(N(i.fuel)>0){S.fb=N(i.fuel);o.push('Fuel budget '+aed(i.fuel))}return o.join(', ')}
+  case 'budget':{const o=[];if(N(i.daily)>0){setDaily(N(i.daily));o.push('Daily budget '+aed(i.daily))}if(N(i.monthly)>0&&!o.length&&!(N(i.fuel)>0))return '!The monthly budget makes itself from the daily limit. Change the daily limit instead.';if(N(i.fuel)>0){S.fb=N(i.fuel);o.push('Fuel budget '+aed(i.fuel))}return o.join(', ')}
   case 'delete':{const e=S.exp.find(x=>x.id===Number(i.id)&&x.date===today());if(!e)return;del(e.id);return 'Removed '+e.item+' '+aed(e.amount)}
   case 'goal':putGoal(i);return 'Goal updated: '+i.name;
  }
@@ -812,7 +818,7 @@ function facts(){
  return {today:t,currency:'AED',
   today_spending:{total:st,daily_budget:S.bd||null,left_or_over:S.bd?r0(S.bd-st):null,by_category:cat(day(t)),entries:day(t).map(short)},
   yesterday:{total:sum(day(y)),by_category:cat(day(y))},
-  this_month:{total_with_bills:sum(md),daily_spending_only:sum(norm),monthly_budget_for_daily_spending:S.bm||null,estimated_month_total:MONTH.plan,spent_of_estimate:MONTH.used,budget_left:S.bm?r0(S.bm-sum(norm)):null,by_category:cat(md),days_with_entries:days.length,average_on_days_with_entries:r0(sum(norm)/(days.length||1)),day_of_month:n.getDate(),days_in_month:len,bonus_savings:r0(days.reduce((s,d)=>s+(d.saved_or_over||0),0)),days},
+  this_month:{total_with_bills:sum(md),daily_spending_only:sum(norm),monthly_budget_for_daily_spending:monthBudget()||null,monthly_budget_note:'made by itself from the daily limit of each day',estimated_month_total:MONTH.plan,spent_of_estimate:MONTH.used,budget_left:S.bd?r0(monthBudget()-sum(norm)):null,by_category:cat(md),days_with_entries:days.length,average_on_days_with_entries:r0(sum(norm)/(days.length||1)),day_of_month:n.getDate(),days_in_month:len,bonus_savings:r0(days.reduce((s,d)=>s+(d.saved_or_over||0),0)),days},
   fuel_this_month:{note:'fuel is outside the daily limit and has its own monthly budget',budget:S.fb||null,spent:sum(md.filter(e=>e.category==='Fuel')),left_or_over:S.fb?r0(S.fb-sum(md.filter(e=>e.category==='Fuel'))):null,entries:md.filter(e=>e.category==='Fuel').map(short)},
   last_month:{total:sum(at(lm)),by_category:cat(at(lm))},
   money:S.wal.set?{bank:S.wal.bank,cash:S.wal.cash,unpaid_bills_and_installments:bills,reserved_for_goals:goals,left_to_use:r0(S.wal.bank+S.wal.cash-bills-goals)}:'balance not entered yet',
@@ -976,12 +982,12 @@ function render(){
   $('dayc').innerHTML='<div class="dh"><button class="mpick" onclick="pickMonth()">Daily spending, '+monthName(cur)+' ▾</button><button onclick="setB(\'bd\')">'+(S.bd?'<i></i>'+fm(S.bd)+' a day':'Set daily limit')+'</button></div><div class="plot">'+axis+'<div class="bars">'+cols+'<div class="grid">'+grid+'</div><svg class="lim" viewBox="0 0 '+len+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><path id="limp"/></svg></div></div>'+(past?'<div style="margin-top:8px" class="brow"><b>Total '+fm(sum(Object.values(day).flat()))+' AED</b><button class="link" style="width:auto;color:#93c5fd;min-height:44px" onclick="thisMonth()">Back to this month</button></div>':'')+box;
   LIM={l:ls.map(lim),H,top,from:past?0:n.getDate()};limDraw();}
  /* the whole month: daily spending budget, bills and installments, against everything spent so far */
- {const pb=sum(paid),pi=sum(ip),tb=r0(pb+sum(cs)),ti=r0(pi+sum(ci)),fs=sum(md.filter(e=>!e.bill&&e.category==='Fuel')),plan=r0(S.bm+tb+ti+S.fb),used=r0(norm+pb+pi+fs),over=r0(used-plan),top=Math.max(plan,used,1);MONTH={plan,used};
+ {const pb=sum(paid),pi=sum(ip),tb=r0(pb+sum(cs)),ti=r0(pi+sum(ci)),fs=sum(md.filter(e=>!e.bill&&e.category==='Fuel')),mb=monthBudget(),plan=r0(mb+tb+ti+S.fb),used=r0(norm+pb+pi+fs),over=r0(used-plan),top=Math.max(plan,used,1);MONTH={plan,used};
   const row=(n,a,b)=>'<div class="pl"><div><span>'+n+'</span><b>'+fm(b)+' AED</b></div><div class="sub"><span>Gone so far</span><span'+(a>b?' style="color:#fca5a5"':'')+'>'+fm(a)+' AED</span></div></div>';
   $('est').innerHTML='<button class="link" aria-expanded="'+!!open.est+'" onclick="tog(\'est\')"><div class="sub">Spent so far in '+new Date().toLocaleString('en',{month:'long'})+'</div><div class="big"'+(over>0?' style="color:#fca5a5"':'')+'>'+fm(used)+' AED <span style="font-size:22px;color:#9aa4bf">'+(open.est?'▴':'▾')+'</span></div>'
    +'<div class="plan" role="img" aria-label="'+fm(used)+' of '+fm(plan)+' AED spent"><i class="ok3" style="width:'+plan/top*100+'%"></i><i class="go" style="width:'+Math.min(used,plan)/top*100+'%"></i>'+(over>0?'<i class="ov" style="width:'+over/top*100+'%"></i>':'')+'</div>'
    +(over>0?'<div class="brow"><b style="color:#fca5a5">Overspent '+fm(over)+' AED</b><b>Est. '+new Date().toLocaleString('en',{month:'short'})+' '+fm(plan)+' AED</b></div>':'<div class="brow"><b style="color:#34d399">'+fm(-over)+' AED left</b><b>Est. '+new Date().toLocaleString('en',{month:'short'})+' '+fm(plan)+' AED</b></div>')
-   +'</button><button class="link fuel" onclick="setB(\'fb\')"><span class="brow" style="margin:0"><b>Fuel</b>'+(fs>S.fb&&S.fb?'<b style="color:#fca5a5">Over by '+fm(fs-S.fb)+' AED</b>':'')+'</span>'+(S.fb?'<span class="plan" style="display:block" role="img" aria-label="Fuel: '+fm(fs)+' of '+fm(S.fb)+' AED"><i class="ok3" style="width:'+S.fb/Math.max(S.fb,fs)*100+'%"></i><i class="go" style="width:'+Math.min(S.fb,fs)/Math.max(S.fb,fs)*100+'%"></i>'+(fs>S.fb?'<i class="ov" style="width:'+(fs-S.fb)/fs*100+'%"></i>':'')+'</span>':'')+'<span class="brow"><span>Spent '+fm(fs)+' AED'+'</span><b>'+(S.fb?'Budget '+fm(S.fb)+' AED':'Tap to set budget')+'</b></span></button>'+(!open.est&&S.bm?'':'<div style="margin-top:10px">'+(S.bm?'<button class="link" onclick="setB(\'bm\')">'+row('Daily spending budget, tap to change',norm,S.bm)+'</button>':'<button class="link pl" style="color:#fde68a;min-height:48px" onclick="setB(\'bm\')">Tap to set your monthly spending budget</button>')+row('Bills this month',pb,tb)+row('Installments this month',pi,ti)+'</div>');}
+   +'</button><button class="link fuel" onclick="setB(\'fb\')"><span class="brow" style="margin:0"><b>Fuel</b>'+(fs>S.fb&&S.fb?'<b style="color:#fca5a5">Over by '+fm(fs-S.fb)+' AED</b>':'')+'</span>'+(S.fb?'<span class="plan" style="display:block" role="img" aria-label="Fuel: '+fm(fs)+' of '+fm(S.fb)+' AED"><i class="ok3" style="width:'+S.fb/Math.max(S.fb,fs)*100+'%"></i><i class="go" style="width:'+Math.min(S.fb,fs)/Math.max(S.fb,fs)*100+'%"></i>'+(fs>S.fb?'<i class="ov" style="width:'+(fs-S.fb)/fs*100+'%"></i>':'')+'</span>':'')+'<span class="brow"><span>Spent '+fm(fs)+' AED'+'</span><b>'+(S.fb?'Budget '+fm(S.fb)+' AED':'Tap to set budget')+'</b></span></button>'+(!open.est?'':'<div style="margin-top:10px">'+(S.bd?row('Daily spending, whole month',norm,mb):'<div class="pl"><div><span>Daily spending</span><b>No daily limit yet</b></div></div>')+row('Bills this month',pb,tb)+row('Installments this month',pi,ti)+'</div>');}
  const by=(a,f)=>a.reduce((o,e)=>((o[f(e)]=o[f(e)]||[]).push(e),o),{});
  const D=by(md,e=>e.date),C=by(md,e=>e.category),none='<div class="sub">No entries this month yet</div>';
  $('days').innerHTML=Object.keys(D).sort().reverse().map(d=>'<button class="day" onclick="tog(\'d'+d+'\')"><span>'+pd(d).toLocaleDateString('en',{weekday:'short',day:'numeric',month:'short'})+' ▾</span><b>'+fm(sum(D[d]))+' AED</b></button>'+(open['d'+d]?'<div class="sm">'+D[d].map(e=>rowHTML(e,1)).join('')+'</div>':'')).join('')||none;
@@ -992,7 +998,7 @@ function render(){
  $('chart').innerHTML=wk.map(x=>'<div><span>'+(x.v?Math.round(x.v):'')+'</span><i style="height:'+x.v/mx*85+'px"></i>'+x.d.toLocaleDateString('en',{weekday:'short'}).slice(0,2)+'</div>').join('');
  const now=new Date(),big=md.slice().sort((a,b)=>b.amount-a.amount)[0],dl=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate()+1;
  const ls=sum(S.exp.filter(e=>e.date.startsWith(ds(new Date(now.getFullYear(),now.getMonth()-1,1)).slice(0,7))));
- $('stats').innerHTML=stat('Average per day',fm(spent/now.getDate())+' AED')+stat('Top category',ck[0]||'None')+stat('Biggest expense',big?esc(big.item)+' '+fm(big.amount):'None')+stat('Last month total',fm(ls)+' AED')+(S.bm?stat('You can spend per day from now',fm(Math.max(0,S.bm-norm)/dl)+' AED'):'');
+ $('stats').innerHTML=stat('Average per day',fm(spent/now.getDate())+' AED')+stat('Top category',ck[0]||'None')+stat('Biggest expense',big?esc(big.item)+' '+fm(big.amount):'None')+stat('Last month total',fm(ls)+' AED')+(S.bd?stat('You can spend per day from now',fm(Math.max(0,monthBudget()-norm)/dl)+' AED'):'');
  renderBonus(md.filter(daily),t);renderGoals(gs);
 }
 function renderBonus(md,t){
