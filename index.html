@@ -213,9 +213,9 @@ html[data-nav=dots]:not([data-look=now]) nav button.on{font-size:12px}
 @keyframes eye{from{transform:scale(0)}}
 @keyframes ink{from{opacity:0;transform:translateX(-5px)}}
 /* the sphere: light drifts inside it, soft rings leave it */
-#fmw{position:fixed;right:max(18px,calc(50vw - 302px));bottom:calc(92px + env(safe-area-inset-bottom,0px));width:68px;height:68px;margin:0;z-index:3;pointer-events:none}#fmx{pointer-events:auto}#fmw[hidden]{display:block!important}#fmw[hidden] #fmx:not(.full){display:none}
-#fmx:not(.full) #mic,#fab{position:relative;width:68px;height:68px;padding:0;border:0;border-radius:50%;background:none;color:#1a2009;display:grid;place-items:center;box-shadow:none;-webkit-tap-highlight-color:transparent}
-#fab{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:3}#fab.on{background:none}
+#fmw{position:fixed;right:max(22px,calc(50vw - 298px));bottom:calc(96px + env(safe-area-inset-bottom,0px));width:60px;height:60px;margin:0;z-index:3;pointer-events:none}#fmx{pointer-events:auto}#fmw[hidden]{display:block!important}#fmw[hidden] #fmx:not(.full){display:none}
+#fmx:not(.full) #mic,#fab{position:relative;width:60px;height:60px;padding:0;border:0;border-radius:50%;background:none;color:#1a2009;display:grid;place-items:center;box-shadow:none;-webkit-tap-highlight-color:transparent}
+#fab{position:fixed;right:max(22px,calc(50vw - 298px));bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:3}#fab.on{background:none}
 #fmx:not(.full) #micl{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 .orb{position:absolute;inset:0;border-radius:50%;overflow:hidden;isolation:isolate;background:radial-gradient(circle at 50% 42%,#dbe8bd,#b7ca8f 46%,#5c6f42 82%,#3d4c2b);box-shadow:0 8px 22px #0009,0 0 34px #c5d6a04d}
 .orb::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 -10px 16px #1a240f8c,inset 0 3px 6px #ffffff80}
@@ -1253,7 +1253,7 @@ function fold(dy){
  const shut=()=>{delete x.dataset.fold;x.style.transform='';fmOpen(false,1);stage(call?call.stage:'')};
  if(still())return shut();
  const r=$('fmw').getBoundingClientRect(),X=r.left+r.width/2,Y=r.top+r.height/2,R=Math.hypot(Math.max(X,innerWidth-X),Math.max(Y,innerHeight-Y));x.dataset.fold=1;
- const a=x.animate([{clipPath:'circle('+R+'px at '+X+'px '+(Y-dy)+'px)',transform:'translateY('+dy+'px)'},{clipPath:'circle(34px at '+X+'px '+Y+'px)',transform:'translateY(0)',backgroundColor:'#b7ca8f'}],{duration:430,easing:'cubic-bezier(.35,.1,.2,1)',fill:'forwards'});
+ const a=x.animate([{clipPath:'circle('+R+'px at '+X+'px '+(Y-dy)+'px)',transform:'translateY('+dy+'px)'},{clipPath:'circle(30px at '+X+'px '+Y+'px)',transform:'translateY(0)',backgroundColor:'#b7ca8f'}],{duration:430,easing:'cubic-bezier(.35,.1,.2,1)',fill:'forwards'});
  for(const e of [$('talk'),$('fm'),$('done'),$('status'),$('mini'),$('mic')])e.animate([{opacity:1},{opacity:0}],{duration:240,fill:'both'}).onfinish=v=>setTimeout(()=>v.target.cancel(),190);
  setTimeout(()=>{shut();a.cancel()},430);
 }
@@ -1526,12 +1526,12 @@ function roll(){
  if(still())return;
  for(const [k,q] of [['money','#money .big'],['total','#total'],['est','#est .big'],['goal','#gtotal'],['d','#dsum'],['bonus','#bonus .big']]){
   const t=document.querySelector(q)?.firstChild;if(!t||t.nodeType!==3||!t.parentNode.offsetParent)continue;
-  const m=/^([^\d]*)([\d,]+(?:\.\d+)?)(.*)$/s.exec(t.data);if(!m)continue;
+  if(t._full)t.data=t._full;const m=/^([^\d]*)([\d,]+(?:\.\d+)?)(.*)$/s.exec(t.data);if(!m)continue;
   const to=Number(m[2].replace(/,/g,'')),from=seen[k]??0;if(from===to)continue;seen[k]=to;
-  const full=t.data,t0=performance.now(),cents=m[2].includes('.');
-  const f=()=>{if(!t.isConnected)return;const p=Math.min(1,(performance.now()-t0)/900),e=1-Math.pow(1-p,4);
+  const full=t._full=t.data,run=t._run={},t0=performance.now(),cents=m[2].includes('.');
+  const f=()=>{if(!t.isConnected||t._run!==run)return;const p=Math.min(1,(performance.now()-t0)/900),e=1-Math.pow(1-p,4);
    t.data=p>=1?full:m[1]+(from+(to-from)*e).toLocaleString('en',cents?{minimumFractionDigits:2,maximumFractionDigits:2}:{maximumFractionDigits:0})+m[3];
-   if(p<1)requestAnimationFrame(f)};f();
+   if(p<1)requestAnimationFrame(f);else t._full=t._run=null};f();
  }
 }
 let enterT=0;
@@ -1543,29 +1543,36 @@ function arrive(){
  void g.offsetWidth;g.classList.add('enter');if(g.id==='p0')playLogo();enterT=setTimeout(()=>g.classList.remove('enter'),2200);
 }
 {const r0_=render,s0=show;render=function(){if(SL?.live)return;r0_();if($('stl').textContent!=='Spent today')$('stl').textContent='Spent today';roll()};show=function(n){s0(n);for(const k in seen)delete seen[k];roll();arrive()}}
-/* the line under Spent today doubles as the day, 8 in the morning to 8 the next morning. Slide back on it to see what was spent and what was left at that hour */
+/* the line under Spent today doubles as the day, 8 in the morning to 8 the next morning. Slide back on it to see what was spent and what was left at that hour. Rest the finger on the left end and it becomes the day before; on the right end it comes back */
 const atOf=e=>e.at||e.ts||0;
 function dayStart(){const d=new Date();if(d.getHours()<8)d.setDate(d.getDate()-1);d.setHours(8,0,0,0);return d.getTime()}
 /* the figures as they stood at time t */
-function asAt(t){
- const now=Date.now(),s=dayStart(),t0=today();
- const all=S.exp.filter(e=>!e.old),spent=S.exp.filter(e=>daily(e)&&atOf(e)<=t&&(atOf(e)>=s||e.date===t0)&&(e.date===t0||new Date().getHours()<8));
+function asAt(t,off){
+ const now=Date.now(),s=dayStart()-(off?864e5:0),t0=today();
+ const all=S.exp.filter(e=>!e.old),spent=S.exp.filter(e=>daily(e)&&atOf(e)<=t&&(off?atOf(e)>=s:e.date===t0||new Date().getHours()<8&&atOf(e)>=s));
  const back=all.filter(e=>!e.bill&&atOf(e)>t&&atOf(e)<=now),came=S.moves.filter(m=>m.type!=='atm'&&m.w!==0&&(m.ts||0)>t&&(m.ts||0)<=now);
  return {spent:r0(sum(spent)),free:r0(FREE+sum(back)-sum(came))};
 }
-const clockAt=t=>new Date(t).toLocaleTimeString('en',{hour:'numeric',minute:'2-digit'});
+const clockAt=t=>{const k=Math.round((pd(today())-pd(ds(new Date(t))))/864e5);return (k===1?'Yesterday ':k>1?new Date(t).toLocaleDateString('en',{weekday:'long'})+' ':'')+new Date(t).toLocaleTimeString('en',{hour:'numeric',minute:'2-digit'})};
+/* the limit of the day the line is showing */
+const slideLim=()=>S.bd&&dayLim(SL&&SL.live&&(SL.off||new Date().getHours()<8)?ds(new Date(dayStart()-SL.off*864e5)):today());
+let edgeT=0,edge='';
+function edgeAt(p,x){
+ const k=p<=.02&&!SL.off?'l':p>=.98&&SL.off?'r':'';if(k===edge)return;edge=k;clearTimeout(edgeT);
+ if(k)edgeT=setTimeout(()=>{if(!SL?.live)return;SL.off=k==='l'?1:0;edge='';slideTo(SL.x);swapLabel($('stl').textContent)},450);
+}
 function slideTo(x){
- const b=$('dbudget').querySelector('.bar');if(!b||!SL)return;const r=b.getBoundingClientRect(),s=dayStart(),now=Date.now();
- const p=Math.max(0,Math.min(1,(x-r.left)/r.width));let t=s+p*864e5;t=t>=now?now:Math.min(now,Math.round(t/3e5)*3e5);
- SL.t=t;SL.p=(t-s)/864e5*100;const v=asAt(t);SL.to=t>=now?SL.rest:v;$('stl').textContent=clockAt(t);slideRun();
+ const b=$('dbudget').querySelector('.bar');if(!b||!SL)return;const r=b.getBoundingClientRect(),s=dayStart()-SL.off*864e5,now=Date.now();SL.x=x;
+ const p=Math.max(0,Math.min(1,(x-r.left)/r.width));let t=s+p*864e5;t=t>=now?now:Math.min(now,Math.round(t/3e5)*3e5);edgeAt(p,x);
+ SL.t=t;SL.p=(t-s)/864e5*100;const v=asAt(t,SL.off);SL.to=t>=now&&new Date().getHours()>=8?SL.rest:v;$('stl').textContent=clockAt(t);slideRun();
 }
 function slideOn(x){
  const i=$('dbudget').querySelector('.bar i');if(!i)return;
- const cur=SL||{};SL={rest:{spent:sum(S.exp.filter(e=>e.date===today()&&daily(e))),free:FREE},spent:cur.spent??NaN,free:cur.free??NaN,w:cur.w??(parseFloat(i.style.width)||0),live:true};
+ const cur=SL||{};SL={rest:{spent:sum(S.exp.filter(e=>e.date===today()&&daily(e))),free:FREE},spent:cur.spent??NaN,free:cur.free??NaN,w:cur.w??(parseFloat(i.style.width)||0),live:true,off:0};edge='';
  if(isNaN(SL.spent)){SL.spent=SL.rest.spent;SL.free=SL.rest.free}
  slideTo(x);swapLabel(clockAt(SL.t));
 }
-function slideOff(){if(!SL||!SL.live)return;SL.live=false;SL.to=SL.rest;const b=S.bd&&dayLim(today());SL.p=b?Math.max(0,Math.min(100,SL.rest.spent/b*100)):0;swapLabel('Spent today');slideRun()}
+function slideOff(){if(!SL||!SL.live)return;clearTimeout(edgeT);edge='';SL.live=false;SL.to=SL.rest;const b=S.bd&&dayLim(today());SL.p=b?Math.max(0,Math.min(100,SL.rest.spent/b*100)):0;swapLabel('Spent today');slideRun()}
 /* the same soft rise the page uses when it opens */
 function swapLabel(t){const e=$('stl');e.textContent=t;if(!still())e.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})}
 let slideRaf=0,slideAt=0;
@@ -1574,12 +1581,12 @@ function slideStep(n){
  slideRaf=0;if(!SL)return;const dt=Math.min(60,n-slideAt),k=still()?1:1-Math.exp(-dt/150),kw=still()?1:1-Math.exp(-dt/(SL.live?55:150));slideAt=n;
  let run=false;for(const f of ['spent','free']){const d=SL.to[f]-SL[f];if(Math.abs(d)<.4)SL[f]=SL.to[f];else{SL[f]+=d*k;run=true}}
  {const d=SL.p-SL.w;if(Math.abs(d)<.15)SL.w=SL.p;else{SL.w+=d*kw;run=true}}
- const show=f=>SL[f]===SL.to[f]?fm(SL[f]):fm(Math.round(SL[f])),lim=S.bd&&dayLim(today());
+ const show=f=>SL[f]===SL.to[f]?fm(SL[f]):fm(Math.round(SL[f])),lim=slideLim();
  $('total').textContent=show('spent')+' AED';$('total').style.color=lim&&SL.spent>lim?'var(--bad)':'';
  const g=S.wal.set&&$('money').querySelector('.big');if(g){g.textContent=show('free')+' AED';g.style.color=SL.free<0?'var(--onbad)':'';const o=[...$('money').querySelectorAll('.sub')].find(x=>x.textContent.startsWith('Balance:')),h=S.wal.bank+S.wal.cash+SL.free-SL.rest.free;if(o)o.textContent='Balance: '+fm(run?Math.round(h):h)+' AED'}
- const bar=$('dbudget').querySelector('.bar i'),left=$('dbudget').querySelector('.brow b');
+ const bar=$('dbudget').querySelector('.bar i'),left=$('dbudget').querySelector('.brow b');if(bar&&lim)$('dbudget').querySelector('.brow span').textContent='Daily budget '+fm(lim)+' AED';
  if(bar&&lim){const l=lim-SL.spent,q=SL.spent/lim*100,c=l<0?'var(--badfill)':q<50?'var(--good)':'var(--warn)';bar.style.width=SL.w+'%';bar.style.background=c;left.style.color=l<0?'var(--bad)':c;left.textContent=l<0?'Overspent '+(run?fm(Math.round(-l)):fm(-l))+' AED':(run?fm(Math.round(l)):fm(l))+' AED left'}
- if(run)slideRun();else if(!SL.live){SL=null;render()}
+ if(run)slideRun();else if(!SL.live){seen.total=SL.rest.spent;seen.money=SL.rest.free;SL=null;render()}
 }
 {const z=$('dbudget');let id=null,x0=0,y0=0,on=false;
  z.addEventListener('pointerdown',e=>{if(!e.isPrimary||!z.querySelector('.bar'))return;id=e.pointerId;x0=e.clientX;y0=e.clientY;on=false});
