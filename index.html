@@ -24,12 +24,20 @@ h3{margin:0 0 10px;font-size:18px}
 .bar i{display:block;height:100%;border-radius:8px}
 #money{display:block;width:100%;border:0;text-align:left;color:#fff;background:#065f46}
 #money .big{font-size:52px}#money .sub{color:#c9f2e1;font-size:16px}
-#mic.on{background:#b91c1c!important}
-#mic{width:100%;padding:18px;font-size:21px;font-weight:600;border:0;border-radius:20px;color:#fff;background:#059669;display:flex;align-items:center;justify-content:center;gap:12px}
+#fm{display:flex;align-items:center;height:60px;margin-bottom:14px;border-radius:20px;background:#171d2f;overflow:hidden;padding:0}
+#mic{flex:none;width:100%;height:60px;padding:0;font-size:20px;font-weight:600;border:0;border-radius:20px;color:#fff;background:#059669;display:flex;align-items:center;justify-content:center;transition:width .35s ease,background .2s}
+#mic svg{flex:none}#micl{white-space:nowrap;overflow:hidden;max-width:200px;margin-left:12px;transition:max-width .35s ease,margin .35s ease,opacity .15s}
+#fm.open #mic{width:60px}#fm.open #micl{max-width:0;margin-left:0;opacity:0}
+#fm input{flex:1;width:0;min-width:0;height:60px;border:0;background:none;padding:0 4px 0 14px;outline-offset:-3px;visibility:hidden}
+#plane{flex:none;width:0;height:48px;margin-right:6px;padding:0;border:0;border-radius:16px;background:none;color:#60a5fa;visibility:hidden;display:grid;place-items:center}
+#fm.open input,#fm.open #plane{visibility:visible}#fm.open #plane{width:48px}
+#fm #mic.on{background:#b91c1c}#mic.on svg{animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){#mic,#micl{transition:none}#mic.on svg{animation:none}}
+#talkc{position:relative;padding-top:44px}#talkc:not(:has(.m)){display:none}#talkc>.del{position:absolute;top:2px;right:6px;margin:0}
 .in{display:flex;gap:8px;margin-top:12px}
-input,textarea{flex:1;width:100%;font:17px/1.4 inherit;font-family:inherit;padding:13px;border-radius:14px;border:1px solid #3a4568;background:#0f1424;color:#fff}
+input,textarea{flex:1;width:100%;font-size:17px;line-height:1.4;font-family:inherit;padding:13px;border-radius:14px;border:1px solid #3a4568;background:#0f1424;color:#fff}
 .add{padding:0 20px;font-size:17px;border:0;border-radius:14px;background:#2563eb;color:#fff;min-height:48px}
-#status{margin-top:10px;color:#c3cce3;min-height:22px}
+#status{margin:-4px 4px 12px;color:#c3cce3}#status:empty{display:none}
 .row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #222a42}
 .row:last-child{border:0}button.link.row{display:flex;padding:12px 0;border-bottom:1px solid #222a42}
 .dot{width:12px;height:12px;border-radius:50%;flex:none}
@@ -52,7 +60,7 @@ nav button.on{color:#34d399}nav span{display:block;font-size:22px}
 .chart{display:flex;align-items:flex-end;gap:8px;height:130px}
 .chart div{flex:1;text-align:center;font-size:13px;color:#9aa4bf;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
 .chart i{display:block;background:#3b82f6;border-radius:6px 6px 0 0;min-height:2px}
-#talk{max-height:52vh;overflow-y:auto;overscroll-behavior:contain}#talk:not(:empty){margin-top:14px}
+#talk{max-height:52vh;overflow-y:auto;overscroll-behavior:contain}#talk .m:last-child{margin-bottom:0}
 .talk .m{border-radius:18px;padding:12px 15px;margin-bottom:10px;max-width:88%;width:fit-content;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;line-height:1.6}
 .talk small{display:block;color:#6ee7b7;font-size:14px;margin-top:6px;white-space:pre-line}
 .talk .q{background:#1e3a8a;margin-left:auto}.talk .a{background:#26304b}
@@ -124,13 +132,13 @@ dialog .btns button.bad{color:#fca5a5}
  <div id="top"><span>Exp Track</span><button id="bulb" aria-label="Suggestions" onclick="tips()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M8.500 15c-1.500-1.200-2.500-3-2.500-5a6 6 0 0 1 12 0c0 2-1 3.800-2.500 5z"/></svg><i class="badge" id="tipn" hidden></i></button></div>
  <button class="card" id="money" onclick="show(5)"></button>
  <div class="card"><div class="sub">Spent today</div><div class="big" id="total"></div><div id="dbudget"></div></div>
- <div class="card">
-  <button id="mic" onclick="speak()"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="13.5" rx="2.5"/><path d="M8.5 7V5a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.500 5v2M7.500 16.500v-2M12 16.500v-3.500M16.500 16.500v-5.500"/></svg><span id="micl">Finance Manager</span></button>
-  <div id="talk" class="talk" aria-live="polite"></div>
-  <form class="in" onsubmit="event.preventDefault();box='talk';send($('txt').value)"><input id="txt" aria-label="Talk to your Finance Manager" placeholder="Add, ask or plan" autocomplete="off" dir="auto"><button class="add">Send</button></form>
-  <div id="status" class="sub" role="status"></div>
-  <div class="btns" style="margin-top:8px"><button onclick="box='talk';send('آج کی بریفنگ دو',1)">Daily briefing</button></div>
- </div>
+ <form id="fm" onsubmit="event.preventDefault();box='talk';send($('txt').value)">
+  <button type="button" id="mic" aria-label="Finance Manager" aria-expanded="false" onclick="fmTap()"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="13.5" rx="2.5"/><path d="M8.5 7V5a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.500 5v2M7.500 16.500v-2M12 16.500v-3.500M16.500 16.500v-5.500"/></svg><span id="micl">Finance Manager</span></button>
+  <input id="txt" aria-label="Talk to your Finance Manager" placeholder="Add, ask or plan" autocomplete="off" enterkeyhint="send" dir="auto" tabindex="-1">
+  <button id="plane" aria-label="Send" tabindex="-1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 2.5 11 13M21.5 2.5l-6.500 19-4-8.500-8.500-4z"/></svg></button>
+ </form>
+ <div id="status" class="sub" role="status"></div>
+ <div class="card" id="talkc"><button class="del" aria-label="Close answers" onclick="fmClear()">✕</button><div id="talk" class="talk" aria-live="polite"></div></div>
  <div class="card"><h3>Today's entries</h3><div id="list"></div></div>
  <div class="btns"><button onclick="exportCsv()">Export CSV</button><button onclick="setKey()">API key</button><button onclick="setVoiceKey()">Voice key</button></div>
 </div>
@@ -758,7 +766,12 @@ async function send(q,ask){
 /* voice in: record, turn into text, send */
 let rec=null;
 function mic(on){if(box==='stalk'){$('fab').classList.toggle('on',on);say(on?'Listening, tap to stop':'');return}
- $('mic').classList.toggle('on',on);$('micl').textContent=on?'Listening, tap to stop':'Finance Manager'}
+ if(on)fmOpen(true);$('mic').classList.toggle('on',on);$('mic').setAttribute('aria-label',on?'Stop listening':'Speak');$('txt').placeholder=on?'Listening, tap icon to stop':'Add, ask or plan'}
+/* one bar: the first tap opens it for writing, a tap on the icon then speaks */
+function fmOpen(o){$('fm').classList.toggle('open',o);$('mic').setAttribute('aria-expanded',o);$('mic').setAttribute('aria-label',o?'Speak':'Finance Manager');$('txt').tabIndex=$('plane').tabIndex=o?0:-1;if(!o)$('txt').blur()}
+function fmTap(){$('fm').classList.contains('open')?speak():fmOpen(true)}
+function fmClear(){hush();say('');$('talk').innerHTML='';fmOpen(false)}
+document.addEventListener('click',e=>{if($('fm').classList.contains('open')&&!rec&&!busy&&!$('txt').value.trim()&&e.target.isConnected&&!e.target.closest('#fm,#talkc,#status,dialog'))fmOpen(false)});
 async function speak(from){
  if(rec){rec.stop();return}
  if(busy)return;
@@ -841,10 +854,11 @@ function exportCsv(){
 }
 
 /* drawing */
-function budgetHTML(spent,b,k,label){
- if(!b)return '<button class="link sub" style="min-height:44px" onclick="setB(\''+k+'\')">Tap here to set your '+label.toLowerCase()+' budget</button>';
+/* only shown here; the daily limit is changed from the Month tab */
+function budgetHTML(spent,b){
+ if(!b)return '<div class="sub" style="margin-top:6px">Set your daily budget in Month</div>';
  const left=b-spent,p=Math.max(0,Math.min(100,left/b*100)),c=p>50?'#34d399':p>20?'#fbbf24':'#f87171';
- return '<button class="link" onclick="setB(\''+k+'\')"><div class="brow"><span>'+label+' budget</span><b style="color:'+c+'">'+fm(Math.abs(left))+' AED '+(left>=0?'left':'over')+'</b></div><div class="bar"><i style="width:'+p+'%;background:'+c+'"></i></div><div class="sub" style="margin-top:6px">of '+fm(b)+' AED, tap to change</div></button>';
+ return '<div class="brow"><span>Daily budget '+fm(b)+' AED</span><b style="color:'+c+'">'+fm(Math.abs(left))+' AED '+(left>=0?'left':'over')+'</b></div><div class="bar"><i style="width:'+p+'%;background:'+c+'"></i></div>';
 }
 function rowHTML(e,x){
  const via=e.src==='mail'?'from bank email'+(S.wal.set&&!e.old?e.w?', taken from balance':', not taken from balance':''):e.pay==='cash'?'cash':'card';
@@ -936,7 +950,7 @@ function render(){
  $('moves').innerHTML=S.moves.slice(-20).reverse().map(x=>'<div class="row"><div class="nm">'+(x.type==='atm'?'ATM withdrawal':esc(x.name))+'<small>'+nice(x.date)+', '+(x.type==='atm'?'bank to cash':'into '+x.to)+'</small></div><span class="amt">'+(x.type==='atm'?'':'+')+fm(x.amount)+'</span><button class="del" aria-label="Delete" onclick="delMove('+x.id+')">✕</button></div>').join('')||'<div class="sub">Nothing yet</div>';
  /* today and month */
  $('total').textContent=fm(spentToday)+' AED';
- $('dbudget').innerHTML=budgetHTML(spentToday,S.bd,'bd','Daily');
+ $('dbudget').innerHTML=budgetHTML(spentToday,S.bd);
  $('list').innerHTML=td.slice().reverse().map(e=>rowHTML(e,1)).join('')||'<div class="sub">Nothing yet today</div>';
  const spent=sum(md);
  const norm=sum(md.filter(daily));
