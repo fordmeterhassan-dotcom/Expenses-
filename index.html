@@ -235,9 +235,12 @@ html[data-nav=dots]:not([data-look=now]) nav button.on{font-size:12px}
 .bday{padding:13px 0;border-bottom:1px solid var(--line)}.bday>div:first-child{display:flex;justify-content:space-between;gap:12px;font-weight:600}.bday .sub{display:flex;justify-content:space-between;gap:14px;margin-top:3px}.bday .sub span{min-width:0;overflow-wrap:anywhere}.bday .sub b{flex:none;font-weight:600}
 body:not(:has(#p2.on)) #fab{display:none}
 /* Categories: the list scrolls in its own space and ends above the sphere */
-body:has(#p2.on){height:100vh;height:100dvh;display:flex;flex-direction:column}body:has(#p2.on)>:not(#p2){flex:none}
-#p2.on{flex:1 1 0;min-height:180px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-inline:-16px;padding:0 16px 26px;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),#0000);mask-image:linear-gradient(#000 calc(100% - 26px),#0000)}#p2::-webkit-scrollbar{display:none}
-body{padding-bottom:190px}body:has(#p0.on):not(:has(#low .note)):not(:has(#skips>*)){padding-bottom:108px}body:has(#p2.on){padding-bottom:calc(178px + env(safe-area-inset-bottom,0px))}
+body:has(:is(#p2,#p4,#p5,#p6).on){height:100vh;height:100dvh;display:flex;flex-direction:column}body:has(:is(#p2,#p4,#p5,#p6).on)>:not(:is(#p2,#p4,#p5,#p6)){flex:none}
+:is(#p2,#p4,#p5,#p6).on{flex:1 1 0;min-height:180px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-inline:-16px;padding:0 16px 26px;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),#0000);mask-image:linear-gradient(#000 calc(100% - 26px),#0000)}:is(#p2,#p4,#p5,#p6)::-webkit-scrollbar{display:none}
+body{padding-bottom:190px}
+/* Home: everything ends above the widest ring of the sphere */
+body:has(#p0.on){min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-bottom:calc(222px + env(safe-area-inset-bottom,0px))}body:has(#p0.on)>:not(#p0){flex:none}#p0.on{flex:1 0 auto}#p0.on #mw{flex:1 0 auto;min-height:min-content;max-height:400px}#p0.on #sc{padding-bottom:0;margin-bottom:0;flex:none}
+body:has(:is(#p2,#p4,#p5,#p6).on){padding-bottom:calc(202px + env(safe-area-inset-bottom,0px))}
 .wv path{transform-box:fill-box;transform-origin:50% 50%;animation:talkbar 1.5s calc(var(--b)*-.23s) ease-in-out infinite alternate}@keyframes talkbar{from{transform:scaleY(.55)}}#fab.on .wv path,#mic.on .wv path{animation-duration:.35s}
 /* today's entries: a small arrow marks where they are */
 #ent{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom,0px));width:96px;height:44px;margin-left:-48px;padding:0;border:0;background:none;color:#8f9a80;display:grid;place-items:center;z-index:1}#ent svg{animation:nudge 2.8s ease-in-out infinite}@keyframes nudge{0%,60%,100%{transform:none}30%{transform:translateY(-6px)}}
@@ -251,20 +254,28 @@ html{overscroll-behavior-y:none}html.sheet-on{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.wv path,.orb i,.rip i,#ent svg,#sheet.fresh .row{animation:none!important}#sheet,#shade{transition:none!important}.rip i:first-child{opacity:.5;transform:scale(1.25)}}
 /* the call */
 .star line{stroke-width:2}.star g{display:none;transform-origin:12px 12px}.star.live g{display:inline}.star.live path{display:none}#mic.on .star.live,#fab .star.live{animation:none}
+html:not(.calling) .full #talk:empty::before{content:'Swipe down and talk, tap the mic, or write below'!important}
 html.calling .full #talk:empty::before{content:'Just talk. Swipe down to keep it on while you look around'!important}
 #fmx:not(.full) #status{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 html.calling #fab{display:none!important}
-.rip i.hit{animation:none!important;background:radial-gradient(closest-side,#dbe8bd00 66%,#dbe8bda6 92%,#dbe8bd00)}
-html[data-call=talk] .rip i:not(.hit){animation-play-state:paused;opacity:0}
+.rip i.w{animation:none!important;background:radial-gradient(closest-side,#dbe8bd00 64%,#dbe8bd99 91%,#dbe8bd00);will-change:transform,opacity}
+html.calling #mic .rip i:not(.w){animation:none;opacity:0}html:not(.calling) .rip i.w{opacity:0!important;transition:opacity .4s}
 html[data-call=listen] .orb{box-shadow:0 8px 22px #0009,0 0 40px #dbe8bd80}
 #mic{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#fmx:not(.full) #mic{transition:transform .25s}#fmx:not(.full) #mic.held{transform:scale(.8);transition:transform .8s linear}
 #fmx.full{touch-action:none}#fmx.full #talk{touch-action:pan-y}#mini{display:none}.full #mini{display:grid;place-items:center;position:absolute;left:50%;top:env(safe-area-inset-top,0px);width:100px;height:44px;margin-left:-50px;padding:0;border:0;background:none}#mini i{width:46px;height:5px;border-radius:3px;background:#5a6450}.full.kb #fmx.full{touch-action:none}#fmx.full #talk{touch-action:pan-y}#mini{display:none}
 .full #mic{margin-top:18px}.full #mic.on{color:var(--ink)}
+/* test mode */
+#testbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:#ffd84a;color:#1c1700;animation:slidein .3s ease}#testbar span{flex:1}#testbar b{display:block;font-size:18px}#testbar small{display:block;font-size:14px;margin-top:1px}#testbar button{background:#1c1700;color:#ffe27a}html.testing #editbar{position:static}
+html.testing body::after{content:'';position:fixed;inset:0;z-index:4;border:4px solid #ffd84a;border-radius:var(--scr,0);pointer-events:none}
+html.testing .full #micl::after{content:'Test mode';margin-left:10px;padding:4px 10px;border-radius:12px;background:#ffd84a;color:#1c1700;font-size:13px;font-weight:700;vertical-align:3px;white-space:nowrap}
+#tmsg{position:fixed;left:50%;bottom:calc(190px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:calc(100% - 48px);z-index:6;background:var(--ink);color:#11140f;border-radius:16px;padding:13px 18px;font-weight:600;text-align:center}
+@media(prefers-reduced-motion:reduce){#testbar{animation:none}}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;600;700&display=swap"></head><body>
 <div id="sky" aria-hidden="true"><i></i></div>
 
+<div class="note" id="testbar" role="status" hidden><span><b>Test mode on</b><small>Real money does not change</small></span><button onclick="testOff()">Turn off</button></div>
 <div class="note" id="editbar" role="status" hidden><span><b>Edit mode on</b></span><button onclick="editMode()">Turn off</button></div>
 <div id="skips"></div>
 
@@ -320,7 +331,7 @@ html[data-call=listen] .orb{box-shadow:0 8px 22px #0009,0 0 40px #dbe8bd80}
  <button id="fab" aria-label="Finance Assistant" onclick="speak('stalk')"><span class="rip" aria-hidden="true"><i></i><i></i><i></i></span><span class="orb" aria-hidden="true"><i></i><i></i><i></i></span><svg class="star wv" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path style="--b:0" d="M3.5 10v4"/><path style="--b:1" d="M7 7v10"/><path style="--b:2" d="M10.5 3.5v17"/><path style="--b:3" d="M14 8v8"/><path style="--b:4" d="M17.5 5.5v13"/><path style="--b:5" d="M21 10v4"/></svg></button>
 <div id="fmw"><div id="fmx">
  <button type="button" id="mic" aria-label="Finance Assistant" aria-expanded="false" onclick="fmTap()"><span class="rip" aria-hidden="true"><i></i><i></i><i></i></span><span class="orb" aria-hidden="true"><i></i><i></i><i></i></span><svg class="star wv" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path style="--b:0" d="M3.5 10v4"/><path style="--b:1" d="M7 7v10"/><path style="--b:2" d="M10.5 3.5v17"/><path style="--b:3" d="M14 8v8"/><path style="--b:4" d="M17.5 5.5v13"/><path style="--b:5" d="M21 10v4"/></svg><span id="micl">Finance Assistant</span><b id="quiet" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z"/><path class="son" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="soff" d="m16 9.500 5 5M21 9.500l-5 5"/></svg></b></button>
- <button type="button" id="mini" aria-label="Make it small" onclick="fold(0)"><i></i></button>
+ <button type="button" id="mini" aria-label="Make it small and keep listening" onclick="pullDown(0)"><i></i></button>
  <div id="status" class="sub" role="status"></div>
  <div id="talk" class="talk" aria-live="polite"></div>
  <form id="fm" onsubmit="event.preventDefault();box='talk';send($('txt').value)">
@@ -353,6 +364,56 @@ function atDay(y,m,day){return ds(new Date(y,m,Math.min(day,new Date(y,m+1,0).ge
 function nextDue(day){const n=new Date();let d=atDay(n.getFullYear(),n.getMonth(),day);return d<today()?atDay(n.getFullYear(),n.getMonth()+1,day):d}
 function plusMonth(s,k,day){const d=pd(s);return atDay(d.getFullYear(),d.getMonth()+k,day||d.getDate())}
 
+/* test mode: the app works on a copy. The real data stays saved under its own name and is never written, so turning it off brings back exactly what was there */
+let TM=null;try{TM=JSON.parse(localStorage.getItem('trial'))}catch(e){}
+function saveAs(k,v){v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}
+const nameOf=()=>TM?'exptrial':'exptrack2';
+let chat0=[];
+async function testMode(on){
+ if(on===!!TM)return true;
+ if(on){
+  clearTimeout(timer);for(let i=0;syncing&&i<150;i++)await nap(200);if(syncing)return false;
+  const real=JSON.stringify(S),was={edit:localStorage.getItem('editmode'),hide:localStorage.getItem('lowhide')};
+  try{localStorage.setItem('exptrack2',real);localStorage.setItem('exptrial',real);if(localStorage.getItem('exptrack2')!==real)return false;localStorage.setItem('trial',JSON.stringify(was))}
+  catch(e){localStorage.removeItem('exptrial');localStorage.removeItem('trial');return false}
+  clearTimeout(timer);TM=was;chat0=chat;S=JSON.parse(real);lastSync='';
+ }else{
+  let real=null;try{real=JSON.parse(localStorage.getItem('exptrack2'))}catch(e){}
+  if(!real)return false;
+  const was=TM;TM=null;S=Object.assign(empty(),real);chat=chat0;chat0=[];lastSync='';
+  localStorage.removeItem('trial');localStorage.removeItem('exptrial');saveAs('editmode',was.edit);saveAs('lowhide',was.hide);
+  try{EM=JSON.parse(was.edit)}catch(e){EM=null}
+  document.querySelectorAll('.m[data-trial]').forEach(e=>e.remove());
+ }
+ open={};setCats();render();drawSync();if(sheetOn())sheet(false);
+ if(!on){if(LS('link'))sync(true);else autoPaid()}
+ return true;
+}
+async function testOff(){if(!busy&&await testMode(false))snugNote('Test mode is off. Everything is back as it was.')}
+function snugNote(t){const d=document.createElement('div');d.id='tmsg';d.setAttribute('role','status');d.textContent=t;$('tmsg')?.remove();document.body.append(d);setTimeout(()=>d.remove(),3600)}
+/* "test mode on" and "test mode off" are understood on the phone itself, in Hindi, Urdu and English */
+const TW='(?:tests?|testing|टेस्ट|टैस्ट|टेस्टिंग|ٹیسٹ|ٹیسٹنگ|ٹسٹ)[\\s\\-]*(?:mode|mod|mood|मोड|मूड|موڈ|مود|موڑ)';
+function testAsk(q){
+ const t=q.toLowerCase().normalize('NFC'),hit=new RegExp(TW).exec(t);if(!hit)return null;
+ const has=w=>new RegExp('(?:^|[^\\p{L}\\p{M}])(?:'+w+')(?![\\p{L}\\p{M}])','u').test(t);
+ if(has("mat|don't|dont|do not|not|nahi|nahin|मत|नहीं|ना|न|مت|نہیں|نہ"))return null;
+ if(/[?؟]/.test(t)||has('kya|is|are|क्या|کیا'))return {what:'ask'};
+ if(has('off|of|stop|end|exit|close|leave|quit|disable|band|khatam|khatm|hatao|hata|nikalo|ऑफ|ऑफ़|आफ|आफ़|ऑफ़|बंद|बन्द|खत्म|ख़त्म|हटाओ|हटा|निकलो|निकल|आउट|آف|اوف|بند|ختم|ہٹاؤ|ہٹا|نکلو|نکل'))return {what:'off'};
+ const on='on|start|begin|enable|open|chalu|shuru|lagao|laga|karo|kar|mein|में|ऑन|आन|ओन|चालू|शुरू|शुरु|लगाओ|लगा|करो|कर|खोलो|आओ|जाओ|स्टार्ट|آن|اون|چالو|شروع|لگاؤ|لگا|کرو|کر|کھولو|میں|آؤ|جاؤ|اسٹارٹ';
+ const words=t.replace(/[.,!।۔]/g,' ').trim().split(/\s+/).length;
+ if(!has(on)&&words>4)return null;
+ /* what comes after it in the same breath, such as "test mode on karo aur chai 5" */
+ const rest=q.slice(hit.index+hit[0].length).replace(new RegExp('^(?:[\\s.,!।۔]*(?:'+on+'|do|दो|दीजिए|دو|دیں|please|प्लीज़|प्लीज|پلیز))*[\\s.,!।۔]*(?:and|then|aur|phir|और|फिर|اور|پھر)?[\\s,]*','iu'),'').trim();
+ return {what:'on',rest:/[\d०-९۰-۹]/.test(rest)||rest.split(/\s+/).length>2?rest:''};
+}
+const TSAY={
+ hi:{on:'टेस्ट मोड ऑन है। अब जो भी जोड़ोगे, वो सिर्फ़ टेस्ट है, असली हिसाब नहीं बदलेगा।',off:'टेस्ट मोड ऑफ है। सब कुछ पहले जैसा है और टेस्ट की एंट्रियाँ मिट गईं।',was1:'टेस्ट मोड पहले से ऑन है।',was0:'टेस्ट मोड पहले से ऑफ है।',bad:'टेस्ट मोड नहीं बदला। थोड़ी देर बाद फिर बोलो।'},
+ ur:{on:'ٹیسٹ موڈ آن ہے۔ اب جو بھی ڈالو گے، وہ صرف ٹیسٹ ہے، اصلی حساب نہیں بدلے گا۔',off:'ٹیسٹ موڈ آف ہے۔ سب کچھ پہلے جیسا ہے اور ٹیسٹ کی انٹریاں مٹ گئیں۔',was1:'ٹیسٹ موڈ پہلے سے آن ہے۔',was0:'ٹیسٹ موڈ پہلے سے آف ہے۔',bad:'ٹیسٹ موڈ نہیں بدلا۔ تھوڑی دیر بعد پھر بولو۔',say:'on off was1 was0 bad'},
+ en:{on:'Test mode is on. Whatever you add now is only a test, your real money does not change.',off:'Test mode is off. Everything is back as it was and the test entries are gone.',was1:'Test mode is already on.',was0:'Test mode is already off.',bad:'Test mode did not change. Please try again in a moment.'}};
+async function testDo(c,q){
+ const l=script(q),k=c.what==='ask'?(TM?'on':'was0'):c.what==='on'?(TM?'was1':await testMode(true)?'on':'bad'):(!TM?'was0':await testMode(false)?'off':'bad');
+ return {text:TSAY[l][k],say:l==='ur'?TSAY.hi[k]:'',ok:k==='on'||k==='was1'};
+}
 const empty=()=>({exp:[],goals:[],wal:{set:false,bank:0,cash:0},bills:[],ins:[],moves:[],skips:[],notes:[],seen:[],cats:[],rules:[],sug:[],no:[],bd:0,bm:0,want:0,held:'',fb:280,bh:{},demo:false});
 /* daily spending leaves out bills, installments and fuel; fuel has its own monthly budget */
 const daily=e=>!e.bill&&e.category!=='Fuel';
@@ -366,7 +427,8 @@ function first(){
  const c=s.bills[2];if(c.next==='2026-12-28')c.next='2027-01-28';
  return s;
 }
-let S;try{S=JSON.parse(localStorage.getItem('exptrack2'))}catch(e){}
+let S;try{S=JSON.parse(localStorage.getItem(nameOf()))}catch(e){}
+if(TM&&!S){TM=null;localStorage.removeItem('trial');try{S=JSON.parse(localStorage.getItem('exptrack2'))}catch(e){}}
 S=S?Object.assign(empty(),S):first();
 /* the person's own categories sit between the fixed ones and Other */
 const EXTRA=['#fb7185','#38bdf8','#c084fc','#facc15','#2dd4bf','#fdba74','#818cf8','#4ade80','#f0abfc'];
@@ -431,11 +493,11 @@ async function catEdit(id){
 }
 let open={};
 function save(){S.sug=S.sug.filter(x=>x.cat?!catOf(x.cat):!coRule(x.co));keep();render();later()}
-function keep(){try{localStorage.setItem('exptrack2',JSON.stringify(S))}catch(e){say('Could not save on this phone')}}
+function keep(){try{localStorage.setItem(nameOf(),JSON.stringify(S))}catch(e){say('Could not save on this phone')}}
 function show(n){
  for(let i=0;i<7;i++)$('p'+i).classList.toggle('on',i===n);
  document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',i===(n>4?0:n)));
- window.scrollTo(0,0);$('p2').scrollTop=0;sheet(false);orbShow();
+ window.scrollTo(0,0);for(const k of [2,4,5,6])$('p'+k).scrollTop=0;sheet(false);orbShow();
  if(n===1&&limNew)limDraw();
 }
 function say(t){$('fmx').classList.toggle('talking',t==='Speaking...');$(box==='stalk'?'sstatus':'status').textContent=t}
@@ -816,7 +878,7 @@ function noteOk(id){S.notes=S.notes.filter(x=>x.id!==id);save()}
 /* Google Sheet: one copy of the data for every place the app is opened */
 const LS=k=>localStorage.getItem(k);
 let syncing=false,timer=0,lastSync='';
-function later(){if(LS('link')){clearTimeout(timer);timer=setTimeout(()=>sync(false),1500)}}
+function later(){if(LS('link')&&!TM){clearTimeout(timer);timer=setTimeout(()=>sync(false),1500)}}
 async function post(b,link){
  const r=await fetch(link||LS('link'),{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body:JSON.stringify(b)});
  let j;try{j=JSON.parse(await r.text())}catch(e){throw {message:'The Google link did not answer. Check that access is set to Anyone.'}}
@@ -840,6 +902,7 @@ function merge(b,l,s){
  return out;
 }
 async function sync(mail){
+ if(TM){autoPaid();return}
  if(!LS('link')||syncing){if(syncing)later();return}
  syncing=true;clearTimeout(timer);let again=false;
  try{
@@ -865,6 +928,7 @@ async function sync(mail){
  syncing=false;drawSync();if(again)later();autoPaid();
 }
 async function connect(){
+ if(TM)return;
  const v=await ask('Connect Google Sheet',[['Paste the web app link that ends with /exec','','text']],'Connect');if(!v||!v[0])return;
  const link=v[0].trim();
  if(!/^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/exec$/.test(link)){lastSync='That is not the right link. It starts with https://script.google.com and ends with /exec.';return drawSync()}
@@ -878,8 +942,9 @@ async function connect(){
   localStorage.setItem('link',link);localStorage.setItem('rev',j.rev);localStorage.setItem('mdone','[]');keep();render();sync(true);
  }catch(e){lastSync=why(e);drawSync()}
 }
-async function unlink(){if(await ask('Disconnect the Google Sheet from this app? Your data stays in both places.',[],'Disconnect')){for(const k of ['link','rev','base','mdone'])localStorage.removeItem(k);lastSync='';drawSync()}}
+async function unlink(){if(!TM&&await ask('Disconnect the Google Sheet from this app? Your data stays in both places.',[],'Disconnect')){for(const k of ['link','rev','base','mdone'])localStorage.removeItem(k);lastSync='';drawSync()}}
 function drawSync(){
+ if(TM){$('sync').innerHTML='<p class="sub" style="margin-top:0" role="status">Off while test mode is on. Bank emails wait and come in when you turn it off.</p>';return}
  const on=!!LS('link');
  $('sync').innerHTML='<p class="sub" style="margin-top:0" role="status">'+esc(lastSync||(on?'Connected':'Not connected yet. Connect it to add card payments from Mashreq emails and keep a backup.'))+'</p><div class="btns">'+(on?'<button onclick="sync(true)">Check now</button><button onclick="unlink()">Disconnect</button>':'<button onclick="connect()">Connect</button>')+'</div>';
 }
@@ -966,6 +1031,13 @@ async function send(q,ask,spoke){
  $('txt').value='';bubble('q',q);const b=bubble('a','...');
  try{
   let text='',aloud='',notes=[];
+  const tm=testAsk(q);
+  if(tm){
+   const mine=[b.previousSibling,b];mine.forEach(e=>e&&delete e.dataset.trial);
+   const t=await testDo(tm,q);
+   if(tm.rest&&t.ok){q=tm.rest;ask=false;if(TM)mine.forEach(e=>e&&(e.dataset.trial=1))}
+   else{b.textContent=t.text;if(spoke&&!quiet()&&(box==='stalk'||isFull()||call)){voiced=true;hush();read({text:t.text,say:t.say},1)}down();busy=false;return}
+  }
   if(!ask){
    const got=await ai(rules(q)),acts=got.filter(i=>i&&!['reply','question'].includes(i.type)),res=acts.map(apply);
    notes=res.filter(Boolean);if(notes.length)save();
@@ -1047,9 +1119,9 @@ function volTap(){localStorage.setItem('quiet',quiet()?'0':'1');hush();volDraw()
 /* iPhones only allow sound that starts from a tap, so the tap that ends the recording opens it */
 function unlock(){if(quiet())return;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 volDraw();
-function fmTap(){isFull()?speak():fmOpen(true)}
+function fmTap(){if(isFull())return speak();if(!call){sound();unlock()}fmOpen(true)}
 /* the call: listens, answers and listens again by itself. The page can be swiped down to the sphere and the call goes on */
-let call=null,beat=0,voiced=false;
+let call=null,beat=null,voiced=false;
 const nap=t=>new Promise(r=>setTimeout(r,t)),PAUSE=1400,CALLREST=120;
 function canHear(){if(localStorage.getItem('okey'))return true;setVoiceKey();return false}
 function orbShow(){const n=Number(document.querySelector('.page.on').id.slice(1));$('fmw').hidden=n>0&&n<4&&!call;document.documentElement.classList.toggle('calling',!!call)}
@@ -1066,12 +1138,16 @@ function callTap(){
  if(call.stage==='talk'||(call.stage==='listen'&&!call.heard()))return endCall();
  call.over=true;if(call.stage==='listen')call.cut(true);
 }
+/* a tap prepares the sound, because a swipe alone may not be allowed to on an iPhone */
+let AC=null;
+function sound(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume().catch(()=>{})}catch(e){}return AC}
+/* pulled down, it stays on as the mic in the sphere; Done closes it without listening */
+function pullDown(dy){if(!call&&canHear())startCall();fold(dy)}
 function startCall(){
  hush();unlock();box='talk';say('');fmOpen(true);
- const A=window.AudioContext||window.webkitAudioContext;let ctx=null;try{ctx=new A();ctx.resume?.()}catch(e){}
- const c=call={ctx,lvl:0,last:performance.now(),over:false,cut(){},heard:()=>false};runCall(c);
+ const c=call={ctx:sound(),lvl:0,last:performance.now(),over:false,cut(){},heard:()=>false};runCall(c);
 }
-function endCall(note){const c=call;if(!c)return;call=null;hush();say(note||'');stage('');c.cut(false);c.ctx?.close?.().catch(()=>{});lastAct=performance.now()}
+function endCall(note){const c=call;if(!c)return;call=null;hush();say(note||'');stage('');c.cut(false);c.ctx?.suspend?.().catch(()=>{});lastAct=performance.now()}
 async function runCall(c){
  try{while(call===c){
   stage('listen');const clip=await capture(c);if(call!==c)return;c.lvl=0;
@@ -1092,7 +1168,7 @@ async function spokenEnd(c){
 async function capture(c){
  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){throw {message:'Mic error: '+e.name}}
  const off=()=>st.getTracks().forEach(t=>t.stop());if(call!==c){off();return null}
- let an=null,src=null;try{await c.ctx.resume();an=c.ctx.createAnalyser();an.fftSize=1024;src=c.ctx.createMediaStreamSource(st);src.connect(an)}catch(e){an=null}
+ let an=null,src=null;try{await Promise.race([c.ctx.resume(),nap(500)]);an=c.ctx.createAnalyser();an.fftSize=1024;src=c.ctx.createMediaStreamSource(st);src.connect(an)}catch(e){an=null}
  if(call!==c){off();return null}
  const buf=new Uint8Array(1024);
  return new Promise(ok=>{
@@ -1123,29 +1199,43 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&call)endCa
 /* the lines in the sphere: a voice wave that turns into a mic while it listens */
 const WAVE=[[3.5,10,14],[7,7,17],[10.5,3.5,20.5],[14,8,16],[17.5,5.5,18.5],[21,10,14],[10.5,3.5,20.5],[14,8,16],[7,7,17],[17.5,5.5,18.5]],
  MICL=[[5.4,10.4,12.8],[7.4,15.4,16.1],[9.5,4.8,12.2],[14.5,4.8,12.2],[16.6,15.4,16.1],[18.6,10.4,12.8],[12,3,13.8],[12,18.4,21.6],[9.7,17.4,17.7],[14.3,17.4,17.7]];
-let raf=0,ringAt=0,idleAt=0,drawAt=0;const pos=new Map();
+let raf=0,loud=0,heardL=[],idleAt=0,drawAt=0;const pos=new Map();
 function draw(){idleAt=performance.now();if(!raf){drawAt=idleAt;raf=requestAnimationFrame(frame)}}
+/* how loud the assistant is right now. The phone does not hand out its own voice, only each word as it starts, so every word swells by its length */
+function voiceNow(now){
+ if($('status').textContent!=='Speaking...')return 0;
+ if(beat&&now-beat.at<1100){const n=Math.max(1,Math.round(beat.len/2.6)),d=n*170,x=(now-beat.at)/d;return x>1?.06:(.5+.5*((beat.len*37%10)/10))*(.3+.7*Math.abs(Math.sin(Math.PI*n*x)))}
+ const t=now/1000;return Math.max(.05,.25+.75*Math.sin(t*1.9)*Math.sin(t*.83+1))*(.35+.65*Math.abs(Math.sin(t*8.3)))
+}
+function rings(now,s){
+ const box=$('mic').querySelector('.rip');let w=box.querySelectorAll('.w');
+ if(!w.length){for(let j=0;j<4;j++){const e=document.createElement('i');e.className='w';box.append(e)}w=box.querySelectorAll('.w')}
+ heardL.push([now,loud]);while(heardL.length>2&&now-heardL[0][0]>700)heardL.shift();
+ /* a sound leaves the sphere: the inner ring moves first, the outer ones follow a moment later */
+ w.forEach((e,j)=>{const at=now-j*105;let v=0;for(const h of heardL)if(h[0]<=at)v=h[1];
+  e.style.transform='scale('+Math.min(2.05,1.04+j*.05+v*(.24+.25*j)).toFixed(3)+')';e.style.opacity=(s==='think'?.12:Math.min(.95,.12+v*(1.15-j*.2))).toFixed(3)});
+}
 function frame(now){
  raf=0;const fab=!!rec&&box==='stalk',on=!!call||fab,s=fab?'listen':call?call.stage:'',calm=still(),dt=Math.min(60,now-drawAt),k=calm?1:1-Math.exp(-dt/110);drawAt=now;
  const svg=$(fab||(!call&&pos.has('fab'))?'fab':'mic').querySelector('.star'),id=svg.parentNode.id;
  let g=svg.querySelector('g');if(!g){g=document.createElementNS('http://www.w3.org/2000/svg','g');WAVE.forEach(()=>g.append(document.createElementNS('http://www.w3.org/2000/svg','line')));svg.append(g)}
  if(!pos.has(id))pos.set(id,WAVE.map(p=>[...p]));svg.classList.add('live');
- const P=pos.get(id),t=now/1000,lv=fab?.25+.2*Math.sin(t*5):call?call.lvl:0;
+ const P=pos.get(id),t=now/1000,lv=fab?.25+.2*Math.sin(t*5):loud,want=!call?0:s==='listen'?call.lvl:s==='talk'?voiceNow(now):0;
+ loud+=(want-loud)*(1-Math.exp(-dt/(want>loud?45:150)));
  (s==='listen'?MICL:WAVE).forEach((q,i)=>{
   let [x,a,b]=q;
   if(!calm){
    if(s==='listen'&&[2,3,6].includes(i)){const d=lv*(1.6+Math.sin(t*13+i*2))*1.1;a+=d;b-=d*.5}
-   else if(s==='talk'){const m=(a+b)/2,h=(b-a)/2*(.45+.55*Math.abs(Math.sin(t*6.5+i*1.3)));a=m-h;b=m+h}
+   else if(s==='talk'){const m=(a+b)/2,h=(b-a)/2*Math.min(1.12,.16+loud*(.75+.5*Math.sin(t*9+i*1.7)));a=m-h;b=m+h}
    else if(s==='think'){const h=1.2+2.4*Math.max(0,Math.sin(t*5-x*.45));a=12-h;b=12+h}
   }
   const p=P[i];p[0]+=(x-p[0])*k;p[1]+=(a-p[1])*k;p[2]+=(b-p[2])*k;
   const l=g.children[i];l.setAttribute('x1',p[0].toFixed(2));l.setAttribute('x2',p[0].toFixed(2));l.setAttribute('y1',p[1].toFixed(2));l.setAttribute('y2',p[2].toFixed(2));
  });
  const z=s==='listen'&&!calm?1.04+.07*Math.sin(t*2.6)+lv*.12:1;g.style.transform='scale('+z.toFixed(3)+')';
- /* while it talks, a ring leaves the sphere with the words */
- if(s==='talk'&&!calm&&!isFull()&&now-ringAt>380&&(beat>ringAt||now-ringAt>760)){ringAt=now;const r=document.createElement('i');r.className='hit';$('mic').querySelector('.rip').append(r);r.animate([{transform:'scale(.92)',opacity:.95},{transform:'scale(2.05)',opacity:0}],{duration:1300,easing:'cubic-bezier(.2,.6,.4,1)',fill:'both'}).onfinish=()=>r.remove()}
+ if(call&&!calm&&!isFull())rings(now,s);
  if(on)idleAt=now;
- if(now-idleAt<900)raf=requestAnimationFrame(frame);else{svg.classList.remove('live');g.style.transform='';pos.delete(id)}
+ if(now-idleAt<900)raf=requestAnimationFrame(frame);else{svg.classList.remove('live');g.style.transform='';pos.delete(id);heardL=[];document.querySelectorAll('.rip .w').forEach(e=>e.remove())}
 }
 
 /* pull the talk down and it folds back into the sphere */
@@ -1164,7 +1254,7 @@ function fold(dy){
   if(m==='?'){if(dy>0&&dy>=Math.abs(dx)&&e.cancelable)e.preventDefault();if(Math.abs(dy)<8&&Math.abs(dx)<8)return;if(dy<=0||Math.abs(dx)>dy){m='';return}m='down'}
   if(e.cancelable)e.preventDefault();x.style.transform='translateY('+Math.max(0,dy)+'px)'},{passive:false});
  const end=e=>{if(m!=='down'){m='';return}m='';const dy=Math.max(0,(e.changedTouches[0]?.clientY??y0)-y0);
-  if(e.type==='touchend'&&(dy>120||dy>45&&dy/(performance.now()-t0)>.5)){fold(dy);return}
+  if(e.type==='touchend'&&(dy>120||dy>45&&dy/(performance.now()-t0)>.5)){pullDown(dy);return}
   x.style.transform='';if(!still())x.animate([{transform:'translateY('+dy+'px)'},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})};
  x.addEventListener('touchend',end);x.addEventListener('touchcancel',end);
 }
@@ -1233,13 +1323,13 @@ function phoneVoice(text,me,auto){
  try{
   const l=script(text),v=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().replace('_','-').startsWith(l));
   const u=new SpeechSynthesisUtterance(text);current=[...current.slice(-3),u];if(v)u.voice=v;u.lang=v?v.lang:{hi:'hi-IN',ur:'ur-PK',en:'en-US'}[l];
-  let ok=false;u.onstart=()=>{ok=true;if(me===turn)say('Speaking...')};u.onboundary=()=>{beat=performance.now()};u.onend=()=>{if(me===turn)say('')};u.onerror=e=>fail(e.error);
+  let ok=false;u.onstart=()=>{ok=true;if(me===turn)say('Speaking...')};u.onboundary=e=>{beat={at:performance.now(),len:e?.charLength||(/^\S+/.exec(u.text.slice(e?.charIndex||0))||['     '])[0].length}};u.onend=()=>{if(me===turn)say('')};u.onerror=e=>fail(e.error);
   speechSynthesis.resume();speechSynthesis.speak(u);
   setTimeout(()=>{if(!ok)fail('phone voice did not start')},auto?4000:8000);
  }catch(e){fail('no voice in this app')}
 }
 function read(o,auto){phoneVoice(o.say&&script(o.text)==='ur'?o.say:o.text,turn,auto)}
-function bubble(c,t){const d=document.createElement('div');d.className='m '+c;d.dir='auto';d.textContent=t;$(box).append(d);down();return d}
+function bubble(c,t){const d=document.createElement('div');d.className='m '+c;d.dir='auto';d.textContent=t;if(TM)d.dataset.trial=1;$(box).append(d);down();return d}
 const down=()=>{box==='stalk'?$(box).lastChild?.scrollIntoView({block:'center'}):$(box).scrollTop=1e6};
 async function answer(q,b){
   const guide=`You are the user's Finance Assistant, talking with them like on a phone call. Answer in the language and script of their latest question. Your answer is read aloud: 2 to 5 short plain sentences, no markdown, lists, emoji or symbols. Say amounts as numbers followed by the word for dirham.
@@ -1319,7 +1409,7 @@ function render(){
  const all=dues(),h=horizon(),soon=all.filter(d=>d.due<=h),cs=soon.filter(d=>d.monthly),ci=soon.filter(d=>!d.monthly);
  const bt=EM?EM.b:sum(cs),it=EM?EM.i:sum(ci),have=r0(S.wal.bank+S.wal.cash),free=r0(have-bt-it-gs);
  $('low').innerHTML=lowHTML(free);
- $('editbar').hidden=!EM;$('pen').classList.toggle('on',!!EM);$('pen').setAttribute('aria-pressed',!!EM);
+ $('testbar').hidden=!TM;document.documentElement.classList.toggle('testing',!!TM);$('editbar').hidden=!EM;$('pen').classList.toggle('on',!!EM);$('pen').setAttribute('aria-pressed',!!EM);
  $('money').innerHTML=S.wal.set?'<div class="sub">My money</div><div class="big"'+(free<0?' style="color:var(--onbad)"':'')+'>'+fm(free)+' AED</div><div class="sub">Balance: '+fm(have)+' AED</div><div class="sub">Bills: '+fm(bt)+' AED'+(it?' &nbsp; Installments: '+fm(it)+' AED':'')+' &nbsp; Goals: '+fm(gs)+' AED</div>':'<div class="sub">My money</div><div class="big" style="font-size:28px">Tap to set your balance</div>';
  $('split').innerHTML=stat('Bank',fm(S.wal.bank)+' AED')+stat('Cash',fm(S.wal.cash)+' AED')+stat('Reserved for goals','− '+fm(gs)+' AED','var(--bad)')+stat('Left to use',fm(free)+' AED','var(--good)')+stat('Spent by card this month',fm(sum(real.filter(e=>e.pay!=='cash')))+' AED')+stat('Spent in cash this month',fm(sum(real.filter(e=>e.pay==='cash')))+' AED');
  const dots=f=>'<button class="dots" aria-label="More" onclick="'+f+'">⋯</button>',when=d=>d===t?'Due today':(d<t?'Not paid, was due ':'Due ')+nice(d);
