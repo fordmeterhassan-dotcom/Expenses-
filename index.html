@@ -23,6 +23,8 @@ h3{margin:0 0 10px;font-size:18px}
 .bar{height:14px;background:#222a42;border-radius:8px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:8px}
 #money{display:block;width:100%;border:0;text-align:left;color:#fff;background:#065f46}
+#mw{position:relative}#pen{position:absolute;top:6px;right:6px;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:none;color:#c9f2e1;display:grid;place-items:center}#pen.on{background:#fde9a8;color:#3b2f0b}
+#editbar{animation:slidein .3s ease}@keyframes slidein{from{opacity:0;transform:translateY(-16px)}}@media(prefers-reduced-motion:reduce){#editbar{animation:none}}
 #money .big{font-size:52px}#money .sub{color:#c9f2e1;font-size:16px}
 #mic{position:relative;z-index:1;width:100%;height:60px;padding:0;font-size:20px;font-weight:600;border:0;border-radius:20px;color:#fff;background:#059669;display:flex;align-items:center;justify-content:center}
 #mic svg{flex:none}#micl{white-space:pre;margin-left:12px}#micl b{display:inline-block;font-weight:inherit;white-space:pre}
@@ -140,12 +142,12 @@ h4{margin:18px 0 2px;font-size:15px;display:flex;justify-content:space-between;c
 dialog .btns button.bad{color:#fca5a5}
 </style></head><body>
 
-<div class="note" id="editbar" hidden><span><b>Edit mode is on.</b> Bills and installments will not change your money.</span><button onclick="editMode()">Turn off</button></div>
+<div class="note" id="editbar" role="status" hidden><span><b>Edit mode on</b></span><button onclick="editMode()">Turn off</button></div>
 <div id="skips"></div>
 
 <div class="page on" id="p0">
  <div id="top"><span>Exp Track</span><button id="gear" class="rnd" aria-label="Settings" onclick="settings()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.34 4.79L10.61 2.10L13.39 2.10L13.66 4.79L15.92 5.72L18.02 4.01L19.99 5.98L18.28 8.08L19.21 10.34L21.90 10.61L21.90 13.39L19.21 13.66L18.28 15.92L19.99 18.02L18.02 19.99L15.92 18.28L13.66 19.21L13.39 21.90L10.61 21.90L10.34 19.21L8.08 18.28L5.98 19.99L4.01 18.02L5.72 15.92L4.79 13.66L2.10 13.39L2.10 10.61L4.79 10.34L5.72 8.08L4.01 5.98L5.98 4.01L8.08 5.72z"/><circle cx="12" cy="12" r="3.2"/></svg></button><button id="bulb" class="rnd" aria-label="Suggestions" onclick="tips()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M8.500 15c-1.500-1.200-2.500-3-2.500-5a6 6 0 0 1 12 0c0 2-1 3.800-2.500 5z"/></svg><i class="badge" id="tipn" hidden></i></button></div>
- <button class="card" id="money" onclick="show(5)"></button>
+ <div id="mw"><button class="card" id="money" onclick="show(5)"></button><button id="pen" aria-label="Edit mode" onclick="editMode()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.500 4.500a2.100 2.100 0 0 1 3 3L8.500 18.500 4 20l1.500-4.500zM14.500 6.500l3 3"/></svg></button></div>
  <div class="card"><div class="sub">Spent today</div><div class="big" id="total"></div><div id="dbudget"></div></div>
  <div id="low"></div>
  <div id="fmw"><div id="fmx">
@@ -184,7 +186,6 @@ dialog .btns button.bad{color:#fca5a5}
 <div class="page" id="p5">
  <div class="btns" style="margin-bottom:14px"><button onclick="show(0)">‹ Back to Today</button></div>
  <div class="card"><h3>My money</h3><div id="month"></div><div id="split"></div><div class="btns" style="margin-top:14px"><button onclick="setBal()">Correct balance</button><button onclick="atmAsk()">ATM withdrawal</button><button onclick="incAsk()">Money in</button></div></div>
- <div class="card"><h3>Edit mode</h3><p class="sub" style="margin-top:0">Turn it on to add old bills or mark old payments without changing your money. Turn it off when you finish.</p><div class="btns"><button id="editbtn" onclick="editMode()"></button></div></div>
  <div class="card"><h3>Bank emails and Google Sheet</h3><div id="sync"></div></div>
  <div class="card"><h3>Money in and ATM</h3><div id="moves"></div></div>
 </div>
@@ -1025,7 +1026,7 @@ function render(){
  const all=dues(),h=horizon(),soon=all.filter(d=>d.due<=h),cs=soon.filter(d=>d.monthly),ci=soon.filter(d=>!d.monthly);
  const bt=EM?EM.b:sum(cs),it=EM?EM.i:sum(ci),have=r0(S.wal.bank+S.wal.cash),free=r0(have-bt-it-gs);
  $('low').innerHTML=lowHTML(free);
- $('editbar').hidden=!EM;$('editbtn').textContent=EM?'Turn off Edit mode':'Turn on Edit mode';
+ $('editbar').hidden=!EM;$('pen').classList.toggle('on',!!EM);$('pen').setAttribute('aria-pressed',!!EM);
  $('money').innerHTML=S.wal.set?'<div class="sub">My money</div><div class="big"'+(free<0?' style="color:#fecaca"':'')+'>'+fm(free)+' AED</div><div class="sub">Balance: '+fm(have)+' AED</div><div class="sub">Bills: '+fm(bt)+' AED'+(it?' &nbsp; Installments: '+fm(it)+' AED':'')+' &nbsp; Goals: '+fm(gs)+' AED</div>':'<div class="sub">My money</div><div class="big" style="font-size:28px">Tap to set your balance</div>';
  $('split').innerHTML=stat('Bank',fm(S.wal.bank)+' AED')+stat('Cash',fm(S.wal.cash)+' AED')+stat('Reserved for goals','− '+fm(gs)+' AED','#fca5a5')+stat('Left to use',fm(free)+' AED','#34d399')+stat('Spent by card this month',fm(sum(real.filter(e=>e.pay!=='cash')))+' AED')+stat('Spent in cash this month',fm(sum(real.filter(e=>e.pay==='cash')))+' AED');
  const dots=f=>'<button class="dots" aria-label="More" onclick="'+f+'">⋯</button>',when=d=>d===t?'Due today':(d<t?'Not paid, was due ':'Due ')+nice(d);
