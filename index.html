@@ -57,12 +57,21 @@ nav button.on{color:#34d399}nav span{display:block;font-size:22px}
 #talk small{display:block;color:#6ee7b7;font-size:14px;margin-top:6px;white-space:pre-line}
 #talk .q{background:#1e3a8a;margin-left:auto}#talk .a{background:#26304b}
 #talk .a button{display:block;border:0;border-radius:12px;background:#3a4568;color:#fff;min-height:44px;padding:0 14px;margin-top:8px;font-size:15px}
-dialog{border:0;border-radius:20px;background:#1b2338;color:inherit;width:min(92vw,420px);padding:20px}
+dialog{max-height:88vh;overflow-y:auto;border:0;border-radius:20px;background:#1b2338;color:inherit;width:min(92vw,420px);padding:20px}
 dialog::backdrop{background:#000a}
 dialog label{display:block;margin-bottom:12px;color:#c3cce3}dialog input{margin-top:6px}
 dialog .btns button.ok{background:#059669;color:#fff}
+.dots{background:none;border:0;color:#c3cce3;font-size:24px;line-height:1;width:44px;height:44px;margin:-6px -10px -6px -6px}
+.ok2{color:#34d399;white-space:nowrap}
+.seg{display:flex;gap:6px;background:#0f1424;border-radius:14px;padding:5px;margin-bottom:14px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:10px;background:none;color:#c3cce3}.seg button.on{background:#2563eb;color:#fff}
+.tick{display:flex!important;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid #2a3350;margin:0!important;color:#e8ecf5!important}
+.tick input{flex:none;width:24px;height:24px;margin:0!important;accent-color:#059669}.tick span{flex:1}
+#editbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:2}
+dialog .btns button.bad{color:#fca5a5}
 </style></head><body>
 
+<div class="note" id="editbar" hidden><span><b>Edit mode is on.</b> Bills and installments will not change your money.</span><button onclick="editMode()">Turn off</button></div>
 <div id="skips"></div>
 
 <div class="page on" id="p0">
@@ -96,7 +105,9 @@ dialog .btns button.ok{background:#059669;color:#fff}
 <div class="page" id="p5">
  <div class="btns" style="margin-bottom:14px"><button onclick="show(0)">‹ Back to Today</button></div>
  <div class="card"><h3>My money</h3><div id="split"></div><div class="btns" style="margin-top:14px"><button onclick="setBal()">Correct balance</button><button onclick="atmAsk()">ATM withdrawal</button><button onclick="incAsk()">Money in</button></div></div>
- <div class="card"><h3 id="btitle"></h3><div id="bills"></div><div class="btns" style="margin-top:14px"><button onclick="billAsk()">+ Monthly bill</button><button onclick="insAsk()">+ Tabby / Tamara</button></div></div>
+ <div class="card"><h3 id="btitle"></h3><div id="bills"></div><div class="btns" style="margin-top:14px"><button onclick="billAsk()">+ Monthly bill</button></div></div>
+ <div class="card"><h3 id="ititle"></h3><div id="insl"></div><div class="btns" style="margin-top:14px"><button onclick="insAsk()">+ New installment</button></div></div>
+ <div class="card"><h3>Edit mode</h3><p class="sub" style="margin-top:0">Turn it on to add old bills or mark old payments without changing your money. Turn it off when you finish.</p><div class="btns"><button id="editbtn" onclick="editMode()"></button></div></div>
  <div class="card"><h3>Bank emails and Google Sheet</h3><div id="sync"></div></div>
  <div class="card"><h3>Money in and ATM</h3><div id="moves"></div></div>
 </div>
@@ -165,19 +176,39 @@ function ask(title,fields,ok){
 }
 
 
+/* a dialog with its own contents; done(value) closes it */
+function pop(title,body,setup){
+ return new Promise(res=>{
+  let out=null;
+  $('dform').innerHTML='<h3>'+esc(title)+'</h3>'+body;
+  $('dform').onsubmit=e=>e.preventDefault();
+  $('dlg').onclose=()=>res(out);
+  setup(v=>{out=v;$('dlg').close()});
+  $('dlg').showModal();
+ });
+}
+const menu=(title,note,items)=>pop(title,(note?'<p class="sub">'+esc(note)+'</p>':'')+'<div class="btns" style="flex-direction:column">'+items.map((x,i)=>'<button type="button" data-i="'+i+'" class="'+(x[2]||'')+'">'+esc(x[0])+'</button>').join('')+'</div>',done=>document.querySelectorAll('#dform [data-i]').forEach(b=>b.onclick=()=>done(items[b.dataset.i][1])));
+
+/* edit mode: bills and installments change, money does not */
+let EM=null;try{EM=JSON.parse(localStorage.getItem('editmode'))}catch(e){}
+function editMode(){
+ EM=EM?null:{b:sum(counted().filter(d=>d.monthly)),i:sum(counted().filter(d=>!d.monthly))};
+ localStorage.setItem('editmode',JSON.stringify(EM));render();
+}
+
 /* wallet */
 function wmove(pay,amt){if(!S.wal.set)return 0;const k=pay==='cash'?'cash':'bank';S.wal[k]=r0(S.wal[k]+amt);return 1}
 function addExp(o){
  const e={id:uid(),date:o.date||today(),ts:o.ts||Date.now(),item:String(o.item||'Expense'),amount:N(o.amount),category:CATS.includes(o.category)?o.category:'Other',pay:o.pay==='cash'?'cash':'card'};
  if(e.amount<=0)return null;
- if(o.src)e.src=o.src;if(o.mid)e.mid=o.mid;if(o.bill)e.bill=o.bill;
- e.w=e.ts<(S.wal.at||0)?0:wmove(e.pay,-e.amount);S.exp.push(e);return e;
+ if(o.src)e.src=o.src;if(o.mid)e.mid=o.mid;if(o.bill)e.bill=o.bill;if(o.old)e.old=1;
+ e.w=o.old||e.ts<(S.wal.at||0)?0:wmove(e.pay,-e.amount);S.exp.push(e);return e;
 }
 function del(id){
  const e=S.exp.find(x=>x.id===id);if(!e)return;
- if(e.w)wmove(e.pay,e.amount);
+ if(e.w&&!(EM&&e.bill))wmove(e.pay,e.amount);
  if(e.bill){
-  const b=S.bills.find(x=>x.id===e.bill.id);if(b)b.next=e.bill.due;
+  const b=S.bills.find(x=>x.id===e.bill.id);if(b&&e.bill.due<b.next)b.next=e.bill.due;
   const p=S.ins.find(x=>x.id===e.bill.id)?.parts[e.bill.part];if(p)p.paid=false;
  }
  S.exp=S.exp.filter(x=>x.id!==id);save();
@@ -198,8 +229,7 @@ async function setBal(){const v=await ask('Your money right now',[['Bank balance
 async function atmAsk(){const v=await ask('ATM withdrawal',[['Amount (AED)','']]);if(v&&addMove('atm',v[0]))save()}
 async function incAsk(){const v=await ask('Money into the bank',[['Amount (AED)',''],['From','Salary','text']]);if(v&&addMove('in',v[0],v[1],'bank'))save()}
 
-/* bills: amounts are fixed once set */
-const FIXED=['phone','mawaqif parking','claude subscription'];
+/* bills */
 function horizon(){const n=new Date();return ds(new Date(n.getFullYear(),n.getMonth()+(n.getDate()>=25?2:1),0))}
 function dues(){
  const a=S.bills.map(b=>({id:b.id,name:b.name,amount:b.amount,due:b.next,monthly:1}));
@@ -212,34 +242,114 @@ function putBill(o){
  const day=Math.min(31,Math.max(0,Math.round(N(o.day))));
  if(!b){b={id:uid(),name:n,amount:0,day:day||1};b.next=nextDue(b.day);S.bills.push(b)}
  else if(b.amount)return false;
+ else if(day&&day!==b.day){b.day=day;b.next=nextDue(day)}
  if(N(o.amount)>0)b.amount=N(o.amount);
  return true;
 }
+/* o: name, count, first = date of the next unpaid payment, and either total (split) or each with paid = how many are done */
 function putIns(o){
- const total=N(o.total),c=Math.min(24,Math.max(1,Math.round(N(o.count))||4));if(total<=0)return false;
- const first=/^\d{4}-\d\d-\d\d$/.test(o.first)?o.first:today(),each=Math.floor(total/c*100)/100;
- S.ins.push({id:uid(),name:String(o.name||'Installment'),parts:Array.from({length:c},(_,i)=>({due:plusMonth(first,i),amount:i===c-1?r0(total-each*(c-1)):each,paid:false}))});return true;
+ const c=Math.min(60,Math.max(1,Math.round(N(o.count))||4)),each=N(o.each),total=N(o.total),paid=Math.min(c,Math.max(0,Math.round(N(o.paid))));
+ if(each<=0&&total<=0)return false;
+ const one=each>0?each:Math.floor(r0(total/c)*100+1e-6)/100,start=each>0?each:r0(total-(one*(c-1)));
+ const next=/^\d{4}-\d\d-\d\d$/.test(o.first)?o.first:today();
+ S.ins.push({id:uid(),name:String(o.name||'Installment').trim(),parts:Array.from({length:c},(_,i)=>({due:plusMonth(next,i-paid),amount:i?one:start,paid:i<paid}))});return true;
 }
 function doPay(d,x){
- const e=addExp({...x,item:d.name,amount:d.amount,category:'Bills',pay:'card',bill:{id:d.id,part:d.part,due:d.due}});if(!e)return false;
- if(d.monthly){const b=S.bills.find(x=>x.id===d.id);b.next=plusMonth(b.next,1,b.day)}
- else S.ins.find(x=>x.id===d.id).parts[d.part].paid=true;
+ const old=!!EM&&!x?.mid,when=old?{old:1,date:d.due<today()?d.due:today()}:{};
+ const e=addExp({...x,...when,item:d.name,amount:d.amount,category:'Bills',pay:'card',bill:{id:d.id,part:d.part,due:d.due}});if(!e)return false;
+ if(d.monthly){
+  const b=S.bills.find(x=>x.id===d.id);
+  do b.next=plusMonth(b.next,1,b.day);while(S.exp.some(x=>x.bill?.id===b.id&&x.bill.due===b.next));
+ }else S.ins.find(x=>x.id===d.id).parts[d.part].paid=true;
  return true;
 }
+const effect=()=>EM?'Edit mode is on: your money will not change.':'';
 async function payDue(id,part){
  const d=dues().find(x=>x.id===id&&x.part===part);if(!d)return;
  if(!d.amount)return billAsk(id);
- if(await ask(d.name+', '+fm(d.amount)+' AED. Paid?',[],'Yes, paid')&&doPay(d))save();
+ if(await menu(d.name+', '+fm(d.amount)+' AED',EM?effect():'This will be taken from your bank balance.',[['Yes, paid',1,'ok'],['Cancel',null]])&&doPay(dues().find(x=>x.id===id&&x.part===part)||d))save();
 }
 async function billAsk(id){
  const b=S.bills.find(x=>x.id===id);
- const v=await ask(b?b.name:'New monthly bill',[...(b?[]:[['Name','','text']]),['Amount (AED)',b?b.amount||'':''],['Day of the month',b?b.day:'']]);
- if(v){if(b)v.unshift(b.name);if(v[0]){putBill({name:v[0],amount:v[1],day:v[2]});save()}}
+ const v=await ask(b?'Edit '+b.name:'New monthly bill',[['Name',b?b.name:'','text'],['Amount every month (AED)',b?b.amount||'':''],['Day of the month',b?b.day:'']]);
+ if(!v||!v[0])return;
+ const day=Math.min(31,Math.max(1,Math.round(N(v[2]))||1)),now=S.bills.find(x=>x.id===id);
+ if(now){now.name=v[0];now.amount=Math.max(0,N(v[1]));if(day!==now.day){const d=pd(now.next);now.day=day;now.next=atDay(d.getFullYear(),d.getMonth(),day)}}
+ else{const b={id:uid(),name:v[0],amount:Math.max(0,N(v[1])),day,next:nextDue(day)};S.bills.push(b)}
+ save();
 }
-async function insAsk(){const v=await ask('Tabby or Tamara purchase',[['What did you buy?','','text'],['Total left to pay (AED)',''],['Number of payments',4],['First payment date',today(),'date']]);if(v&&putIns({name:v[0],total:v[1],count:v[2],first:v[3]}))save()}
+async function billMenu(id){
+ const b=S.bills.find(x=>x.id===id);if(!b)return;
+ const c=await menu(b.name,'',[['Edit','e'],['Remove','r','bad'],['Cancel',null]]);
+ if(c==='e')billAsk(id);if(c==='r')dueDel(id);
+}
+/* a payment that is already ticked */
+async function paidMenu(eid){
+ const e=S.exp.find(x=>x.id===eid);if(!e)return;
+ const back=e.w&&!EM,c=await menu(e.item+', '+fm(e.amount)+' AED',back?'Unpaid puts the money back in your bank balance.':'Your money will not change.',[['Mark as unpaid','u'],['Edit','e'],['Cancel',null]]);
+ if(c==='u')del(eid);
+ if(c==='e'){
+  const b=S.bills.find(x=>x.id===e.bill.id),v=await ask('Edit '+e.item,[['Amount paid this time (AED)',e.amount],...(b?[['Amount every month (AED)',b.amount||'']]:[])]);
+  if(!v)return;
+  const x=S.exp.find(x=>x.id===eid),n=N(v[0]),y=S.bills.find(q=>q.id===e.bill.id);
+  if(x&&n>0){if(x.w&&!EM)wmove(x.pay,x.amount-n);x.amount=n}
+  if(y&&v[1]!=null)y.amount=Math.max(0,N(v[1]));
+  save();
+ }
+}
+async function insAsk(){
+ const body='<div class="seg"><button type="button" id="mt" class="on">Total price</button><button type="button" id="mp">Per installment</button></div>'
+  +'<label>Name<input id="i0" placeholder="Shoes, Tabby"></label><label><span id="il">Total price (AED)</span><input id="i1" inputmode="decimal"></label>'
+  +'<label>How many installments<input id="i2" inputmode="numeric" value="4"></label><label id="ip" hidden>How many are already paid<input id="i3" inputmode="numeric" value="0"></label>'
+  +'<label><span id="id">First payment date</span><input id="i4" type="date" value="'+today()+'"></label><p id="ie" class="sub" role="status"></p><div class="btns"><button type="button" id="dno">Cancel</button><button class="ok">Save</button></div>';
+ const v=await pop('New installment',body,done=>{
+  let per=false;
+  const get=()=>({name:$('i0').value.trim(),count:$('i2').value,paid:per?$('i3').value:0,first:$('i4').value,[per?'each':'total']:$('i1').value});
+  const tell=()=>{const o=get(),c=Math.round(N(o.count)),p=Math.round(N(o.paid));$('ie').textContent=N($('i1').value)>0&&c>0?(per?Math.max(0,c-p)+' left to pay, '+fm(Math.max(0,c-p)*N(o.each))+' AED in all':c+' payments of about '+fm(N(o.total)/c)+' AED'):''};
+  const mode=x=>{per=x;$('mt').classList.toggle('on',!x);$('mp').classList.toggle('on',x);$('ip').hidden=!x;$('il').textContent=x?'Price of one installment (AED)':'Total price (AED)';$('id').textContent=x?'Next payment date':'First payment date';tell()};
+  $('mt').onclick=()=>mode(false);$('mp').onclick=()=>mode(true);$('dform').oninput=tell;$('dno').onclick=()=>done(null);
+  $('dform').onsubmit=e=>{e.preventDefault();const o=get(),c=Math.round(N(o.count)),p=N(o.paid);
+   $('ie').textContent=!o.name?'Write a name.':N($('i1').value)<=0?'Write the price.':c<1||c>60?'Installments must be 1 to 60.':p<0||p>c?'Paid cannot be more than '+c+'.':'';
+   if(!$('ie').textContent)done(o)};
+ });
+ $('dform').oninput=null;
+ if(v&&putIns(v))save();
+}
+const partPaid=(id,i)=>S.exp.find(e=>e.bill?.id===id&&e.bill.part===i);
+async function insMenu(id){
+ const x=S.ins.find(q=>q.id===id);if(!x)return;
+ const body='<p class="sub">Tick the ones that are paid. '+(EM?effect():'A new tick takes the money from your bank balance. Removing a tick you made here puts it back. For old payments, turn on Edit mode first.')+'</p>'
+  +x.parts.map((p,i)=>'<label class="tick"><input type="checkbox" id="t'+i+'"'+(p.paid?' checked':'')+'><span>'+(i+1)+' of '+x.parts.length+', '+nice(p.due)+'</span><b>'+fm(p.amount)+'</b></label>').join('')
+  +'<div class="btns" style="margin-top:16px"><button type="button" id="ied">Edit</button><button type="button" id="irm" class="bad">Remove</button></div><div class="btns" style="margin-top:8px"><button type="button" id="dno">Cancel</button><button class="ok">Save</button></div>';
+ const v=await pop(x.name,body,done=>{
+  $('dno').onclick=()=>done(null);$('ied').onclick=()=>done('e');$('irm').onclick=()=>done('r');
+  $('dform').onsubmit=e=>{e.preventDefault();done(x.parts.map((p,i)=>$('t'+i).checked))};
+ });
+ if(v==='e')return insEdit(id);if(v==='r')return dueDel(id);if(!v)return;
+ const y=S.ins.find(q=>q.id===id);if(!y)return;
+ v.forEach((on,i)=>{
+  const p=y.parts[i];if(!p||on===p.paid)return;
+  if(on)doPay({id,part:i,name:y.name,amount:p.amount,due:p.due});
+  else{const e=partPaid(id,i);if(e)del(e.id);else p.paid=false}
+ });
+ save();
+}
+async function insEdit(id){
+ const x=S.ins.find(q=>q.id===id),n=x.parts.find(p=>!p.paid),v=await ask('Edit '+x.name,[['Name',x.name,'text'],['Number of installments',x.parts.length],...(n?[['Each unpaid installment (AED)',n.amount],['Next payment date',n.due,'date']]:[])]);
+ if(!v)return;
+ const y=S.ins.find(q=>q.id===id);if(!y)return;
+ if(v[0])y.name=v[0];
+ const c=Math.min(60,Math.max(1,Math.round(N(v[1]))||y.parts.length)),price=n&&N(v[2])>0?N(v[2]):0;
+ while(y.parts.length>c&&!y.parts.at(-1).paid)y.parts.pop();
+ while(y.parts.length<c){const l=y.parts.at(-1);y.parts.push({due:plusMonth(l.due,1),amount:price||l.amount,paid:false})}
+ const left=y.parts.filter(p=>!p.paid);
+ if(price&&price!==n.amount)left.forEach(p=>p.amount=price);
+ if(n&&/^\d{4}-/.test(v[3])&&v[3]!==n.due)left.forEach((p,i)=>p.due=plusMonth(v[3],i));
+ save();
+}
 async function dueDel(id){
  const x=S.bills.find(b=>b.id===id)||S.ins.find(b=>b.id===id);
- if(await ask('Remove '+x.name+' from your bills?',[],'Remove')){S.bills=S.bills.filter(b=>b.id!==id);S.ins=S.ins.filter(b=>b.id!==id);save()}
+ if(await ask('Remove '+x.name+'? Payments already made stay in your history.',[],'Remove')){S.bills=S.bills.filter(b=>b.id!==id);S.ins=S.ins.filter(b=>b.id!==id);save()}
 }
 
 /* goals */
@@ -272,7 +382,7 @@ function mailIn(i,m){
   addMove(type,o.amount,o.item,'bank',o);return;
  }
  /* the same payment, already spoken or marked Paid */
- const t=S.exp.find(e=>!e.mid&&!e.dup&&e.pay!=='cash'&&e.amount===o.amount&&Math.abs(e.ts-o.ts)<=(e.bill?3*864e5:18e5));
+ const t=S.exp.find(e=>!e.mid&&!e.dup&&!e.old&&e.pay!=='cash'&&e.amount===o.amount&&Math.abs(e.ts-o.ts)<=(e.bill?3*864e5:18e5));
  if(t){t.dup=1;if(!t.bill)S.skips.push({id:uid(),o});return}
  const d=i.bill&&dues().find(x=>x.name.toLowerCase()===String(i.bill).toLowerCase());
  if(d&&d.due<=horizon()){d.amount=o.amount;const {item,amount,category,...x}=o;doPay(d,x);return}
@@ -383,13 +493,14 @@ function rules(text){return [`You manage a personal money log in UAE dirhams (AE
 {"type":"income","amount":number,"name":"short English name","to":"bank|cash"} money received, such as salary.
 {"type":"balance","bank":number,"cash":number} the user states how much they have now. Leave out the one not stated.
 {"type":"bill","name":"short English name","amount":number,"day":number} a bill that repeats every month; day of month, 0 if not said; amount 0 if not said.
-{"type":"installment","name":"shop or thing, plus Tabby or Tamara","total":number,"count":number,"first":"YYYY-MM-DD"} a Tabby, Tamara or other split purchase. count is 4 unless said. first is today unless said. total is all the payments together.
+{"type":"installment","name":"shop or thing, plus Tabby or Tamara","total":number,"each":number,"count":number,"paid":number,"first":"YYYY-MM-DD"} a Tabby, Tamara or other split purchase. Two ways: a new purchase told by its full price: fill total, each 0, paid 0. One told by the price of a single installment: fill each, total 0, and paid = how many are already paid ("only the last one is left" means paid is count minus 1). count is 4 unless said. first is the date of the next unpaid payment, today unless said. An installment is never a bill, even if the user says bill or qist.
 {"type":"pay","name":"exact name from the unpaid list","amount":number} the user says they paid one of the unpaid bills. amount 0 if not said.
+{"type":"unpay","name":"exact name from the paid list"} the user says a bill or installment was marked paid by mistake.
 {"type":"budget","daily":number,"monthly":number} the user sets a daily or monthly spending limit. Leave out the one not stated.
 {"type":"delete","id":number} the user wants a wrong entry removed. Use an id from today's entries.
 {"type":"question"} the user asks anything about their money, wants a briefing or advice, or is just talking. Never log anything for a question.
 {"type":"goal","name":"short English name","target":number,"add":number} a savings goal, wish, or money set aside for one. target is the total needed, 0 if not said. add is money set aside now, 0 if none, negative if taken out. Copy an existing goal's name exactly when it matches.
-Existing goals: ${JSON.stringify(S.goals.map(g=>g.name))}. Existing monthly bills: ${JSON.stringify(S.bills.map(b=>b.name))}. Unpaid list: ${JSON.stringify([...new Set(dues().map(d=>d.name))])}.
+Existing goals: ${JSON.stringify(S.goals.map(g=>g.name))}. Existing monthly bills: ${JSON.stringify(S.bills.map(b=>b.name))}. Unpaid list: ${JSON.stringify([...new Set(dues().map(d=>d.name))])}. Paid list: ${JSON.stringify([...new Set(S.exp.filter(e=>e.bill).slice(-20).map(e=>e.item))])}.
 Today's entries: ${JSON.stringify(S.exp.filter(e=>e.date===today()).map(e=>({id:e.id,item:e.item,amount:e.amount})))}.
 Copy an existing bill's name exactly when it matches. If an amount that is needed is missing, do not guess: use only the reply object below, asking for it.
 Unless you used question, add one last object {"type":"reply","text":"...","say":"..."}. say is the same words in Devanagari letters when text is in Urdu script, otherwise leave it out. text is one short friendly spoken sentence in the user's own language and script, confirming what you recorded or asking for what is missing. No totals or balances in it, no emoji.
@@ -402,9 +513,10 @@ function apply(i){
   case 'atm':return addMove('atm',i.amount)&&aed(i.amount)+' moved from bank to cash';
   case 'income':return addMove('in',i.amount,i.name,i.to)&&(i.name||'Money in')+' '+aed(i.amount)+' added';
   case 'balance':if(i.bank==null&&i.cash==null)return;S.wal.set=true;S.wal.at=Date.now();if(i.bank!=null)S.wal.bank=N(i.bank);if(i.cash!=null)S.wal.cash=N(i.cash);return 'Balance set';
-  case 'bill':return putBill(i)?'Bill saved: '+i.name:'!'+i.name+' is already there and its amount is fixed';
-  case 'installment':return putIns(i)&&i.name+': '+(Math.round(N(i.count))||4)+' payments planned';
+  case 'bill':return putBill(i)?'Bill saved: '+i.name:'!'+i.name+' is already there. To change it, tap the three dots next to it in My money';
+  case 'installment':return putIns(i)&&i.name+': '+(Math.round(N(i.count))||4)+' installments'+(N(i.paid)?', '+Math.round(N(i.paid))+' already paid':'');
   case 'pay':{const d=dues().find(x=>x.name.toLowerCase()===String(i.name).toLowerCase());if(!d)return;return doPay(d)?d.name+' paid':'!Set an amount for '+d.name+' first'}
+  case 'unpay':{const e=S.exp.filter(x=>x.bill&&x.item.toLowerCase()===String(i.name).toLowerCase()).at(-1);if(!e)return;del(e.id);return e.item+' marked unpaid'}
   case 'budget':{const o=[];if(N(i.daily)>0){S.bd=N(i.daily);o.push('Daily budget '+aed(i.daily))}if(N(i.monthly)>0){S.bm=N(i.monthly);o.push('Monthly budget '+aed(i.monthly))}return o.join(', ')}
   case 'delete':{const e=S.exp.find(x=>x.id===Number(i.id)&&x.date===today());if(!e)return;del(e.id);return 'Removed '+e.item+' '+aed(e.amount)}
   case 'goal':putGoal(i);return 'Goal updated: '+i.name;
@@ -473,8 +585,8 @@ function facts(){
   yesterday:{total:sum(day(y)),by_category:cat(day(y))},
   this_month:{total_with_bills:sum(md),daily_spending_only:sum(norm),monthly_budget:S.bm||null,budget_left:S.bm?r0(S.bm-sum(md)):null,by_category:cat(md),days_with_entries:days.length,average_on_days_with_entries:r0(sum(norm)/(days.length||1)),day_of_month:n.getDate(),days_in_month:len,bonus_savings:r0(days.reduce((s,d)=>s+(d.saved_or_over||0),0)),days},
   last_month:{total:sum(at(lm)),by_category:cat(at(lm))},
-  money:S.wal.set?{bank:S.wal.bank,cash:S.wal.cash,unpaid_bills:bills,reserved_for_goals:goals,left_to_use:r0(S.wal.bank+S.wal.cash-bills-goals)}:'balance not entered yet',
-  unpaid_bills:cs.map(d=>({name:d.name,amount:d.amount,due:d.due})),
+  money:S.wal.set?{bank:S.wal.bank,cash:S.wal.cash,unpaid_bills_and_installments:bills,reserved_for_goals:goals,left_to_use:r0(S.wal.bank+S.wal.cash-bills-goals)}:'balance not entered yet',
+  unpaid_bills:cs.filter(d=>d.monthly).map(d=>({name:d.name,amount:d.amount,due:d.due})),installments:S.ins.map(x=>({name:x.name,paid:x.parts.filter(p=>p.paid).length,of:x.parts.length,left_to_pay:sum(x.parts.filter(p=>!p.paid)),next_due:x.parts.find(p=>!p.paid)?.due||null})),
   paid_bills_this_month:md.filter(e=>e.bill).map(short),goals:S.goals.map(g=>({name:g.name,saved:g.saved,needed:g.target||null})),
   recent_entries:norm.slice(-120).map(short)};
 }
@@ -532,16 +644,22 @@ function render(){
  $('skips').innerHTML=S.skips.map(s=>'<div class="note"><span>'+esc(s.o.item)+' '+fm(N(s.o.amount))+' AED came twice. Counted once.</span><button onclick="restore('+s.id+',1)">Add it</button><button onclick="restore('+s.id+')">OK</button></div>').join('')+S.notes.map(n=>'<div class="note"><span>'+esc(n.text)+'</span><button onclick="noteOk('+n.id+')">OK</button></div>').join('');
  /* money card */
  const gs=r0(S.goals.reduce((s,g)=>s+g.saved,0)),real=md;
- const cs=counted(),bt=sum(cs),have=r0(S.wal.bank+S.wal.cash),free=r0(have-bt-gs);
- $('money').innerHTML=S.wal.set?'<div class="sub">My money</div><div class="big"'+(free<0?' style="color:#fecaca"':'')+'>'+fm(free)+' AED</div><div class="sub">Bills: '+fm(bt)+' AED &nbsp; Goals: '+fm(gs)+' AED</div>':'<div class="sub">My money</div><div class="big" style="font-size:28px">Tap to set your balance</div>';
- $('split').innerHTML=stat('Bank',fm(S.wal.bank)+' AED')+stat('Cash',fm(S.wal.cash)+' AED')+stat('Bills to pay','− '+fm(bt)+' AED','#fca5a5')+stat('Reserved for goals','− '+fm(gs)+' AED','#fca5a5')+stat('Left to use',fm(free)+' AED','#34d399')+stat('Spent by card this month',fm(sum(real.filter(e=>e.pay!=='cash')))+' AED')+stat('Spent in cash this month',fm(sum(real.filter(e=>e.pay==='cash')))+' AED');
- const h=horizon(),all=dues();
- $('btitle').textContent='Bills: '+fm(bt)+' AED until '+nice(h);
- const br=d=>'<div class="row"><div class="nm">'+esc(d.name)+(d.of?' '+(d.part+1)+' of '+d.of:'')+'<small>'+(d.due<t?'Overdue since ':'Due ')+nice(d.due)+'</small></div>'+'<span class="amt">'+(d.amount?fm(d.amount):'')+'</span>'+'<button class="pay" onclick="payDue('+d.id+','+d.part+')">'+(d.amount?'Pay':'Set amount')+'</button>'+(d.monthly&&FIXED.includes(d.name.toLowerCase())?'':'<button class="del" aria-label="Remove" onclick="dueDel('+d.id+')">✕</button>')+'</div>';
- const later=all.filter(d=>d.due>h),paid=S.exp.filter(e=>e.bill&&(e.date.startsWith(m)||e.bill.due>=m));
- const pr=e=>'<div class="row"><div class="nm">'+esc(e.item)+'<small>Due '+nice(e.bill.due)+', paid '+nice(e.date)+'</small></div><span class="amt">'+fm(e.amount)+'</span><b style="color:#34d399;white-space:nowrap">✓ Paid</b></div>';
+ const all=dues(),h=horizon(),soon=all.filter(d=>d.due<=h),cs=soon.filter(d=>d.monthly),ci=soon.filter(d=>!d.monthly);
+ const bt=EM?EM.b:sum(cs),it=EM?EM.i:sum(ci),have=r0(S.wal.bank+S.wal.cash),free=r0(have-bt-it-gs);
+ $('editbar').hidden=!EM;$('editbtn').textContent=EM?'Turn off Edit mode':'Turn on Edit mode';
+ $('money').innerHTML=S.wal.set?'<div class="sub">My money</div><div class="big"'+(free<0?' style="color:#fecaca"':'')+'>'+fm(free)+' AED</div><div class="sub">Bills: '+fm(bt)+' AED'+(it?' &nbsp; Installments: '+fm(it)+' AED':'')+' &nbsp; Goals: '+fm(gs)+' AED</div>':'<div class="sub">My money</div><div class="big" style="font-size:28px">Tap to set your balance</div>';
+ $('split').innerHTML=stat('Bank',fm(S.wal.bank)+' AED')+stat('Cash',fm(S.wal.cash)+' AED')+stat('Bills to pay','− '+fm(bt)+' AED','#fca5a5')+stat('Installments to pay','− '+fm(it)+' AED','#fca5a5')+stat('Reserved for goals','− '+fm(gs)+' AED','#fca5a5')+stat('Left to use',fm(free)+' AED','#34d399')+stat('Spent by card this month',fm(sum(real.filter(e=>e.pay!=='cash')))+' AED')+stat('Spent in cash this month',fm(sum(real.filter(e=>e.pay==='cash')))+' AED');
+ $('btitle').textContent='Bills: '+fm(sum(cs))+' AED until '+nice(h);
+ const dots=f=>'<button class="dots" aria-label="More" onclick="'+f+'">⋯</button>',when=d=>(d<t?'Overdue since ':'Due ')+nice(d);
+ const br=d=>'<div class="row"><div class="nm">'+esc(d.name)+'<small>'+when(d.due)+'</small></div><span class="amt">'+(d.amount?fm(d.amount):'')+'</span><button class="pay" onclick="payDue('+d.id+')">'+(d.amount?'Pay':'Set amount')+'</button>'+dots('billMenu('+d.id+')')+'</div>';
+ const later=all.filter(d=>d.monthly&&d.due>h),paid=S.exp.filter(e=>e.bill&&e.bill.part==null&&(e.date.startsWith(m)||e.bill.due>=m));
+ const pr=e=>'<div class="row"><div class="nm">'+esc(e.item)+'<small>Due '+nice(e.bill.due)+', paid '+nice(e.date)+'</small></div><span class="amt">'+fm(e.amount)+'</span><b class="ok2">✓ Paid</b>'+dots('paidMenu('+e.id+')')+'</div>';
  $('bills').innerHTML=(cs.map(br).join('')||'<div class="sub">Nothing left to pay</div>')+paid.map(pr).join('')
   +(later.length?'<button class="day" onclick="tog(\'later\')"><span>Later ▾</span><b>'+fm(sum(later))+' AED</b></button>'+(open.later?later.map(br).join(''):''):'');
+ $('ititle').textContent='Installments: '+fm(sum(ci))+' AED until '+nice(h);
+ const ir=x=>{const n=x.parts.findIndex(p=>!p.paid),k=x.parts.filter(p=>p.paid).length,p=x.parts[n];return '<div class="row"><div class="nm">'+esc(x.name)+'<small>'+k+' of '+x.parts.length+' paid'+(p?', '+when(p.due).toLowerCase():'')+'</small></div>'+(p?'<span class="amt">'+fm(p.amount)+'</span><button class="pay" onclick="payDue('+x.id+','+n+')">Pay</button>':'<b class="ok2">✓ All paid</b>')+dots('insMenu('+x.id+')')+'</div>'};
+ const live=S.ins.filter(x=>x.parts.some(p=>!p.paid)).sort((a,b)=>a.parts.find(p=>!p.paid).due<b.parts.find(p=>!p.paid).due?-1:1),over=S.ins.filter(x=>x.parts.every(p=>p.paid));
+ $('insl').innerHTML=(live.map(ir).join('')||'<div class="sub">No installments left to pay</div>')+(over.length?'<button class="day" onclick="tog(\'over\')"><span>Finished ▾</span><b>'+over.length+'</b></button>'+(open.over?over.map(ir).join(''):''):'');
  $('moves').innerHTML=S.moves.slice(-20).reverse().map(x=>'<div class="row"><div class="nm">'+(x.type==='atm'?'ATM withdrawal':esc(x.name))+'<small>'+nice(x.date)+', '+(x.type==='atm'?'bank to cash':'into '+x.to)+'</small></div><span class="amt">'+(x.type==='atm'?'':'+')+fm(x.amount)+'</span><button class="del" aria-label="Delete" onclick="delMove('+x.id+')">✕</button></div>').join('')||'<div class="sub">Nothing yet</div>';
  /* today and month */
  $('total').textContent=fm(spentToday)+' AED';
