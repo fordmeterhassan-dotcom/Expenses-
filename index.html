@@ -808,23 +808,31 @@ function render(){
  $('money').innerHTML=S.wal.set?'<div class="sub">My money</div><div class="big"'+(free<0?' style="color:#fecaca"':'')+'>'+fm(free)+' AED</div><div class="sub">Balance: '+fm(have)+' AED</div><div class="sub">Bills: '+fm(bt)+' AED'+(it?' &nbsp; Installments: '+fm(it)+' AED':'')+' &nbsp; Goals: '+fm(gs)+' AED</div>':'<div class="sub">My money</div><div class="big" style="font-size:28px">Tap to set your balance</div>';
  $('split').innerHTML=stat('Bank',fm(S.wal.bank)+' AED')+stat('Cash',fm(S.wal.cash)+' AED')+stat('Bills to be paid','− '+fm(bt)+' AED','#fca5a5')+stat('Installments to be paid','− '+fm(it)+' AED','#fca5a5')+stat('Reserved for goals','− '+fm(gs)+' AED','#fca5a5')+stat('Left to use',fm(free)+' AED','#34d399')+stat('Spent by card this month',fm(sum(real.filter(e=>e.pay!=='cash')))+' AED')+stat('Spent in cash this month',fm(sum(real.filter(e=>e.pay==='cash')))+' AED');
  $('btitle').textContent='Bills this month';
- const nx=nextDues(),mn=pd(nextM()+'-01').toLocaleDateString('en',{month:'long'});
- const nl=(k,a)=>'<button class="day" onclick="tog(\''+k+'\')"><span>Next month, '+mn+' ▾</span><b>'+fm(sum(a))+' AED</b></button>'+(open[k]?'<div class="sm">'+(a.map(d=>stat(esc(d.name)+(d.of?' '+(d.part+1)+' of '+d.of:'')+', '+nice(d.due),d.amount?fm(d.amount):'Not set')).join('')||'<div class="sub">Nothing next month</div>')+(a.length?stat('Total',fm(sum(a))+' AED','#fbbf24'):'')+'</div>':'');
+ const nx=nextDues();
+ const mon=k=>pd(k+'-01').toLocaleDateString('en',{month:'long',year:k.slice(0,4)===m.slice(0,4)?undefined:'numeric'});
+ const fold=(k,name,right,body)=>'<button class="day" aria-expanded="'+!!open[k]+'" onclick="tog(\''+k+'\')"><span>'+name+' '+(open[k]?'▴':'▾')+'</span><b>'+right+'</b></button>'+(open[k]?'<div class="sm">'+body+'</div>':'');
  const dots=f=>'<button class="dots" aria-label="More" onclick="'+f+'">⋯</button>',when=d=>d===t?'Due today':(d<t?'Not paid, was due ':'Due ')+nice(d);
  const br=d=>'<div class="row"><div class="nm">'+esc(d.name)+'<small>'+when(d.due)+'</small></div><span class="amt">'+(d.amount?fm(d.amount):'')+'</span>'+(d.amount&&d.auto?'<span class="auto">Auto paid</span>':'<button class="pay" onclick="payDue('+d.id+')">'+(d.amount?'Pay':'Set amount')+'</button>')+dots('billMenu('+d.id+')')+'</div>';
  const later=all.filter(d=>d.monthly&&d.due>h),paid=S.exp.filter(e=>e.bill&&e.bill.part==null&&(e.date.startsWith(m)||e.bill.due>=m));
  const pr=e=>'<div class="row"><div class="nm">'+esc(e.item)+'<small>Due '+nice(e.bill.due)+', paid '+nice(e.date)+'</small></div><span class="amt">'+fm(e.amount)+'</span><b class="ok2">✓ Paid</b>'+dots('paidMenu('+e.id+')')+'</div>';
+ const bn=d=>'<div class="row"><div class="nm">'+esc(d.name)+'<small>Due '+nice(d.due)+'</small></div>'+(d.amount?'<span class="amt">'+fm(d.amount)+'</span>':'<button class="pay" onclick="billAsk('+d.id+')">Set amount</button>')+dots('billMenu('+d.id+')')+'</div>';
  const hd=(a,n)=>'<h4><span>'+a+'</span><span>'+fm(n)+' AED</span></h4>',nil=x=>'<div class="sub" style="padding:8px 0">'+x+'</div>';
- $('bills').innerHTML=hd('To be paid',sum(cs))+(cs.map(br).join('')||nil('No bill left this month'))+hd('Paid',sum(paid))+(paid.map(pr).join('')||nil('Nothing paid yet this month'))
-  +(later.length?'<button class="day" onclick="tog(\'later\')"><span>All other bills ▾</span><b>'+later.length+'</b></button>'+(open.later?later.map(br).join(''):''):'')+nl('nb',nx.b);
+ $('bills').innerHTML=hd('To be paid',sum(cs))+(cs.map(br).join('')||nil('No bill left this month'))
+  +fold('pb','Paid ('+paid.length+')',fm(sum(paid))+' AED',paid.map(pr).join('')||nil('Nothing paid yet this month'))
+  +fold('nb','Next month, '+mon(nextM())+' ('+nx.b.length+')',fm(sum(nx.b))+' AED',nx.b.map(bn).join('')||nil('No bills next month'));
  $('ititle').textContent='Installments this month';
  const ir=x=>{const n=x.parts.findIndex(p=>!p.paid),k=x.parts.filter(p=>p.paid).length,p=x.parts[n];return '<div class="row"><div class="nm">'+esc(x.name)+'<small>'+k+' of '+x.parts.length+' paid'+(p?', '+when(p.due).toLowerCase():'')+'</small></div>'+(p?'<span class="amt">'+fm(p.amount)+'</span>':'<b class="ok2">✓ All paid</b>')+dots('insMenu('+x.id+')')+'</div>'};
  const live=S.ins.filter(x=>x.parts.some(p=>!p.paid)).sort((a,b)=>a.parts.find(p=>!p.paid).due<b.parts.find(p=>!p.paid).due?-1:1),over=S.ins.filter(x=>x.parts.every(p=>p.paid));
  const iu=d=>'<div class="row"><div class="nm">'+esc(d.name)+' '+(d.part+1)+' of '+d.of+'<small>'+when(d.due)+'</small></div><span class="amt">'+fm(d.amount)+'</span>'+(d.auto?'<span class="auto">Auto paid</span>':'<button class="pay" onclick="payDue('+d.id+','+d.part+')">Pay</button>')+dots('insMenu('+d.id+')')+'</div>';
+ const nm=nextM(),n2=ds(new Date(+nm.slice(0,4),+nm.slice(5,7),1)).slice(0,7),far=all.filter(d=>!d.monthly&&d.due>h);
+ const in1=far.filter(d=>d.due.startsWith(nm)),in2=far.filter(d=>d.due.startsWith(n2)),in3=far.filter(d=>d.due.slice(0,7)>n2);
+ const months=[{name:'Next month, '+mon(nm),l:in1},...(in2.length?[{name:mon(n2),l:in2}]:[]),...(in3.length?[{name:'After that',l:in3}]:[])];
  const ip=[];S.ins.forEach(x=>x.parts.forEach((p,i)=>{if(!p.paid)return;const e=partPaid(x.id,i);if(p.due.startsWith(m)||e?.date.startsWith(m))ip.push({x,i,amount:e?e.amount:p.amount,due:p.due,on:e?.date})}));
  const id=d=>'<div class="row"><div class="nm">'+esc(d.x.name)+' '+(d.i+1)+' of '+d.x.parts.length+'<small>Due '+nice(d.due)+(d.on?', paid '+nice(d.on):'')+'</small></div><span class="amt">'+fm(d.amount)+'</span><b class="ok2">✓ Paid</b>'+dots('insMenu('+d.x.id+')')+'</div>';
- $('insl').innerHTML=hd('To be paid',sum(ci))+(ci.map(iu).join('')||nil('No installment left this month'))+hd('Paid',sum(ip))+(ip.map(id).join('')||nil('Nothing paid yet this month'))
-  +(live.length?'<button class="day" onclick="open.plans=open.plans===false;render()"><span>All installments ▾</span><b>'+live.length+'</b></button>'+(open.plans===false?'':live.map(ir).join('')):'')+(over.length?'<button class="day" onclick="tog(\'over\')"><span>Finished ▾</span><b>'+over.length+'</b></button>'+(open.over?over.map(ir).join(''):''):'')+nl('ni',nx.i);
+ $('insl').innerHTML=hd('To be paid',sum(ci))+(ci.map(iu).join('')||nil('No installment left this month'))
+  +fold('pi','Paid ('+ip.length+')',fm(sum(ip))+' AED',ip.map(id).join('')||nil('Nothing paid yet this month'))
+  +months.map((x,i)=>fold('im'+i,x.name+' ('+x.l.length+')',fm(sum(x.l))+' AED',x.l.map(iu).join('')||nil('No installments'))).join('')
+  +(over.length?fold('over','Finished',over.length,over.map(ir).join('')):'');
  const two=(n,a,u)=>'<h4><span>'+n+' this month</span></h4><div class="duo" style="margin-top:8px"><div>Paid so far<b class="g">'+fm(a)+' AED</b></div><div>To be paid<b>'+fm(u)+' AED</b></div></div>';
  $('month').innerHTML=two('Bills',sum(paid),sum(cs))+two('Installments',sum(ip),sum(ci));
  const ws=waiting();$('badge').hidden=!ws.length;$('tipn').hidden=!S.sug.length;$('tipn').textContent=S.sug.length;$('badge').textContent=ws.length;
