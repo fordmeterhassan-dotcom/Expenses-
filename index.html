@@ -1063,7 +1063,7 @@ Today's entries: ${JSON.stringify(S.exp.filter(e=>e.date===today()).map(e=>({id:
 The words often come from speech recognition and can be misheard. If the thing bought makes no sense as something a person pays for, or the amount is unclear, do not record that part: ask in reply, saying the word you heard and the most likely word they meant, such as "میں نے ٹرم سنا۔ کیا آپ نے چائے کہا؟" Still record the other parts that are clear. Shop, brand, food and place names are fine, and never ask when the meaning is clear. When the user then says yes or gives the right word, record it with the amount from the conversation.
 Copy an existing bill's name exactly when it matches. If an amount that is needed is missing, do not guess: use only the reply object below, asking for it.
 Unless you used question, add one last object {"type":"reply","text":"...","say":"..."}. text is one short friendly spoken sentence in simple everyday Urdu, always in Urdu script, even when the user speaks Hindi or English, because the user cannot read Devanagari. say is required: the very same words in Devanagari letters, for the voice that reads it aloud. The sentence is for confirming what you recorded or asking for what is missing. No totals or balances in it, no emoji.
-Conversation so far (context only: already recorded, except what you only asked about): ${JSON.stringify(chat.slice(-6))}`,'The user now says: '+JSON.stringify(text)]}
+${nagari.test(text)?'Always put one more object first: {"type":"heard","text":"..."} holding exactly the words the user just said, unchanged and complete, written in correctly spelled Urdu script. Do not translate, shorten or fix anything; keep numbers as digits. It is only for showing on the screen.\n':''}Conversation so far (context only: already recorded, except what you only asked about): ${JSON.stringify(chat.slice(-6))}`,'The user now says: '+JSON.stringify(text)]}
 function apply(i){
  const aed=n=>fm(N(n))+' AED';
  switch(i&&i.type){
@@ -1091,9 +1091,28 @@ function apply(i){
  }
 }
 let busy=false;
+/* Hindi letters to Urdu letters on the phone itself, shown at once; the assistant's own spelling replaces it a moment later */
+const HW=Object.fromEntries('है ہے|हैं ہیں|में میں|मैं میں|मैंने میں_نے|और اور|ये یہ|यह یہ|वो وہ|वह وہ|कि کہ|ना نا|न نہ|क्या کیا|क्यों کیوں|दिरहम درہم|दिरहाम درہم|बाद بعد|ख़र्च خرچ|खर्च خرچ|खर्चा خرچہ|सुबह صبح|सिर्फ صرف|जगह جگہ|एक ایک|शाम شام|रुपये روپے|रुपए روپے|वक्त وقت|वक़्त وقت|हिसाब حساب|तनख्वाह تنخواہ|तनख़्वाह تنخواہ|सैलरी سیلری|किस्त قسط|क़िस्त قسط|ज़रा ذرا|ज्यादा زیادہ|ज़्यादा زیادہ|कम کم|दवाई دوائی|दवा دوا|हफ्ते ہفتے|हफ़्ते ہفتے|महीना مہینہ|महीने مہینے|पैसा پیسہ|नाश्ता ناشتہ|बजे بجے|आज آج|बाकी باقی|बाक़ी باقی|मतलब مطلب|सब سب|सब्जी سبزی|सब्ज़ी سبزی|ख़रीदा خریدا|खरीदा خریدا|खरीदी خریدی|फिर پھر|साथ ساتھ|हाँ ہاں|हां ہاں|नहीं نہیں|नहि نہیں|कैटेगरी کیٹیگری|लिमिट لمٹ|इस اس|उस اس|इसको اس_کو|उसको اس_کو|डालो ڈالو|टैक्सी ٹیکسی|ऑफ آف|ऑन آن|टेस्ट ٹیسٹ|मोड موڈ|रेमिटेंस ریمیٹنس|बैलेंस بیلنس|तय طے|चाय چائے|किए کیے|लिए لیے|दिए دیے|गए گئے|चाहिए چاہیے|अस्सी اسّی|दफा دفعہ|दफ़ा دفعہ|तरह طرح|सही صحیح'.split('|').map(x=>{const [a,b]=x.split(' ');return [a.normalize('NFD'),b.replace('_',' ')]}));
+const HL={'क':'ک','ख':'کھ','ग':'گ','घ':'گھ','ङ':'ن','च':'چ','छ':'چھ','ज':'ج','झ':'جھ','ञ':'ن','ट':'ٹ','ठ':'ٹھ','ड':'ڈ','ढ':'ڈھ','ण':'ن','त':'ت','थ':'تھ','द':'د','ध':'دھ','न':'ن','प':'پ','फ':'پھ','ब':'ب','भ':'بھ','म':'م','य':'ی','र':'ر','ल':'ل','ळ':'ل','व':'و','श':'ش','ष':'ش','स':'س','ह':'ہ'},HN={'क':'ق','ख':'خ','ग':'غ','ज':'ز','ड':'ڑ','ढ':'ڑھ','फ':'ف','य':'ی'},HV={'ा':'ا','ि':'','ी':'ی','ु':'','ू':'و','ृ':'ر','ॅ':'ی','ॆ':'ے','े':'ے','ै':'ے','ॉ':'ا','ॊ':'و','ो':'و','ौ':'و'},HI={'अ':'ا','आ':'آ','इ':'ا','ई':'ای','उ':'ا','ऊ':'او','ऋ':'ر','ऍ':'ای','ए':'اے','ऐ':'اے','ऑ':'آ','ओ':'او','औ':'او'},HM={'अ':'ا','आ':'ا','इ':'ئ','ई':'ئی','उ':'ؤ','ऊ':'ؤ','ए':'ئے','ऐ':'ئے','ऑ':'ا','ओ':'ؤ','औ':'ؤ'};
+const nagari=/[\u0900-\u097f]/;
+function urduOf(t){
+ if(!nagari.test(t))return t;
+ return t.replace(/[०-९]/g,d=>d.charCodeAt(0)-0x966).replace(/[।॥]/g,'۔').replace(/[\u0900-\u0963\u0970-\u097f\u200c\u200d]+/g,w0=>{
+  const w=w0.normalize('NFD').replace(/[\u200c\u200d]/g,'');if(HW[w])return HW[w];
+  let o='';const c=[...w];
+  for(let i=0;i<c.length;i++){const x=c[i],end=i===c.length-1;
+   if(HL[x]){if(c[i+1]==='़'){o+=HN[x]||HL[x];i++}else o+=HL[x];if(c[i+1]==='्'&&c[i+2]===x)i+=2;}
+   else if(x in HV){const v=HV[x];o+=v==='ے'&&!end?'ی':v}
+   else if(HI[x]){const v=(o?HM:HI)[x]||HI[x];o+=!end?v.replace('ے','ی'):v}
+   else if(x==='ं'||x==='ँ')o+=end?'ں':'ن';
+   else if(x==='ः')o+='ہ';
+  }
+  return o;
+ }).replace(/\?/g,'؟').replace(/,(?!\d)/g,'،');
+}
 async function send(q,ask,spoke){
  q=q.trim();if(!q||busy)return;busy=true;hush();say('');
- $('txt').value='';bubble('q',q);const b=bubble('a','...');
+ $('txt').value='';const qb=bubble('q',urduOf(q)),b=bubble('a','...');
  try{
   let text='',aloud='',notes=[];
   const tm=testAsk(q);
@@ -1104,7 +1123,8 @@ async function send(q,ask,spoke){
    else{b.textContent=t.text;if(spoke&&!quiet()&&(box==='stalk'||isFull()||call)){voiced=true;hush();read({text:t.text,say:t.say},1)}down();busy=false;return}
   }
   if(!ask){
-   const got=await ai(rules(q)),acts=got.filter(i=>i&&!['reply','question'].includes(i.type)),res=acts.map(apply);
+   const all=await ai(rules(q)),hw=all.find(i=>i?.type==='heard')?.text,got=all.filter(i=>i?.type!=='heard');if(nagari.test(q)&&typeof hw==='string'&&/[\u0600-\u06ff]/.test(hw)&&!nagari.test(hw))qb.textContent=hw;
+   const acts=got.filter(i=>i&&!['reply','question'].includes(i.type)),res=acts.map(apply);
    notes=res.filter(Boolean);if(notes.length)save();
    ask=got.some(i=>i?.type==='question')||!got.length;
    const ro=got.find(i=>i?.type==='reply'),rep=ro?.text;aloud=String(ro?.say||'');
