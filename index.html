@@ -960,9 +960,22 @@ function noteOk(id){S.notes=S.notes.filter(x=>x.id!==id);save()}
 /* Google Sheet: one copy of the data for every place the app is opened */
 const LS=k=>localStorage.getItem(k);
 let syncing=false,timer=0,lastSync='';
-function later(){if(LS('link')&&!TM){clearTimeout(timer);timer=setTimeout(()=>sync(false),1500)}}
+function later(){if(LS('link')&&!TM){clearTimeout(timer);timer=setTimeout(()=>sync(mailDue),1500)}}
+let inAir=null,mailDue=false,lastTry=0;const badAt={};
 async function post(b,link){
- const r=await fetch(link||LS('link'),{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body:JSON.stringify(b)});
+ /* a request that never comes back (the phone slept in between) must not block the next check */
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);inAir=c;
+ try{return await post1(b,link,c.signal)}catch(e){throw e?.name==='AbortError'?{message:'Google did not answer in time. It will try again by itself.'}:e}finally{clearTimeout(t);if(inAir===c)inAir=null}
+}
+/* opening, coming back to the page, or 30 seconds passed */
+function peek(back){
+ if(document.hidden)return;if(!LS('link')||TM){autoPaid();return}
+ if(back&&syncing&&inAir&&Date.now()-lastTry>4000){mailDue=true;inAir.abort();return}
+ if(back&&Date.now()-lastTry<4000)return;
+ sync(true);
+}
+async function post1(b,link,signal){
+ const r=await fetch(link||LS('link'),{signal,method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body:JSON.stringify(b)});
  let j;try{j=JSON.parse(await r.text())}catch(e){throw {message:'The Google link did not answer. Check that access is set to Anyone.'}}
  if(j.error)throw {message:'Google: '+j.error};
  return j;
@@ -985,21 +998,23 @@ function merge(b,l,s){
 }
 async function sync(mail){
  if(TM){autoPaid();return}
- if(!LS('link')||syncing){if(syncing)later();return}
- syncing=true;clearTimeout(timer);let again=false;
+ if(!LS('link')||syncing){if(syncing){if(mail)mailDue=true;later()}return}
+ syncing=true;clearTimeout(timer);let again=false;if(mail){mailDue=false;lastTry=Date.now()}
  try{
   const sent=JSON.stringify(S),dirty=sent!==LS('base'),done=JSON.parse(LS('mdone')||'[]');
+  if(dirty)try{localStorage.setItem('sent',sent)}catch(e){}
   if(mail)lastSync='Checking...',drawSync();
   const j=await post({rev:Number(LS('rev')),state:dirty?S:null,done,mail:!!mail&&!!LS('key')});
   if(j.done){const now=JSON.parse(LS('mdone')||'[]').filter(x=>!done.includes(x));localStorage.setItem('mdone',JSON.stringify(now))}
   if(j.state){
-   S=merge(JSON.parse(LS('base')||'null')||empty(),S,j.state);
+   S=merge(JSON.stringify(j.state)===LS('sent')?j.state:JSON.parse(LS('base')||'null')||empty(),S,j.state);
    localStorage.setItem('base',JSON.stringify(j.state));localStorage.setItem('rev',j.rev);keep();render();
   }else if(j.saved){localStorage.setItem('base',sent);localStorage.setItem('rev',j.rev)}
   let bad='';
   for(const m of j.mails||[]){
    if(!S.seen.includes(m.id)){
-    let i;try{i=await readBank(m)}catch(e){bad=why(e);continue}
+    if(Date.now()-(badAt[m.id]||0)<3e5){bad='It will be tried again in a few minutes.';continue}
+    let i;try{i=await readBank(m)}catch(e){bad=why(e);badAt[m.id]=Date.now();continue}
     mailIn(i,m);S.seen=[...S.seen,m.id].slice(-400);
    }
    localStorage.setItem('mdone',JSON.stringify([...new Set([...JSON.parse(LS('mdone')||'[]'),m.id])]));keep();render();
@@ -1007,7 +1022,7 @@ async function sync(mail){
   again=JSON.stringify(S)!==LS('base')||JSON.parse(LS('mdone')||'[]').length>0;
   lastSync=bad?'A bank email could not be read. '+bad:'Up to date at '+new Date().toLocaleTimeString('en',{hour:'numeric',minute:'2-digit'})+(LS('key')?'':'. Add your Claude key so bank emails can be read.');
  }catch(e){lastSync=navigator.onLine===false?'No internet. It will sync later.':why(e)}
- syncing=false;drawSync();if(again)later();autoPaid();
+ syncing=false;drawSync();if(again||mailDue)later();autoPaid();
 }
 async function connect(){
  if(TM)return;
@@ -1028,7 +1043,7 @@ async function unlink(){if(!TM&&await ask('Disconnect the Google Sheet from this
 function drawSync(){
  if(TM){$('sync').innerHTML='<p class="sub" style="margin-top:0" role="status">Off while test mode is on. Bank emails wait and come in when you turn it off.</p>';return}
  const on=!!LS('link');
- $('sync').innerHTML='<p class="sub" style="margin-top:0" role="status">'+esc(lastSync||(on?'Connected':'Not connected yet. Connect it to add card payments from Mashreq emails and keep a backup.'))+'</p><div class="btns">'+(on?'<button onclick="sync(true)">Check now</button><button onclick="unlink()">Disconnect</button>':'<button onclick="connect()">Connect</button>')+'</div>';
+ $('sync').innerHTML='<p class="sub" style="margin-top:0" role="status">'+esc(lastSync||(on?'Connected':'Not connected yet. Connect it to add card payments from Mashreq emails and keep a backup.'))+'</p><div class="btns">'+(on?'<button onclick="for(const k in badAt)delete badAt[k];sync(true)">Check now</button><button onclick="unlink()">Disconnect</button>':'<button onclick="connect()">Connect</button>')+'</div>';
 }
 
 /* Claude */
@@ -1706,7 +1721,7 @@ const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataU
 save();drawSync();
 arrive();playLogo();
 if(LS('link'))sync(true);else autoPaid();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(LS('link'))sync(true);else autoPaid()}});
-setInterval(()=>{if(!document.hidden){if(LS('link'))sync(true);else autoPaid()}},120000);
+document.addEventListener('visibilitychange',()=>peek(1));window.addEventListener('pageshow',e=>{if(e.persisted)peek(1)});window.addEventListener('online',()=>peek(1));
+setInterval(()=>peek(),30000);
 </script>
 </body></html>
