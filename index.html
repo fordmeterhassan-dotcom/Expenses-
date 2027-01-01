@@ -856,18 +856,22 @@ function woOpen(k){
 function woClose(fast,v){
  if(!WO)return;if(FL){flipTo(FL.p<.5?0:1);FL=null}if(ST)stClose(1);WO=null;if(HB)boxClose(1);navSync();const w=$('wo');
  const end=()=>{if(WO)return;wdRun++;w.hidden=true;$('wop').replaceChildren();$('wob').innerHTML='';woDown(0);w.style.pointerEvents='';document.documentElement.classList.remove('wo-on')};
- if(fast||still())return end();w.style.pointerEvents='none';$('money').focus({preventScroll:true});woGlide(innerHeight*.72,v,end);
+ if(fast||still())return end();w.style.pointerEvents='none';$('money').focus({preventScroll:true});{const r=$('wop').getBoundingClientRect();if(!WD)WC=r.top+r.height/2}woGlide(Math.max(WD+60,wdEnd()),v,end);
 }
-/* d is how far down the wallet is: it fades, its page goes first, and the home screen shows through more and more */
-let WD=0,wdRun=0;
+/* d is how far down the wallet is. Its page fades first and its own background stays; once the middle of the wallet has passed 60% of the screen, wallet and background fade together and the home screen comes up */
+let WD=0,wdRun=0,WC=150;
+const wdEnd=()=>innerHeight*.94-WC;
 function woDown(d){
- WD=d;const z=$('wo'),x=$('wop').firstElementChild,H=innerHeight;if(x){x.style.transform=d?'translateY('+d.toFixed(1)+'px)':'';x.style.opacity=d?Math.max(0,1-Math.max(0,d-H*.14)/(H*.5)).toFixed(3):''}
- $('wob').style.opacity=d?Math.max(0,1-d/120).toFixed(3):'';$('wox').style.opacity=d?Math.max(0,1-d/120).toFixed(3):'';if(d)z.style.setProperty('--wbg',Math.min(1,Math.max(0,1-(d-70)/(H*.42))).toFixed(3));else z.style.removeProperty('--wbg');
+ const z=$('wo'),x=$('wop').firstElementChild,H=innerHeight;
+ if(x&&!WD&&d){const r=x.getBoundingClientRect();WC=r.top+r.height/2}
+ WD=d;const from=Math.max(40,H*.6-WC),end=wdEnd(),q=Math.max(0,Math.min(1,(d-from)/(end-from))),near=Math.min(1,d/end);
+ if(x){x.style.transformOrigin=d?'50% 50%':'';x.style.transform=d?'translateY('+d.toFixed(1)+'px) scale('+(1-.62*near).toFixed(3)+')':'';x.style.opacity=q?(1-q*q).toFixed(3):''}
+ $('wob').style.opacity=d?Math.max(0,1-d/110).toFixed(3):'';$('wox').style.opacity=d?Math.max(0,1-d/90).toFixed(3):'';if(q)z.style.setProperty('--wbg',(1-q).toFixed(3));else z.style.removeProperty('--wbg');
 }
 /* v is the speed of the finger in pixels per millisecond, so the movement goes on without a break */
 function woGlide(to,v,done){
- const a=WD,T=to?Math.max(200,Math.min(420,(to-a)/Math.max(1.5,v||0))):240,t0=performance.now(),me=++wdRun;
- const f=()=>{if(me!==wdRun)return;const t=Math.min(1,(performance.now()-t0)/T),s=to?Math.min(1,(v||0)*T/(to-a)):0,e=to?s*t+(1-s)*t*t:1-Math.pow(1-t,3);woDown(a+(to-a)*e);if(t<1)requestAnimationFrame(f);else done?.()};f();
+ const a=WD,D=to-a,T=to?Math.max(330,Math.min(680,Math.abs(D)*1.25)):260,t0=performance.now(),me=++wdRun,m0=to?Math.max(.35,Math.min(2.4,(v||0)*T/Math.max(1,D))):0,m1=.7;
+ const f=()=>{if(me!==wdRun)return;const t=Math.min(1,(performance.now()-t0)/T),e=to?(t*t*t-2*t*t+t)*m0+(3*t*t-2*t*t*t)+(t*t*t-t*t)*m1:1-Math.pow(1-t,3);woDown(a+D*e);if(t<1)requestAnimationFrame(f);else done?.()};f();
 }
 /* hold the wallet and pull it down: it follows the finger and goes back into its place */
 {const z=$('wo');let y0=0,x0=0,t0=0,m='';
@@ -878,7 +882,7 @@ function woGlide(to,v,done){
   if(e.cancelable)e.preventDefault();wdRun++;woDown(Math.max(0,dy));
  },{passive:false});
  const end=e=>{
-  if(m!=='down'){m='';return}m='';const dy=(e.changedTouches?.[0]?.clientY??y0)-y0,x=$('wop').firstElementChild,go=e.type!=='touchcancel'&&(dy>95||dy>30&&dy/(performance.now()-t0)>.45);
+  if(m!=='down'){m='';return}m='';const dy=(e.changedTouches?.[0]?.clientY??y0)-y0,x=$('wop').firstElementChild,go=e.type!=='touchcancel'&&(dy>70||dy>24&&dy/(performance.now()-t0)>.35);
   if(go)return woClose(0,Math.max(0,dy/(performance.now()-t0)));woGlide(0);
  };
  z.addEventListener('touchend',end);z.addEventListener('touchcancel',end);
