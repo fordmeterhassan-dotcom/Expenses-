@@ -1007,7 +1007,7 @@ function nextDues(){
 const isPhone=n=>/etisalat|اتصالات|\be ?&|\bphone\b|\bmobile\b/i.test(n),isClaude=n=>/claude|anthropic/i.test(n),mailBill=b=>b.mail??isPhone(b.name);
 function dues(){
  const a=S.bills.map(b=>({id:b.id,name:b.name,amount:b.amount,due:b.next,monthly:1,mail:mailBill(b),auto:b.auto!==false&&!mailBill(b)&&b.hold!==b.next}));
- S.ins.forEach(x=>x.parts.forEach((p,i)=>{if(!p.paid)a.push({id:x.id,part:i,name:x.name,amount:p.amount,due:p.due,of:x.parts.length,auto:x.auto!==false&&!p.hold})}));
+ S.ins.forEach(x=>x.parts.forEach((p,i)=>{if(!p.paid)a.push({id:x.id,part:i,name:x.name,amount:p.amount,due:p.due,of:x.parts.length,auto:false})}));
  return a.sort((x,y)=>x.due<y.due?-1:x.due>y.due?1:0);
 }
 const counted=()=>{const h=horizon();return dues().filter(d=>d.due<=h)};
@@ -1040,7 +1040,7 @@ function markDue(d){
  }else{const p=S.ins.find(x=>x.id===d.id).parts[d.part];p.paid=true;delete p.hold}
  return true;
 }
-/* once the day has passed, an auto paid bill or installment counts as paid; the bank email later only confirms it */
+/* once the day has passed, an auto paid bill counts as paid (installments wait for their email); the bank email later only confirms it */
 function autoPaid(){
  if(EM)return;let n=0;
  for(let k=0;k<200;k++){
@@ -1111,15 +1111,14 @@ async function insAsk(){
 const partPaid=(id,i)=>S.exp.find(e=>e.bill?.id===id&&e.bill.part===i);
 async function insMenu(id){
  const x=S.ins.find(q=>q.id===id);if(!x)return;
- const body='<p class="sub">Tick the ones that are paid. '+(EM?effect():'A new tick takes the money from your bank balance. Removing a tick you made here puts it back. For old payments, turn on Record only in Settings first.')+'</p>'
+ const body='<p class="sub">It is marked paid by itself when the Mashreq email with Tabby or Tamara and the same amount arrives. Or tick the ones that are paid. '+(EM?effect():'A new tick takes the money from your bank balance. Removing a tick you made here puts it back. For old payments, turn on Record only in Settings first.')+'</p>'
   +x.parts.map((p,i)=>'<label class="tick"><input type="checkbox" id="t'+i+'"'+(p.paid?' checked':'')+'><span>'+(i+1)+' of '+x.parts.length+', '+nice(p.due)+'</span><b>'+fm(p.amount)+'</b></label>').join('')
-  +'<div class="btns" style="margin-top:16px"><button type="button" id="iau">'+(x.auto!==false?'Turn off Auto paid':'Turn on Auto paid')+'</button><button type="button" id="ied">Edit</button><button type="button" id="irm" class="bad">Remove</button></div><div class="btns" style="margin-top:8px"><button type="button" id="dno">Cancel</button><button class="ok">Save</button></div>';
+  +'<div class="btns" style="margin-top:16px"><button type="button" id="ied">Edit</button><button type="button" id="irm" class="bad">Remove</button></div><div class="btns" style="margin-top:8px"><button type="button" id="dno">Cancel</button><button class="ok">Save</button></div>';
  const v=await pop(x.name,body,done=>{
-  $('dno').onclick=()=>done(null);$('ied').onclick=()=>done('e');$('irm').onclick=()=>done('r');$('iau').onclick=()=>done('a');
+  $('dno').onclick=()=>done(null);$('ied').onclick=()=>done('e');$('irm').onclick=()=>done('r');
   $('dform').onsubmit=e=>{e.preventDefault();done(x.parts.map((p,i)=>$('t'+i).checked))};
  });
  if(v==='e')return insEdit(id);if(v==='r')return dueDel(id);if(!v)return;
- if(v==='a'){const y=S.ins.find(q=>q.id===id);if(y){y.auto=x.auto===false;y.parts.forEach(p=>delete p.hold);save();autoPaid()}return}
  const y=S.ins.find(q=>q.id===id);if(!y)return;
  v.forEach((on,i)=>{
   const p=y.parts[i];if(!p||on===p.paid)return;
@@ -2135,7 +2134,7 @@ function render(){
  const bt=EM?EM.b:sum(cs),it=EM?EM.i:sum(ci),have=r0(S.wal.bank+S.wal.cash),free=r0(have-bt-it-gs);
  FREE=free;noteBal(have,free);$('low').innerHTML=lowHTML(free);
  $('testbar').hidden=!TM;document.documentElement.classList.toggle('testing',!!TM);$('editbar').hidden=!EM;
- $('money').innerHTML=S.wal.set?'<div class="sub">My money</div><div class="big"'+(free<0?' style="color:var(--onbad)"':'')+'>'+fm(free)+' AED</div><div class="sub bl">Balance: '+fm(have)+' AED</div><div class="f4">'+[['Bills',bt],['Installments',it],['Goals',gs],['Owed to me',owedAll()]].map((x,i)=>'<div data-hx="'+i+'"'+(i===0&&!EM&&cs.some(d=>d.due<=t)?' class="hot" aria-label="Bills, one is due"':'')+'><span>'+x[0]+'</span><b class="'+(i===3&&x[1]?'g5':'')+(fm(x[1]).length>6?' lg':'')+'">'+fm(x[1])+'</b></div>').join('')+'</div>':'<div class="sub">My money</div><div class="big" style="font-size:28px">Tap to set your balance</div>';
+ $('money').innerHTML=S.wal.set?'<div class="sub">My money</div><div class="big"'+(free<0?' style="color:var(--onbad)"':'')+'>'+fm(free)+' AED</div><div class="sub bl">Balance: '+fm(have)+' AED</div><div class="f4">'+[['Bills',bt],['Installments',it],['Goals',gs],['Owed to me',owedAll()]].map((x,i)=>'<div data-hx="'+i+'"'+(i===0&&!EM&&cs.some(d=>d.due<=t)?' class="hot" aria-label="Bills, one is due"':i===1&&!EM&&ci.some(d=>d.due<=t)?' class="hot" aria-label="Installments, one is due"':'')+'><span>'+x[0]+'</span><b class="'+(i===3&&x[1]?'g5':'')+(fm(x[1]).length>6?' lg':'')+'">'+fm(x[1])+'</b></div>').join('')+'</div>':'<div class="sub">My money</div><div class="big" style="font-size:28px">Tap to set your balance</div>';
  $('pots').hidden=!S.wal.set;for(const [k,v] of [['potc',S.wal.bank],['poth',S.wal.cash]]){$(k).innerHTML=fm(v)+' <small>AED</small>';$(k).style.fontSize=fm(v).length>8?'21px':fm(v).length>6?'24px':''}
  woDraw();
  const paid=S.exp.filter(e=>e.bill&&e.bill.part==null&&(e.date.startsWith(m)||e.bill.due>=m)).map(e=>({name:esc(e.item),amount:e.amount,on:e.date,f:'paidMenu('+e.id+')'}));

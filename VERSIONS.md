@@ -7,7 +7,7 @@ How the numbers go: 1.0, 1.0.1, 1.0.2 ... 1.0.9, then 1.1, 1.1.1 ... Every updat
 - A bank email that names Tabby or Tamara, with exactly the amount of an installment, marks that installment paid. Its name in the app does not matter, and paying early counts. If it was already marked by its date or by hand, the money is not taken twice.
 - When two different installments have that same amount, it asks in To sort which one was paid.
 - A different amount never marks an installment; the payment goes to To sort.
-- Without an email an installment is still marked paid the day after its date, as before.
+- An installment is never marked paid by its date any more, only by the email or by hand. When its date comes it stays in the list in red, with a red sign on the home page too. The Auto paid button for installments is gone. Monthly bills work as before.
 
 ## 1.0.2 (1 January 2027)
 
