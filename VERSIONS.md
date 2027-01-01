@@ -5,7 +5,7 @@ How the numbers go: 1.0, 1.0.1, 1.0.2 ... 1.0.9, then 1.1, 1.1.1 ... Every updat
 ## 1.0.1 (1 January 2027)
 
 - Categories: the "Rename or remove category" box is gone. Holding a category made by the user for 3 seconds opens Rename and Remove. The app's own categories stay fixed.
-- The fuel budget and the daily limit open for changing only when held for 1 second. A small pencil marks them, a tap shows "Hold to change", and the box fills while it is held.
+- The fuel budget and the daily limit open for changing only when held for 1 second. A small pencil marks these two (not the categories), a tap shows "Hold to change", and the box fills while it is held.
 - While the mic listens, "Listening..." stands above with a light moving through the letters. "Thinking..." replaces "Converting voice..." and stays until the answer.
 - Swiping the Finance Assistant page down no longer turns the mic on. It stays on only if it was already on.
 
