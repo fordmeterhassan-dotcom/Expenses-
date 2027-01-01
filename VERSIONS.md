@@ -35,9 +35,10 @@ The first numbered version. Everything the app can do at this point:
 
 **Bank emails and backup**
 - Card payments and salary come in from bank emails, checked on opening and every 30 seconds.
-- Google Sheet backup, the same data wherever the app is connected.
+- Google Sheet sync: every place the app is connected keeps the same data, on opening, every 30 seconds while it is in front, and right away when the page is left.
 - Google script of 1 January 2027: looks back two days for missed emails, leaves out code emails and emails without an amount.
 
 **Look**
 - Zen design, six colours that follow the time of day, swipe back and swipe down to close, soft tick while pulling.
 - Version number in Settings.
+- Home screen icon: Exp Track in cream and gold with the circle.
