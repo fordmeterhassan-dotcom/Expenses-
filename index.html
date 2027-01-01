@@ -361,6 +361,7 @@ html #hint path,html #hint.calm path{opacity:0;animation:hup2 5s linear infinite
 .tm .mv{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:3px 0 3px 27px;padding:8px 13px;border-radius:13px;background:#ffffff10;font-size:15px}.tm .mv>div{min-width:0;overflow-wrap:anywhere}.tm .mv small{display:block;font-size:12.5px;color:var(--dim)}.tm .mv i{font-style:normal;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.tm .mv i.g{color:var(--good)}.hbi .nt9{margin:10px 0 0;padding:10px 0 2px;font-size:12px;line-height:1.5}
 .tm .in9{position:relative;background:none}.tm .in9>*{position:relative;z-index:1}.tm .in9::before,.tm .in9::after{content:'';position:absolute;inset:0;border-radius:13px;pointer-events:none}.tm .in9::before{background:var(--good);opacity:.17}.tm .in9::after{border:1.5px solid var(--good);opacity:.6}.tm .in9 i.g{font-size:17px}
 #wop>div{pointer-events:none}#wop>.flip{will-change:transform}#wop>.flip .pc,#wop>.flip .nt{translate:0 var(--sink,0px);clip-path:inset(-12px -12px var(--sink,0px))}#wop>.flip::after{content:'';position:absolute;inset:74px 0 0;z-index:9;border-radius:14px 14px 32px 32px;background:#000;opacity:var(--dark,0);pointer-events:none}
+#wo{background:none}#wo::before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(90% 46% at 50% 24%,var(--g74),var(--g4));opacity:var(--wbg,1)}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;600;700&display=swap"><script>
@@ -845,19 +846,28 @@ function woList(soft){
 function woBody(k){$('wob').innerHTML='<h3 class="zh">Spent '+(k==='cash'?'in cash':'by card')+'</h3><div class="wc"><div id="wow"><div id="wowl" role="listbox" aria-label="Pick a month, tap it to see its payments" tabindex="0"></div></div><div class="wq'+(k==='cash'?' two':'')+'"><button onclick="woBal()">Correct balance</button>'+(k==='cash'?'':'<button onclick="atmAsk()">ATM withdrawal</button>')+'<button onclick="incAsk(\''+(k==='cash'?'cash':'bank')+'\')">Money in</button></div></div><h3 class="zh" id="wolt"></h3><div id="wol"></div>';}
 function woOpen(k){
  if(WO)return;const src=$('pots').querySelector(k==='cash'?'.ch':'.cd'),a=src.getBoundingClientRect(),x=src.cloneNode(true);x.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));for(const q of ['role','tabindex','onclick','aria-label'])x.removeAttribute(q);
- x.querySelector('.pk b').style.fontSize='';WO={k,m:today().slice(0,7),x:scrollY};$('wop').replaceChildren(x);
+ x.querySelector('.pk b').style.fontSize='';WO={k,m:today().slice(0,7),x:scrollY};$('wop').replaceChildren(x);wdRun++;woDown(0);$('wo').style.pointerEvents='';
  woBody(k);
  const w=$('wo');w.hidden=false;w.scrollTop=0;document.documentElement.classList.add('wo-on');woDraw();navSync();setTimeout(()=>{if(WO&&HB)boxClose(1)},still()?0:400);$('wox').focus({preventScroll:true});
  if(still())return;const b=x.getBoundingClientRect(),from='translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale('+a.width/b.width+','+a.height/b.height+')';
  w.animate([{backgroundColor:'#0000',opacity:.4},{opacity:1}],{duration:380});x.animate([{transformOrigin:'0 0',transform:from},{transformOrigin:'0 0',transform:'none'}],{duration:560,easing:'cubic-bezier(.2,.85,.25,1)'});
  [...$('wob').children].forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'none'}],{duration:480,delay:180+i*60,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
 }
-function woClose(fast){
- if(!WO)return;if(FL){flipTo(FL.p<.5?0:1);FL=null}if(ST)stClose(1);const w=$('wo'),x=$('wop').firstElementChild,src=$('money').querySelector('.bl')||$('money');WO=null;if(HB)boxClose(1);navSync();
- const end=()=>{if(WO)return;$('wob').style.opacity='';w.hidden=true;$('wop').replaceChildren();$('wob').innerHTML='';document.documentElement.classList.remove('wo-on')};
- if(fast||still()||!x)return end();$('money').focus({preventScroll:true});
- const held=x.style.transform||'none';x.style.transform='none';const a=src.getBoundingClientRect(),b=x.getBoundingClientRect();x.animate([{transformOrigin:'0 0',transform:held},{transformOrigin:'0 0',transform:'translate('+(a.left+40-b.width*.09-b.left)+'px,'+(a.top+a.height/2-b.height*.09-b.top)+'px) scale(.18)'}],{duration:340,easing:'cubic-bezier(.4,0,.3,1)',fill:'forwards'});
- const q=w.animate([{opacity:1},{opacity:1,offset:.45},{opacity:0}],{duration:340,fill:'forwards'});setTimeout(()=>{end();q.cancel()},335);
+function woClose(fast,v){
+ if(!WO)return;if(FL){flipTo(FL.p<.5?0:1);FL=null}if(ST)stClose(1);WO=null;if(HB)boxClose(1);navSync();const w=$('wo');
+ const end=()=>{if(WO)return;wdRun++;w.hidden=true;$('wop').replaceChildren();$('wob').innerHTML='';woDown(0);w.style.pointerEvents='';document.documentElement.classList.remove('wo-on')};
+ if(fast||still())return end();w.style.pointerEvents='none';$('money').focus({preventScroll:true});woGlide(innerHeight*.72,v,end);
+}
+/* d is how far down the wallet is: it fades, its page goes first, and the home screen shows through more and more */
+let WD=0,wdRun=0;
+function woDown(d){
+ WD=d;const z=$('wo'),x=$('wop').firstElementChild,H=innerHeight;if(x){x.style.transform=d?'translateY('+d.toFixed(1)+'px)':'';x.style.opacity=d?Math.max(0,1-Math.max(0,d-H*.14)/(H*.5)).toFixed(3):''}
+ $('wob').style.opacity=d?Math.max(0,1-d/120).toFixed(3):'';$('wox').style.opacity=d?Math.max(0,1-d/120).toFixed(3):'';if(d)z.style.setProperty('--wbg',Math.min(1,Math.max(0,1-(d-70)/(H*.42))).toFixed(3));else z.style.removeProperty('--wbg');
+}
+/* v is the speed of the finger in pixels per millisecond, so the movement goes on without a break */
+function woGlide(to,v,done){
+ const a=WD,T=to?Math.max(200,Math.min(420,(to-a)/Math.max(1.5,v||0))):240,t0=performance.now(),me=++wdRun;
+ const f=()=>{if(me!==wdRun)return;const t=Math.min(1,(performance.now()-t0)/T),s=to?Math.min(1,(v||0)*T/(to-a)):0,e=to?s*t+(1-s)*t*t:1-Math.pow(1-t,3);woDown(a+(to-a)*e);if(t<1)requestAnimationFrame(f);else done?.()};f();
 }
 /* hold the wallet and pull it down: it follows the finger and goes back into its place */
 {const z=$('wo');let y0=0,x0=0,t0=0,m='';
@@ -865,11 +875,11 @@ function woClose(fast){
  z.addEventListener('touchmove',e=>{
   if(!m)return;const dy=e.touches[0].clientY-y0,dx=e.touches[0].clientX-x0,x=$('wop').firstElementChild;
   if(m==='?'){if(Math.abs(dy)<7&&Math.abs(dx)<7)return;if(dy<=0||Math.abs(dx)>dy){m='';return}m='down'}
-  if(e.cancelable)e.preventDefault();const d=Math.max(0,dy);x.style.transformOrigin='0 0';x.style.transform='translate('+(x.offsetWidth*Math.min(.16,d/2200)).toFixed(1)+'px,'+(d*.82).toFixed(1)+'px) scale('+(1-Math.min(.32,d/1100)).toFixed(3)+')';$('wob').style.opacity=Math.max(0,1-d/230).toFixed(2);
+  if(e.cancelable)e.preventDefault();wdRun++;woDown(Math.max(0,dy));
  },{passive:false});
  const end=e=>{
   if(m!=='down'){m='';return}m='';const dy=(e.changedTouches?.[0]?.clientY??y0)-y0,x=$('wop').firstElementChild,go=e.type!=='touchcancel'&&(dy>95||dy>30&&dy/(performance.now()-t0)>.45);
-  if(go)return woClose();const h=x.style.transform;x.style.transform='';$('wob').style.opacity='';if(!still())x.animate([{transformOrigin:'0 0',transform:h},{transformOrigin:'0 0',transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.85,.25,1)'});
+  if(go)return woClose(0,Math.max(0,dy/(performance.now()-t0)));woGlide(0);
  };
  z.addEventListener('touchend',end);z.addEventListener('touchcancel',end);
 }
