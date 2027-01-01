@@ -360,6 +360,7 @@ html #hint path,html #hint.calm path{opacity:0;animation:hup2 5s linear infinite
 .tm{position:relative;padding:4px 0}.tm::before{content:'';position:absolute;left:5px;top:18px;bottom:18px;width:1.5px;background:#ffffff26}.tm .bb{position:relative;display:flex;justify-content:space-between;align-items:center;padding:3px 0 3px 27px;font-size:13px;color:var(--dim)}.tm .bb::before{content:'';position:absolute;left:1px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--good)}.tm .bb b{color:var(--ink);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
 .tm .mv{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:3px 0 3px 27px;padding:8px 13px;border-radius:13px;background:#ffffff10;font-size:15px}.tm .mv>div{min-width:0;overflow-wrap:anywhere}.tm .mv small{display:block;font-size:12.5px;color:var(--dim)}.tm .mv i{font-style:normal;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.tm .mv i.g{color:var(--good)}.hbi .nt9{margin:10px 0 0;padding:10px 0 2px;font-size:12px;line-height:1.5}
 .tm .in9{position:relative;background:none}.tm .in9>*{position:relative;z-index:1}.tm .in9::before,.tm .in9::after{content:'';position:absolute;inset:0;border-radius:13px;pointer-events:none}.tm .in9::before{background:var(--good);opacity:.17}.tm .in9::after{border:1.5px solid var(--good);opacity:.6}.tm .in9 i.g{font-size:17px}
+#wop>div{pointer-events:none}#wop>.flip{will-change:transform}#wop>.flip .pc,#wop>.flip .nt{translate:0 var(--sink,0px);clip-path:inset(-12px -12px var(--sink,0px))}#wop>.flip::after{content:'';position:absolute;inset:74px 0 0;z-index:9;border-radius:14px 14px 32px 32px;background:#000;opacity:var(--dark,0);pointer-events:none}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;600;700&display=swap"><script>
@@ -841,17 +842,18 @@ function woList(soft){
  $('wol').innerHTML=r.map(x=>'<div><p>'+esc(x.n)+'<small>'+x.d+'</small></p><b class="'+(x.v>0?'g':'')+'">'+(x.v>0?'+':'−')+fm(Math.abs(x.v))+'</b>'+(x.del?'<button class="del" aria-label="Delete" onclick="delMove('+x.del+')">✕</button>':'<i></i>')+'</div>').join('')||'<div><p class="sub" style="margin:0">Nothing in this month</p></div>';
  if(soft&&!still())$('wol').animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
 }
+function woBody(k){$('wob').innerHTML='<h3 class="zh">Spent '+(k==='cash'?'in cash':'by card')+'</h3><div class="wc"><div id="wow"><div id="wowl" role="listbox" aria-label="Pick a month, tap it to see its payments" tabindex="0"></div></div><div class="wq'+(k==='cash'?' two':'')+'"><button onclick="woBal()">Correct balance</button>'+(k==='cash'?'':'<button onclick="atmAsk()">ATM withdrawal</button>')+'<button onclick="incAsk(\''+(k==='cash'?'cash':'bank')+'\')">Money in</button></div></div><h3 class="zh" id="wolt"></h3><div id="wol"></div>';}
 function woOpen(k){
  if(WO)return;const src=$('pots').querySelector(k==='cash'?'.ch':'.cd'),a=src.getBoundingClientRect(),x=src.cloneNode(true);x.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));for(const q of ['role','tabindex','onclick','aria-label'])x.removeAttribute(q);
  x.querySelector('.pk b').style.fontSize='';WO={k,m:today().slice(0,7),x:scrollY};$('wop').replaceChildren(x);
- $('wob').innerHTML='<h3 class="zh">Spent '+(k==='cash'?'in cash':'by card')+'</h3><div class="wc"><div id="wow"><div id="wowl" role="listbox" aria-label="Pick a month, tap it to see its payments" tabindex="0"></div></div><div class="wq'+(k==='cash'?' two':'')+'"><button onclick="woBal()">Correct balance</button>'+(k==='cash'?'':'<button onclick="atmAsk()">ATM withdrawal</button>')+'<button onclick="incAsk(\''+(k==='cash'?'cash':'bank')+'\')">Money in</button></div></div><h3 class="zh" id="wolt"></h3><div id="wol"></div>';
+ woBody(k);
  const w=$('wo');w.hidden=false;w.scrollTop=0;document.documentElement.classList.add('wo-on');woDraw();navSync();$('wox').focus({preventScroll:true});
  if(still())return;const b=x.getBoundingClientRect(),from='translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale('+a.width/b.width+','+a.height/b.height+')';
  w.animate([{backgroundColor:'#0000',opacity:.4},{opacity:1}],{duration:380});x.animate([{transformOrigin:'0 0',transform:from},{transformOrigin:'0 0',transform:'none'}],{duration:560,easing:'cubic-bezier(.2,.85,.25,1)'});
  [...$('wob').children].forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'none'}],{duration:480,delay:180+i*60,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
 }
 function woClose(fast){
- if(!WO)return;if(ST)stClose(1);const w=$('wo'),x=$('wop').firstElementChild,src=$('pots').querySelector(WO.k==='cash'?'.ch':'.cd');WO=null;navSync();
+ if(!WO)return;if(FL){flipTo(FL.p<.5?0:1);FL=null}if(ST)stClose(1);const w=$('wo'),x=$('wop').firstElementChild,src=$('pots').querySelector(WO.k==='cash'?'.ch':'.cd');WO=null;navSync();
  const end=()=>{if(WO)return;$('wob').style.opacity='';w.hidden=true;$('wop').replaceChildren();$('wob').innerHTML='';document.documentElement.classList.remove('wo-on')};
  if(fast||still()||!x)return end();src.focus({preventScroll:true});
  const held=x.style.transform||'none';x.style.transform='none';const a=src.getBoundingClientRect(),b=x.getBoundingClientRect();x.animate([{transformOrigin:'0 0',transform:held},{transformOrigin:'0 0',transform:'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale('+a.width/b.width+','+a.height/b.height+')'}],{duration:340,easing:'cubic-bezier(.4,0,.3,1)',fill:'forwards'});
@@ -905,6 +907,35 @@ function stClose(fast){
  const o={duration:300,easing:'cubic-bezier(.4,0,.3,1)',fill:'forwards'},q=[x.animate([to,from],o),x.animate([{opacity:1},{opacity:1,offset:.7},{opacity:0}],o),x.firstElementChild.animate([{opacity:1},{opacity:0,offset:.6},{opacity:0}],o),$('sbd').animate([{opacity:1},{opacity:0}],o)];setTimeout(()=>{end();q.forEach(a=>a.cancel())},295);
 }
 $('sb').addEventListener('touchmove',e=>{const x=e.target.closest('#sbx');if(e.cancelable&&(!x||x.scrollHeight<=x.clientHeight+1))e.preventDefault();e.stopPropagation()},{passive:false});
+/* p runs from 0 (this side) to 1 (the other side): first the card sinks into its wallet, then the wallet turns on its middle, then the other money rises */
+let FL=null;
+function flipTo(p){
+ if(!FL)return;p=Math.max(0,Math.min(1,p));FL.p=p;const far=p>=.5,k=far?FL.to:FL.from;if(WO.k!==k)woSide(k);
+ const x=$('wop').firstElementChild,q=Math.abs(p-.5)*2,ang=(far?p*180-180:p*180)*FL.dir,ease=t=>t*t*(3-2*t),up=ease(Math.max(0,Math.min(1,(q-.35)/.65)));
+ x.style.transform='perspective(1100px) rotateY('+ang.toFixed(2)+'deg) scale('+(1-.07*Math.sin(p*Math.PI)).toFixed(3)+')';x.style.setProperty('--sink',((1-up)*78).toFixed(1)+'px');x.style.setProperty('--dark',(.5*Math.sin(p*Math.PI)).toFixed(3));
+ $('wob').style.opacity=Math.max(0,(q-.25)/.75).toFixed(3);$('wob').style.transform='translateX('+((far?1:-1)*FL.dir*-(1-q)*26).toFixed(1)+'px)';
+}
+/* the other side of the wallet, with its own page below */
+function woSide(k){
+ const src=$('pots').querySelector(k==='cash'?'.ch':'.cd'),x=src.cloneNode(true);x.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));for(const q of ['role','tabindex','onclick','aria-label'])x.removeAttribute(q);
+ x.querySelector('.pk b').style.fontSize='';x.classList.add('flip');WO.k=k;$('wop').replaceChildren(x);woBody(k);woDraw();
+}
+function flipEnd(go){
+ if(!FL)return;const a=FL.p,b=go?1:0,T=still()?1:Math.max(160,620*Math.abs(b-a)),t0=performance.now(),me=FL;me.run=1;
+ const f=()=>{if(FL!==me)return;const t=Math.min(1,(performance.now()-t0)/T),e=1-Math.pow(1-t,2.6);flipTo(a+(b-a)*e);if(t<1)return requestAnimationFrame(f);FL=null;const x=$('wop').firstElementChild;x.classList.remove('flip');x.style.transform='';x.style.removeProperty('--sink');x.style.removeProperty('--dark');$('wob').style.opacity=$('wob').style.transform=''};f();
+}
+function flipStart(dir){if(!WO||FL)return false;FL={from:WO.k,to:WO.k==='cash'?'card':'cash',dir,p:0};$('wop').firstElementChild.classList.add('flip');return true}
+{const z=$('wop');let x0=0,y0=0,t0=0,m='';
+ z.addEventListener('touchstart',e=>{m=WO&&!FL&&!ST&&e.touches.length===1?'?':'';x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=performance.now()},{passive:true});
+ z.addEventListener('touchmove',e=>{
+  if(!m)return;const dx=e.touches[0].clientX-x0,dy=e.touches[0].clientY-y0;
+  if(m==='?'){if(Math.abs(dx)<7&&Math.abs(dy)<7)return;if(Math.abs(dy)>=Math.abs(dx)||!flipStart(dx>0?1:-1)){m='';return}m='x'}
+  if(e.cancelable)e.preventDefault();if(FL)flipTo(Math.max(0,dx*FL.dir)/(z.offsetWidth*.85));
+ },{passive:false});
+ const end=e=>{if(m!=='x'||!FL){m='';return}m='';const d=((e.changedTouches?.[0]?.clientX??x0)-x0)*FL.dir;flipEnd(e.type!=='touchcancel'&&(FL.p>.24||d>24&&d/(performance.now()-t0)>.28))};
+ z.addEventListener('touchend',end);z.addEventListener('touchcancel',end);
+}
+document.addEventListener('keydown',e=>{if(WO&&!ST&&!$('dlg').open&&!e.target.closest?.('#wowl')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')&&flipStart(e.key==='ArrowRight'?1:-1))flipEnd(1)});
 async function woBal(k){
  if(!WO&&!k)return;const c=(k||WO.k)==='cash',v=await ask(c?'Cash you have right now':'Bank balance right now',[['Amount (AED)',c?S.wal.cash:S.wal.bank]]);if(!v||v[0]==='')return;
  if(c)walSet(null,N(v[0]));else walSet(N(v[0]),null,1);save();
