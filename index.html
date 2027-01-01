@@ -365,6 +365,7 @@ html #hint path,html #hint.calm path{opacity:0;animation:hup2 5s linear infinite
 #wop>div{pointer-events:none}#wop>.flip{will-change:transform}#wop>.flip .pc,#wop>.flip .nt{translate:0 var(--sink,0px);clip-path:inset(-12px -12px var(--sink,0px))}#wop>.flip::after{content:'';position:absolute;inset:74px 0 0;z-index:9;border-radius:14px 14px 32px 32px;background:#000;opacity:var(--dark,0);pointer-events:none}
 #wo{background:none}#wo::before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(90% 46% at 50% 24%,var(--g74),var(--g4));opacity:var(--wbg,1)}
 #dform h3:has(.ver){display:flex;justify-content:space-between;align-items:baseline;gap:12px}.ver{font-size:13px;font-weight:400;letter-spacing:0;color:var(--dim)}
+.syn.cns{padding:4px 16px 14px}.cn{display:flex;width:100%;align-items:center;gap:12px;padding:14px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left}.cn:nth-child(3){border-bottom:0}.cn>i{flex:none;width:11px;height:11px;border-radius:50%;background:var(--dim)}.cn>span{flex:1}.cn>span>span{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 8px}.cn b{font-size:16px}.cn em{font-style:normal;font-weight:600;font-size:14px;color:var(--dim);white-space:nowrap}.cn small{display:block;margin-top:2px;font-size:13.5px;line-height:1.4;color:var(--dim)}.cn svg{flex:none;opacity:.45}.cn.yes>i{background:rgb(74,222,128);box-shadow:0 0 9px rgba(74,222,128,.5)}.cn.yes em{color:rgb(74,222,128)}.cn.no>i{background:rgb(255,122,107);box-shadow:0 0 9px rgba(255,122,107,.5)}.cn.no em{color:rgb(255,122,107)}.cns .btns{margin-top:4px}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;600;700&display=swap"><script>
@@ -736,8 +737,8 @@ function setGo(f){const d=setDone;setDone=null;if(d)d(f);else f()}
 /* raise this with every update and write what changed in VERSIONS.md */
 const VER='1.0';
 async function settings(){
- box='talk';const L=[['Export CSV',exportCsv],['API key',setKey],['Voice key',setVoiceKey],['Close',null]];
- const v=await pop('Settings','<div class="syn"><b>Bank emails and Google Sheet</b><div id="sync"></div></div><div class="btns" style="flex-direction:column">'+L.map((x,i)=>'<button type="button" data-i="'+i+'">'+x[0]+'</button>').join('')+'</div>',done=>{setDone=done;$('dform').querySelector('h3').insertAdjacentHTML('beforeend','<span class="ver">Version '+VER+'</span>');drawSync();document.querySelectorAll('#dform [data-i]').forEach(b=>b.onclick=()=>done(L[b.dataset.i][1]))});
+ box='talk';const L=[['Export CSV',exportCsv],['Close',null]];
+ const v=await pop('Settings','<div class="syn cns" id="sync"></div><div class="btns" style="flex-direction:column">'+L.map((x,i)=>'<button type="button" data-i="'+i+'">'+x[0]+'</button>').join('')+'</div>',done=>{setDone=done;$('dform').querySelector('h3').insertAdjacentHTML('beforeend','<span class="ver">Version '+VER+'</span>');cnCheck();document.querySelectorAll('#dform [data-i]').forEach(b=>b.onclick=()=>done(L[b.dataset.i][1]))});
  setDone=null;if(v)v();
 }
 
@@ -1287,7 +1288,7 @@ function noteOk(id){S.notes=S.notes.filter(x=>x.id!==id);save()}
 
 /* Google Sheet: one copy of the data for every place the app is opened */
 const LS=k=>localStorage.getItem(k);
-let syncing=false,timer=0,lastSync='';
+let syncing=false,timer=0,lastSync='',shOk=null;
 function later(){if(LS('link')&&!TM){clearTimeout(timer);timer=setTimeout(()=>sync(mailDue),1500)}}
 let inAir=null,mailDue=false,lastTry=0;const badAt={},badN={};
 async function post(b,link){
@@ -1347,9 +1348,9 @@ async function sync(mail){
    }
    localStorage.setItem('mdone',JSON.stringify([...new Set([...JSON.parse(LS('mdone')||'[]'),m.id])]));keep();render();
   }
-  again=JSON.stringify(S)!==LS('base')||JSON.parse(LS('mdone')||'[]').length>0;
+  shOk=1;again=JSON.stringify(S)!==LS('base')||JSON.parse(LS('mdone')||'[]').length>0;
   lastSync=bad?'A bank email could not be read. '+bad:'Up to date at '+new Date().toLocaleTimeString('en',{hour:'numeric',minute:'2-digit'})+(LS('key')?'':'. Add your Claude key so bank emails can be read.');
- }catch(e){lastSync=navigator.onLine===false?'No internet. It will sync later.':why(e)}
+ }catch(e){shOk=0;lastSync=navigator.onLine===false?'No internet. It will sync later.':why(e)}
  syncing=false;drawSync();if(again||mailDue)later();autoPaid();
 }
 async function connect(){
@@ -1364,20 +1365,61 @@ async function connect(){
    if((S.exp.length||S.moves.length)&&!await ask('The Google Sheet already has '+(j.state.exp||[]).length+' entries. Use those here? The '+S.exp.length+' entries in this app will be replaced.',[],'Use the Sheet')){lastSync='Not connected';return drawSync()}
    S=Object.assign(empty(),j.state);localStorage.setItem('base',JSON.stringify(j.state));
   }else localStorage.removeItem('base');
-  localStorage.setItem('link',link);localStorage.setItem('rev',j.rev);localStorage.setItem('mdone','[]');keep();render();sync(true);
+  shOk=1;localStorage.setItem('link',link);localStorage.setItem('rev',j.rev);localStorage.setItem('mdone','[]');keep();render();sync(true);
  }catch(e){lastSync=why(e);drawSync()}
 }
-async function unlink(){if(!TM&&await ask('Disconnect the Google Sheet from this app? Your data stays in both places.',[],'Disconnect')){for(const k of ['link','rev','base','mdone'])localStorage.removeItem(k);lastSync='';drawSync()}}
+async function unlink(){if(!TM&&await ask('Disconnect the Google Sheet from this app? Your data stays in both places.',[],'Disconnect')){for(const k of ['link','rev','base','mdone'])localStorage.removeItem(k);lastSync='';shOk=null;drawSync()}}
+/* connected or not: each key is tried for real with the smallest possible request */
+const CN={key:null,okey:null},tidy=k=>String(k||'').replace(/[^\x21-\x7e]/g,'');
+for(const k of ['key','okey']){const v=LS(k);if(v&&v!==tidy(v))localStorage.setItem(k,tidy(v))}
+function hush1(){const n=8000,b=new ArrayBuffer(44+n*2),d=new DataView(b),t=(o,x)=>{for(let i=0;i<x.length;i++)d.setUint8(o+i,x.charCodeAt(i))};t(0,'RIFF');d.setUint32(4,36+n*2,true);t(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,16000,true);d.setUint32(28,32000,true);d.setUint16(32,2,true);d.setUint16(34,16,true);t(36,'data');d.setUint32(40,n*2,true);return new Blob([b],{type:'audio/wav'})}
+async function tryKey(k){
+ const v=LS(k),who=k==='key'?'Claude':'OpenAI';if(!v)return {ok:0,t:'Not added yet. Tap to paste it.'};
+ if(k==='key'&&!v.startsWith('sk-ant'))return {ok:0,t:'This is not a Claude key. It starts with sk-ant. Tap to paste it again.'};
+ if(k==='okey'&&(!v.startsWith('sk-')||v.startsWith('sk-ant')))return {ok:0,t:v.startsWith('sk-ant')?'This is the Claude key. Tap to paste the OpenAI key.':'This is not an OpenAI key. It starts with sk-. Tap to paste it again.'};
+ const go=async()=>{
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+  try{
+   let r;if(k==='key')r=await fetch('https://api.anthropic.com/v1/messages',{signal:c.signal,method:'POST',headers:{'content-type':'application/json','x-api-key':v,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-5-5',thinking:{type:'disabled'},max_tokens:1,messages:[{role:'user',content:'Hi'}]})});
+   else{const f=new FormData();f.append('file',hush1(),'audio.wav');f.append('model','gpt-transcribe');r=await fetch('https://api.openai.com/v1/audio/transcriptions',{signal:c.signal,method:'POST',headers:{authorization:'Bearer '+v},body:f})}
+   let m='';if(!r.ok)try{const j=await r.json();m=(j.error?.code||'')+' '+(j.error?.message||'')}catch(e){}
+   return [r.status,m];
+  }finally{clearTimeout(t)}
+ };
+ let a;try{a=await go()}catch(e){await nap(900);try{a=await go()}catch(e){return {ok:0,t:navigator.onLine===false?'No internet.':e?.name==='AbortError'?who+' did not answer in time. Press Check now.':'Could not reach '+who+'. Check the internet or VPN, then press Check now.'}}}
+ const [s,m]=a;
+ if(s===401)return {ok:0,t:'The key is not right. Tap to paste it again.'};
+ if(/credit balance|quota|billing/i.test(m))return {ok:0,t:'Credit has finished. Add credit in your '+who+' account.'};
+ if(s===403)return {ok:0,t:'This key has no permission for this. Tap to paste another one.'};
+ if(s>=500)return {ok:0,t:who+' is busy right now. Press Check now in a minute.'};
+ return {ok:1,at:Date.now()};
+}
+function cnCheck(force){
+ if(LS('link')&&!TM&&!syncing){if(force)for(const k in badAt)delete badAt[k];sync(true)}
+ for(const k of ['key','okey']){
+  if(!force&&CN[k]?.ok&&Date.now()-CN[k].at<3e5)continue;
+  const v=LS(k);CN[k]={...(CN[k]||{ok:null}),wait:1};tryKey(k).then(x=>{if(v===LS(k)){CN[k]=x;drawSync()}});
+ }
+ drawSync();
+}
+async function cnTap(i){
+ if(i===1)await setKey();else if(i===2)await setVoiceKey();
+ else if(!LS('link'))await connect();
+ else{const f=await menu('Google Sheet','',[['Change the link',connect],['Disconnect',unlink,'bad'],['Back',null]]);if(f)await f()}
+ settings();
+}
 function drawSync(){
- if(!$('sync'))return;
- if(TM){$('sync').innerHTML='<p class="sub" style="margin-top:0" role="status">Off while test mode is on. Bank emails wait and come in when you turn it off.</p>';return}
- const on=!!LS('link');
- $('sync').innerHTML='<p class="sub" style="margin-top:0" role="status">'+esc(lastSync||(on?'Connected':'Not connected yet. Connect it to add card payments from Mashreq emails and keep a backup.'))+'</p><div class="btns">'+(on?'<button type="button" onclick="for(const k in badAt)delete badAt[k];sync(true)">Check now</button><button type="button" onclick="setGo(async()=>{await unlink();settings()})">Disconnect</button>':'<button type="button" onclick="setGo(async()=>{await connect();settings()})">Connect</button>')+'</div>';
+ const e=$('sync');if(!e)return;
+ const on=!!LS('link'),sh=TM?[null,'Off while test mode is on. Bank emails wait and come in when you turn it off.','Paused']:!on?[0,lastSync||'Not added yet. Tap to paste the link.']:[shOk,lastSync||'Bank emails and backup',syncing&&shOk===null?'Checking...':''];
+ const key=(k,t)=>{const c=CN[k]||{ok:null,wait:1};return [c.ok,c.wait?'Checking...':c.ok?t:c.t,c.ok===null?'Checking...':'']};
+ const rows=[['Google Sheet',...sh],['Claude key',...key('key','Answers and bank emails')],['Voice key',...key('okey','Understands what you say')]];
+ const h=rows.map(([n,ok,t,s],i)=>'<button type="button" class="cn '+(ok===1?'yes':ok===0?'no':'')+'" '+(i===0&&TM?'disabled ':'')+'onclick="setGo(()=>cnTap('+i+'))"><i></i><span><span><b>'+n+'</b><em>'+(s||(ok===1?'Connected':ok===0?'Not connected':'Checking...'))+'</em></span><small>'+esc(t)+'</small></span><svg width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5L7.5 8L1.5 14.5"/></svg></button>').join('')+'<div class="btns"><button type="button" onclick="cnCheck(1)">Check now</button></div>';
+ if(e.dataset.h!==h){const a=e.contains(document.activeElement)?[...e.querySelectorAll('button')].indexOf(document.activeElement):-1;e.dataset.h=h;e.innerHTML=h;if(a>=0)e.querySelectorAll('button')[a]?.focus()}
 }
 
-/* Claude */
-async function setKey(){const v=await ask('Claude API key',[['Paste the key that starts with sk-ant','','text']]);if(v&&v[0]){localStorage.setItem('key',v[0]);say('Claude key saved')}}
-async function setVoiceKey(){const v=await ask('Voice key',[['Paste the OpenAI key that starts with sk-','','text']]);if(v&&v[0]){localStorage.setItem('okey',v[0]);say('Voice key saved')}}
+/* Claude *//* Claude */
+async function setKey(){const v=await ask('Claude API key',[['Paste the key that starts with sk-ant','','text']]);const k=v&&tidy(v[0]);if(k){localStorage.setItem('key',k);CN.key=null;say('Claude key saved')}}
+async function setVoiceKey(){const v=await ask('Voice key',[['Paste the OpenAI key that starts with sk-','','text']]);const k=v&&tidy(v[0]);if(k){localStorage.setItem('okey',k);CN.okey=null;say('Voice key saved')}}
 async function claude(system,messages){
  const key=localStorage.getItem('key');if(!key){setKey();throw {code:'nokey'}}
  let last;
@@ -1399,7 +1441,7 @@ function why(e){
  if(e?.code==='nokey')return 'Add your key first, then send again.';
  if(e?.code==='json')return 'Not understood, please say it again.';
  if(/credit balance|quota|billing/i.test(m))return 'Credit has finished. Add credit in your account, then try again. ('+m+')';
- if(/invalid x-api-key|incorrect api key|authentication/i.test(m))return 'The key is not right. Paste it again with the key buttons below.';
+ if(/invalid x-api-key|incorrect api key|authentication/i.test(m))return 'The key is not right. Open Settings and paste it again.';
  return 'Error: '+(m||'please try again');
 }
 let shown=[];

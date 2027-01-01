@@ -41,4 +41,5 @@ The first numbered version. Everything the app can do at this point:
 **Look**
 - Zen design, six colours that follow the time of day, swipe back and swipe down to close, soft tick while pulling.
 - Version number in Settings.
+- Settings shows for the Google Sheet, the Claude key and the voice key whether each is connected, and why not. Each is tried for real on opening Settings or with Check now.
 - Home screen icon: the green circle with a small rising line inside, on black.
