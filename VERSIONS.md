@@ -2,7 +2,16 @@
 
 How the numbers go: 1.0, 1.0.1, 1.0.2 ... 1.0.9, then 1.1, 1.1.1 ... Every update raises `VER` in `index.html` and adds its own section on top of this list. Older sections are not changed. Each version is also a commit, so its code can be opened again.
 
+## 1.0.1 (1 January 2027)
+
+- Categories: the "Rename or remove category" box is gone. Holding a category made by the user for 3 seconds opens Rename and Remove. The app's own categories stay fixed.
+- The fuel budget and the daily limit open for changing only when held for 1 second. A small pencil marks them, a tap shows "Hold to change", and the box fills while it is held.
+- While the mic listens, "Listening..." stands above with a light moving through the letters. "Thinking..." replaces "Converting voice..." and stays until the answer.
+- Swiping the Finance Assistant page down no longer turns the mic on. It stays on only if it was already on.
+
 ## 1.0 (1 January 2027)
+
+Code of this version: commit f1e3649
 
 The first numbered version. Everything the app can do at this point:
 

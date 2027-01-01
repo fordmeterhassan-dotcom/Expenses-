@@ -257,7 +257,7 @@ html{overscroll-behavior-y:none}html.sheet-on{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.wv path,.orb i,.rip i,#ent svg,#sheet.fresh .row{animation:none!important}#sheet,#shade{transition:none!important}.rip i:first-child{opacity:.5;transform:scale(1.25)}}
 /* the call */
 .star line{stroke-width:2}.star g{display:none;transform-origin:12px 12px}.star.live g{display:inline}.star.live path{display:none}#mic.on .star.live,#fab .star.live{animation:none}
-html:not(.calling) .full #talk:empty::before{content:'Swipe down and talk, tap the mic, or write below'!important}
+html:not(.calling) .full #talk:empty::before{content:'Tap the mic to talk, or write below'!important}
 html.calling .full #talk:empty::before{content:'Just talk. Swipe down to keep it on while you look around'!important}
 #fmx:not(.full) #status{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 html.calling #fab{display:none!important}
@@ -366,6 +366,8 @@ html #hint path,html #hint.calm path{opacity:0;animation:hup2 5s linear infinite
 #wo{background:none}#wo::before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(90% 46% at 50% 24%,var(--g74),var(--g4));opacity:var(--wbg,1)}
 #dform h3:has(.ver){display:flex;justify-content:space-between;align-items:baseline;gap:12px}.ver{font-size:13px;font-weight:400;letter-spacing:0;color:var(--dim)}
 .syn.cns{padding:4px 16px 14px}.cn{display:flex;width:100%;align-items:center;gap:12px;padding:14px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left}.cn:nth-child(3){border-bottom:0}.cn>i{flex:none;width:11px;height:11px;border-radius:50%;background:var(--dim)}.cn>span{flex:1}.cn>span>span{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 8px}.cn b{font-size:16px}.cn em{font-style:normal;font-weight:600;font-size:14px;color:var(--dim);white-space:nowrap}.cn small{display:block;margin-top:2px;font-size:13.5px;line-height:1.4;color:var(--dim)}.cn svg{flex:none;opacity:.45}.cn.yes>i{background:rgb(74,222,128);box-shadow:0 0 9px rgba(74,222,128,.5)}.cn.yes em{color:rgb(74,222,128)}.cn.no>i{background:rgb(255,122,107);box-shadow:0 0 9px rgba(255,122,107,.5)}.cn.no em{color:rgb(255,122,107)}.cns .btns{margin-top:4px}
+[data-hold]{position:relative;isolation:isolate;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}[data-hold]::before{content:'';position:absolute;z-index:-1;inset:3px -8px;border-radius:12px;background:color-mix(in srgb,var(--good) 26%,#0000);clip-path:inset(0 100% 0 0 round 12px);opacity:0;transition:opacity .2s}[data-hold].hold::before{opacity:1;clip-path:inset(0 0 0 0 round 12px);transition:clip-path var(--ms,1s) linear .15s,opacity .1s .15s}html [data-hold].day:active,html [data-hold].hold{scale:none}.hp{margin-left:7px;opacity:.5;vertical-align:-1px}#hlt{position:fixed;z-index:20;right:auto;bottom:auto;width:max-content;height:max-content!important;min-height:0;margin:0;line-height:1.3;padding:8px 13px;border-radius:12px;background:var(--btn);color:var(--ink);font-size:14px;pointer-events:none;box-shadow:0 6px 20px #0008}
+#status.lis,#sstatus.lis{width:max-content;color:transparent;background:linear-gradient(100deg,var(--good) 38%,#fff 50%,var(--good) 62%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;animation:lis 2.1s linear infinite}@keyframes lis{from{background-position:100% 0}to{background-position:0 0}}@media(prefers-reduced-motion:reduce){#status.lis,#sstatus.lis{animation:none}[data-hold].hold::before{transition:none}}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;600;700&display=swap"><script>
@@ -406,7 +408,7 @@ hue();setInterval(hue,60000);document.addEventListener('visibilitychange',()=>{i
 
 <div class="page" id="p1">
  <button class="hm zh" id="monm" onclick="monthPick('mon')"><span id="mont"></span><i>▾</i></button><div class="card" id="est"></div>
- <div id="mrest"><h3 class="zh">Spending graph</h3><div class="card" id="dayc"><div class="dh"><div id="gmt" class="mpick" tabindex="0" role="group" aria-label="Month of the graph. Left and right keys change it, Enter opens the months"><span id="gmx"></span></div><button id="gml" onclick="setB('bd')"></button></div><div id="dayg"></div></div>
+ <div id="mrest"><h3 class="zh">Spending graph</h3><div class="card" id="dayc"><div class="dh"><div id="gmt" class="mpick" tabindex="0" role="group" aria-label="Month of the graph. Left and right keys change it, Enter opens the months"><span id="gmx"></span></div><button id="gml" data-hold="bd" data-ms="1000" onclick="budTap(event,'bd')"></button></div><div id="dayg"></div></div>
  <h3 class="zh">Day by day</h3><div class="card"><div id="days"></div></div></div>
 </div>
 <div class="page" id="p2">
@@ -422,6 +424,7 @@ hue();setInterval(hue,60000);document.addEventListener('visibilitychange',()=>{i
  <div id="goals"></div>
 </div>
 <div id="potbox" hidden><div id="pots" class="pots" hidden><div class="cd" role="button" tabindex="0" aria-label="Open Card" onclick="woOpen('card')"><div class="pc"><i></i><i></i><em></em></div><div class="pk"><span>Card</span><b id="potc"></b></div></div><div class="ch" role="button" tabindex="0" aria-label="Open Cash" onclick="woOpen('cash')"><div class="nt n3"><svg viewBox="0 0 140 72" preserveAspectRatio="none" aria-hidden="true"><rect x="5" y="5" width="130" height="62" rx="2" fill="none" stroke="var(--g81)" stroke-width="1.4"/><circle cx="70" cy="36" r="17" fill="none" stroke="var(--g81)" stroke-width="1.4"/></svg></div><div class="nt n2"><svg viewBox="0 0 140 72" preserveAspectRatio="none" aria-hidden="true"><rect x="5" y="5" width="130" height="62" rx="2" fill="none" stroke="var(--g81)" stroke-width="1.4"/><circle cx="70" cy="36" r="17" fill="none" stroke="var(--g81)" stroke-width="1.4"/></svg></div><div class="nt n1"><svg viewBox="0 0 140 72" preserveAspectRatio="none" aria-hidden="true"><rect x="5" y="5" width="130" height="62" rx="2" fill="none" stroke="var(--g81)" stroke-width="1.4"/><circle cx="70" cy="36" r="17" fill="none" stroke="var(--g81)" stroke-width="1.4"/></svg></div><div class="pk"><span>Cash</span><b id="poth"></b></div></div></div></div>
+<div id="hlt" role="status" hidden></div>
 <div id="shade" onclick="sheet(false)"></div>
 <section id="sheet" aria-label="Today's entries" inert>
  <button id="grab" aria-label="Close today's entries" onclick="sheet(false)"><i></i></button>
@@ -439,7 +442,7 @@ hue();setInterval(hue,60000);document.addEventListener('visibilitychange',()=>{i
  <button id="fab" aria-label="Finance Assistant" onclick="speak('stalk')"><span class="rip" aria-hidden="true"><i></i><i></i><i></i></span><span class="orb" aria-hidden="true"><i></i><i></i><i></i></span><svg class="star wv" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path style="--b:0" d="M3.5 10v4"/><path style="--b:1" d="M7 7v10"/><path style="--b:2" d="M10.5 3.5v17"/><path style="--b:3" d="M14 8v8"/><path style="--b:4" d="M17.5 5.5v13"/><path style="--b:5" d="M21 10v4"/></svg><b class="qb" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z"/><path class="son" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="soff" d="m16 9.500 5 5M21 9.500l-5 5"/></svg></b></button>
 <div id="fmw"><div id="fmx">
  <button type="button" id="mic" aria-label="Finance Assistant" aria-expanded="false" onclick="fmTap()"><span class="rip" aria-hidden="true"><i></i><i></i><i></i></span><span class="orb" aria-hidden="true"><i></i><i></i><i></i></span><svg class="star wv" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path style="--b:0" d="M3.5 10v4"/><path style="--b:1" d="M7 7v10"/><path style="--b:2" d="M10.5 3.5v17"/><path style="--b:3" d="M14 8v8"/><path style="--b:4" d="M17.5 5.5v13"/><path style="--b:5" d="M21 10v4"/></svg><span id="micl">Finance Assistant</span><b id="quiet" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z"/><path class="son" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="soff" d="m16 9.500 5 5M21 9.500l-5 5"/></svg></b></button>
- <button type="button" id="mini" aria-label="Make it small and keep listening" onclick="pullDown(0)"><i></i></button>
+ <button type="button" id="mini" aria-label="Make it small" onclick="pullDown(0)"><i></i></button>
  <div id="status" class="sub" role="status"></div>
  <div id="talk" class="talk" aria-live="polite"></div>
  <form id="fm" onsubmit="event.preventDefault();box='talk';send($('txt').value)">
@@ -595,6 +598,29 @@ async function tips(){
  S.sug=S.sug.filter(q=>q.id!==x.id);save();if(S.sug.length)tips();
 }
 async function catNew(){const v=await ask('New category',[['Name','','text']],'Make');if(v&&addCat(v[0]))save()}
+/* changing needs a hold, so a touch by mistake opens nothing; a small pencil marks what can be held */
+const PEN='<svg class="hp" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.500 4.500a2.100 2.100 0 0 1 3 3L8.500 18.500 4 20l1.500-4.500zM14.500 6.500l3 3"/></svg>';
+function budTap(e,k){if(!S[k]||e.detail===0)return setB(k);holdHint(e.currentTarget)}
+let hintT=0;
+function holdHint(el){
+ const h=$('hlt'),r=(el.querySelector('.hp')||el).getBoundingClientRect();h.textContent='Hold to change';h.hidden=false;
+ h.style.left=Math.max(12,Math.min(innerWidth-h.offsetWidth-12,r.right-h.offsetWidth))+'px';h.style.top=Math.max(12,r.top-h.offsetHeight-11)+'px';
+ clearTimeout(hintT);hintT=setTimeout(()=>h.hidden=true,1700);
+}
+{let el=null,tm=0,x0=0,y0=0,ate=false;
+ const stop=()=>{clearTimeout(tm);if(el){el.classList.remove('hold');el=null}};
+ document.addEventListener('pointerdown',e=>{
+  stop();ate=false;const b=e.target.closest?.('[data-hold]');if(!b||!e.isPrimary||e.button>0)return;
+  const k=b.dataset.hold;if(k!=='cat'&&!S[k])return;
+  el=b;x0=e.clientX;y0=e.clientY;b.style.setProperty('--ms',b.dataset.ms-150+'ms');void b.offsetWidth;b.classList.add('hold');
+  tm=setTimeout(()=>{const ok=b.isConnected;stop();if(!ok)return;ate=true;$('hlt').hidden=true;tick();if(k==='cat')catEdit(Number(b.dataset.id));else setB(k)},Number(b.dataset.ms));
+ });
+ document.addEventListener('pointermove',e=>{if(el&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)stop()});
+ for(const n of ['pointerup','pointercancel'])document.addEventListener(n,stop);
+ document.addEventListener('scroll',stop,{capture:true,passive:true});
+ document.addEventListener('click',e=>{if(ate){ate=false;if(e.detail){e.stopPropagation();e.preventDefault()}}},true);
+ document.addEventListener('contextmenu',e=>{if(e.target.closest?.('[data-hold]'))e.preventDefault()});
+}
 async function catEdit(id){
  const c=S.cats.find(x=>x.id===id);if(!c)return;
  const w=await menu(c.name,'',[['Rename','n'],['Remove','r','bad'],['Cancel',null]]);if(!w)return;
@@ -633,7 +659,7 @@ window.addEventListener('popstate',e=>{
 });
 try{navD=Number(history.state?.d)||0}catch(e){}
 setTimeout(()=>{if(navD&&navDeep()<navD)navSync()},0);
-function say(t){$('fmx').classList.toggle('talking',t==='Speaking...');$(box==='stalk'?'sstatus':'status').textContent=t}
+function say(t){$('fmx').classList.toggle('talking',t==='Speaking...');const e=$(box==='stalk'?'sstatus':'status');e.textContent=t;e.classList.toggle('lis',/^Listening/.test(t||''))}
 let box='talk';
 
 /* questions inside the page */
@@ -735,7 +761,7 @@ let setDone=null;
 /* a button inside Settings that opens its own question: Settings closes first */
 function setGo(f){const d=setDone;setDone=null;if(d)d(f);else f()}
 /* raise this with every update and write what changed in VERSIONS.md */
-const VER='1.0';
+const VER='1.0.1';
 async function settings(){
  box='talk';const L=[['Export CSV',exportCsv],['Close',null]];
  const v=await pop('Settings','<div class="syn cns" id="sync"></div><div class="btns" style="flex-direction:column">'+L.map((x,i)=>'<button type="button" data-i="'+i+'">'+x[0]+'</button>').join('')+'</div>',done=>{setDone=done;$('dform').querySelector('h3').insertAdjacentHTML('beforeend','<span class="ver">Version '+VER+'</span>');cnCheck();document.querySelectorAll('#dform [data-i]').forEach(b=>b.onclick=()=>done(L[b.dataset.i][1]))});
@@ -1524,7 +1550,7 @@ function urduOf(t){
  }).replace(/\?/g,'؟').replace(/,(?!\d)/g,'،');
 }
 async function send(q,ask,spoke){
- q=q.trim();if(!q||busy)return;busy=true;hush();say('');
+ q=q.trim();if(!q||busy)return;busy=true;hush();say(spoke?'Thinking...':'');
  $('txt').value='';const qb=bubble('q',urduOf(q)),b=bubble('a','...');
  try{
   let text='',aloud='',notes=[];
@@ -1533,7 +1559,7 @@ async function send(q,ask,spoke){
    const mine=[b.previousSibling,b];mine.forEach(e=>e&&delete e.dataset.trial);
    const t=await testDo(tm,q);
    if(tm.rest&&t.ok){q=tm.rest;ask=false;if(TM)mine.forEach(e=>e&&(e.dataset.trial=1))}
-   else{b.textContent=t.text;if(spoke&&!quiet()&&(box==='stalk'||isFull()||call)){voiced=true;hush();read({text:t.text,say:t.say},1)}down();busy=false;return}
+   else{b.textContent=t.text;if(spoke&&!quiet()&&(box==='stalk'||isFull()||call)){voiced=true;hush();read({text:t.text,say:t.say},1)}down();unthink();busy=false;return}
   }
   if(!ask){
    const all=await ai(rules(q)),hw=all.find(i=>i?.type==='heard')?.text,got=all.filter(i=>i?.type!=='heard');if(nagari.test(q)&&typeof hw==='string'&&/[\u0600-\u06ff]/.test(hw)&&!nagari.test(hw))qb.textContent=hw;
@@ -1553,8 +1579,9 @@ async function send(q,ask,spoke){
   if(spoke&&!quiet()&&heard&&(box==='stalk'||isFull()||call)){voiced=true;hush();read(text?spoken:{text:heard},1)}
   down();
  }catch(e){b.textContent=why(e)}
- busy=false;
+ unthink();busy=false;
 }
+const unthink=()=>{for(const i of ['status','sstatus'])if($(i).textContent==='Thinking...')$(i).textContent=''};
 /* voice in: record, turn into text, send */
 let rec=null;
 function mic(on){if(box==='stalk'){$('fab').classList.toggle('on',on);draw();say(on?'Listening, tap to stop':'');return}
@@ -1613,7 +1640,7 @@ function fmDone(){if(call)endCall();if(rec){rec.stop();return}hush();box='talk';
 /* spoken questions get spoken answers, unless the speaker is turned off */
 const quiet=()=>localStorage.getItem('quiet')==='1';
 function volDraw(){$('fmx').classList.toggle('mute',quiet());$('fab').classList.toggle('mute',quiet());$('vol').setAttribute('aria-label',quiet()?'Voice answers are off. Turn on':'Voice answers are on. Turn off')}
-function volTap(){localStorage.setItem('quiet',quiet()?'0':'1');hush();volDraw();box='talk';say(quiet()?'Voice off. Answers come as text only.':'Voice on. It will answer aloud when you speak.')}
+function volTap(){localStorage.setItem('quiet',quiet()?'0':'1');hush();volDraw();box='talk';say(quiet()?'Voice off. Answers come as text only.':'Voice on. It will answer aloud when you speak.');setTimeout(()=>{if(call?.stage==='listen')say('Listening...')},2500)}
 /* iPhones only allow sound that starts from a tap, so the tap that ends the recording opens it */
 function unlock(){if(quiet())return;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 volDraw();
@@ -1650,8 +1677,8 @@ function tickRest(){clearTimeout(tickT);tickT=setTimeout(()=>{if(!call&&AC?.stat
 for(const n of ['touchend','click'])document.addEventListener(n,()=>{if(!quiet()&&!call&&AC?.state!=='running'&&!AC?.ready){const a=sound();if(a)a.ready=1;tickRest()}},{passive:true,capture:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&AC)AC.ready=0});
 function sound(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume().catch(()=>{})}catch(e){}return AC}
-/* pulled down, it stays on as the mic in the sphere; Done closes it without listening */
-function pullDown(dy){if(!call&&canHear())startCall();fold(dy)}
+/* pulled down it folds into the sphere. Listening goes on only if it was already on */
+function pullDown(dy){if(!call){if(rec)rec.stop();hush();box='talk';say('')}fold(dy)}
 function startCall(){
  hush();unlock();box='talk';say('');fmOpen(true);
  const c=call={ctx:sound(),lvl:0,last:performance.now(),over:false,cut(){},heard:()=>false};runCall(c);
@@ -1659,9 +1686,9 @@ function startCall(){
 function endCall(note){const c=call;if(!c)return;call=null;hush();say(note||'');stage('');c.cut(false);c.ctx?.suspend?.().catch(()=>{});lastAct=performance.now()}
 async function runCall(c){
  try{while(call===c){
-  stage('listen');const clip=await capture(c);if(call!==c)return;c.lvl=0;
+  stage('listen');say('Listening...');const clip=await capture(c);if(call!==c)return;c.lvl=0;
   if(!clip)break;
-  c.last=performance.now();stage('think');say('Converting voice...');const t=await toText(clip);if(call!==c)return;say('');
+  c.last=performance.now();stage('think');say('Thinking...');const t=await toText(clip);if(call!==c)return;if(!t)say('');
   if(t){while(busy)await nap(150);if(call!==c)return;voiced=false;await send(t,0,1);if(call!==c)return;if(voiced){stage('talk');await spokenEnd(c)}}
   if(c.over)break;
  }}catch(e){if(call===c){bubble('a',why(e));endCall();return}}
@@ -1790,11 +1817,11 @@ async function speak(from){
   const st=await navigator.mediaDevices.getUserMedia({audio:true}),mr=new MediaRecorder(st),parts=[];
   mr.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
   mr.onstop=async()=>{
-   st.getTracks().forEach(t=>t.stop());rec=null;mic(false);say('Converting voice...');
+   st.getTracks().forEach(t=>t.stop());rec=null;mic(false);say('Thinking...');
    try{
     const t=await toText(new Blob(parts,{type:mr.mimeType||'audio/mp4'}));
     if(!t){say('Nothing heard, try again.');return}
-    say('');send(t,0,1);
+    send(t,0,1);
    }catch(e){say(why(e))}
   };
   rec=mr;mr.start();say('');mic(true);
@@ -2111,7 +2138,7 @@ function render(){
   const box=!k?'<div class="sub" style="margin-top:10px">Tap a bar to see that day</div>':'<div class="dbox"><h4><button aria-label="Day before" onclick="pickDay('+(k-1)+',1)" '+(k<2?'disabled':'')+'>‹</button><span>'+pd(key(k)).toLocaleDateString('en',{weekday:'short',day:'numeric',month:'short'})+', '+fm(a)+' AED</span><button aria-label="Day after" onclick="pickDay('+(k+1)+',1)" '+(k>=len?'disabled':'')+'>›</button></h4>'
    +(l&&a?'<div style="text-align:center;font-weight:600;color:'+(a>l?'var(--bad)':'var(--good)')+'">'+(a>l?'Over by '+fm(a-l)+' AED':fm(l-a)+' AED under the limit')+'</div>':'')
    +(list.map(e=>'<div class="line"><span class="dot" style="background:'+(COL[e.category]||COL.Other)+'"></span><div class="nm">'+esc(e.item)+'<small>'+esc(e.category)+'</small></div><span class="amt">'+fm(e.amount)+'</span></div>').join('')||'<div class="none" style="text-align:center">'+(key(k)>t?'This day has not come yet':'No spending')+'</div>')+'</div>';
-  $('gmx').textContent=monTitle(cur);$('gml').innerHTML=S.bd?'<i></i>'+fm(S.bd)+' a day':'Set daily limit';
+  $('gmx').textContent=monTitle(cur);$('gml').innerHTML=S.bd?'<i></i>'+fm(S.bd)+' a day'+PEN:'Set daily limit';
   $('dayg').innerHTML='<div class="plot">'+axis+'<div class="bars">'+cols+'<div class="grid">'+grid+'</div><svg class="lim" viewBox="0 0 '+len+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><path id="limp"/></svg></div></div>'+(past?'<div style="margin-top:8px" class="brow"><b>Total '+fm(sum(Object.values(day).flat()))+' AED</b><button class="link" style="width:auto;color:var(--link);min-height:44px" onclick="thisMonth()">'+(GM&&open.mon?'Back to '+monthName(open.mon):'Back to this month')+'</button></div>':'')+box;
   LIM={l:ls.map(lim),H,top,from:past?0:n.getDate()+(lim(n.getDate())!==S.bd?1:0)};limDraw();}
  /* the whole month: daily spending budget, bills and installments, against everything spent so far */
@@ -2122,14 +2149,14 @@ function render(){
   $('est').innerHTML=mk1?'<div class="sub">Spent in '+monthName(mk1)+'</div><div class="big">'+fm(mp.all)+' AED</div><div style="margin-top:12px">'+one('Daily spending',mp.d)+one('Bills',mp.b)+one('Installments',mp.i)+one('Fuel',mp.f)+'</div>':'<button class="link" aria-expanded="'+!!open.est+'" onclick="estTog()"><div class="sub">Spent so far in '+new Date().toLocaleString('en',{month:'long'})+'</div><div class="big"'+(over>0?' style="color:var(--bad)"':'')+'>'+fm(used)+' AED <span style="font-size:22px;color:var(--dim)">'+(open.est?'▴':'▾')+'</span></div>'
    +'<div class="plan" role="img" aria-label="'+fm(used)+' of '+fm(plan)+' AED spent"><i class="ok3" style="width:'+plan/top*100+'%"></i><i class="go" style="width:'+Math.min(used,plan)/top*100+'%"></i>'+(over>0?'<i class="ov" style="width:'+over/top*100+'%"></i>':'')+'</div>'
    +(over>0?'<div class="brow"><b style="color:var(--bad)">Overspent '+fm(over)+' AED</b><b>Est. '+new Date().toLocaleString('en',{month:'short'})+' '+fm(plan)+' AED</b></div>':'<div class="brow"><b style="color:var(--good)">'+fm(-over)+' AED left</b><b>Est. '+new Date().toLocaleString('en',{month:'short'})+' '+fm(plan)+' AED</b></div>')
-   +'</button><button class="link fuel" onclick="setB(\'fb\')"><span class="brow" style="margin:0"><b>Fuel</b>'+(fs>S.fb&&S.fb?'<b style="color:var(--bad)">Over by '+fm(fs-S.fb)+' AED</b>':'')+'</span>'+(S.fb?'<span class="plan" style="display:block" role="img" aria-label="Fuel: '+fm(fs)+' of '+fm(S.fb)+' AED"><i class="ok3" style="width:'+S.fb/Math.max(S.fb,fs)*100+'%"></i><i class="go" style="width:'+Math.min(S.fb,fs)/Math.max(S.fb,fs)*100+'%"></i>'+(fs>S.fb?'<i class="ov" style="width:'+(fs-S.fb)/fs*100+'%"></i>':'')+'</span>':'')+'<span class="brow"><span>Spent '+fm(fs)+' AED'+'</span><b>'+(S.fb?'Budget '+fm(S.fb)+' AED':'Tap to set budget')+'</b></span></button>'+(!open.est?'':'<div id="estd" style="margin-top:10px">'+(S.bd?row('Daily spending, whole month',norm,mb):'<div class="pl"><div><span>Daily spending</span><b>No daily limit yet</b></div></div>')+row('Bills this month',pb,tb)+row('Installments this month',pi,ti)+'</div>');}
+   +'</button><button class="link fuel" data-hold="fb" data-ms="1000" onclick="budTap(event,\'fb\')"><span class="brow" style="margin:0"><b>Fuel</b>'+(fs>S.fb&&S.fb?'<b style="color:var(--bad)">Over by '+fm(fs-S.fb)+' AED</b>':'')+'</span>'+(S.fb?'<span class="plan" style="display:block" role="img" aria-label="Fuel: '+fm(fs)+' of '+fm(S.fb)+' AED"><i class="ok3" style="width:'+S.fb/Math.max(S.fb,fs)*100+'%"></i><i class="go" style="width:'+Math.min(S.fb,fs)/Math.max(S.fb,fs)*100+'%"></i>'+(fs>S.fb?'<i class="ov" style="width:'+(fs-S.fb)/fs*100+'%"></i>':'')+'</span>':'')+'<span class="brow"><span>Spent '+fm(fs)+' AED'+'</span><b>'+(S.fb?'Budget '+fm(S.fb)+' AED'+PEN:'Tap to set budget')+'</b></span></button>'+(!open.est?'':'<div id="estd" style="margin-top:10px">'+(S.bd?row('Daily spending, whole month',norm,mb):'<div class="pl"><div><span>Daily spending</span><b>No daily limit yet</b></div></div>')+row('Bills this month',pb,tb)+row('Installments this month',pi,ti)+'</div>');}
  const by=(a,f)=>a.reduce((o,e)=>((o[f(e)]=o[f(e)]||[]).push(e),o),{});
  const D=by(open.mon?S.exp.filter(e=>e.date.startsWith(open.mon)):md,e=>e.date),C=by(md,e=>e.category),none='<div class="sub">No entries this month yet</div>',none2=open.mon?'<div class="sub">No entries in '+monthName(open.mon)+'</div>':none;
  $('days').innerHTML=Object.keys(D).sort().reverse().map(d=>'<button class="day dn" aria-expanded="'+!!open['d'+d]+'" onclick="tog(\'d'+d+'\')"><span class="n">'+Number(d.slice(8))+'<small>'+pd(d).toLocaleDateString('en',{weekday:'short'})+'</small></span><span class="w">'+esc(D[d].map(e=>e.item).join(', '))+'</span><b>'+fm(sum(D[d]))+' <small>AED '+(open['d'+d]?'▴':'▾')+'</small></b></button>'+(open['d'+d]?'<div class="sm">'+D[d].map(e=>rowHTML(e,1)).join('')+'</div>':'')).join('')||none2;
- const own=n=>{const c=S.cats.find(x=>x.name===n);return c?'<div class="btns" style="margin:8px 0"><button onclick="catEdit('+c.id+')">Rename or remove category</button></div>':''};
+ const pen='<svg class="hp" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.500 4.500a2.100 2.100 0 0 1 3 3L8.500 18.500 4 20l1.500-4.500zM14.500 6.500l3 3"/></svg>',mine=n=>{const c=S.cats.find(x=>x.name===n);return c?' data-hold="cat" data-id="'+c.id+'" data-ms="3000" aria-description="Hold for 3 seconds to rename or remove"':''};
  const cd=CM?S.exp.filter(e=>e.date.startsWith(CM)):md,CA=by(cd,e=>e.category);$('catt').textContent=CM?'Categories in '+monthName(CM):'Categories this month';$('bont').textContent=BM?'Bonus savings in '+monthName(BM):'Bonus savings this month';
  const ck=Object.keys(C).sort((a,b)=>sum(C[b])-sum(C[a]));
- $('cats').innerHTML=Object.keys(CA).sort((a,b)=>sum(CA[b])-sum(CA[a])).map(c=>'<button class="day" onclick="tog(\'c'+c+'\')"><span><span class="dot" style="background:'+COL[c]+';display:inline-block;margin-right:8px"></span>'+c+', '+Math.round(sum(CA[c])/(sum(cd)||1)*100)+'% ▾</span><b>'+fm(sum(CA[c]))+' AED</b></button>'+(open['c'+c]?'<div class="sm">'+CA[c].map(e=>rowHTML(e,1)).join('')+own(c)+'</div>':'')).join('')+(CM?[]:S.cats.filter(c=>!C[c.name])).map(c=>'<button class="day" onclick="tog(\'c'+c.name+'\')"><span><span class="dot" style="background:'+COL[c.name]+';display:inline-block;margin-right:8px"></span>'+esc(c.name)+' ▾</span><b>0 AED</b></button>'+(open['c'+c.name]?'<div class="sm">'+own(c.name)+'</div>':'')).join('')||none;
+ $('cats').innerHTML=Object.keys(CA).sort((a,b)=>sum(CA[b])-sum(CA[a])).map(c=>'<button class="day"'+mine(c)+' onclick="tog(\'c'+c+'\')"><span><span class="dot" style="background:'+COL[c]+';display:inline-block;margin-right:8px"></span>'+c+', '+Math.round(sum(CA[c])/(sum(cd)||1)*100)+'% ▾'+(mine(c)&&pen)+'</span><b>'+fm(sum(CA[c]))+' AED</b></button>'+(open['c'+c]?'<div class="sm">'+CA[c].map(e=>rowHTML(e,1)).join('')+'</div>':'')).join('')+(CM?[]:S.cats.filter(c=>!C[c.name])).map(c=>'<button class="day"'+mine(c.name)+' onclick="tog(\'c'+c.name+'\')"><span><span class="dot" style="background:'+COL[c.name]+';display:inline-block;margin-right:8px"></span>'+esc(c.name)+' ▾'+pen+'</span><b>0 AED</b></button>'+(open['c'+c.name]?'<div class="sm"><div class="none">No payments in it this month</div></div>':'')).join('')||none;
  const wk=[6,5,4,3,2,1,0].map(i=>{const d=new Date();d.setDate(d.getDate()-i);return{d,v:sum(S.exp.filter(e=>e.date===ds(d)))}}),mx=Math.max(1,...wk.map(x=>x.v));
  $('chart').innerHTML=wk.map(x=>'<div><span>'+(x.v?Math.round(x.v):'')+'</span><i style="height:'+x.v/mx*85+'px"></i>'+x.d.toLocaleDateString('en',{weekday:'short'}).slice(0,2)+'</div>').join('');
  const now=new Date(),ak=AM||m,am=AM?S.exp.filter(e=>e.date.startsWith(AM)):md,AC=by(am,e=>e.category),ak1=Object.keys(AC).sort((a,b)=>sum(AC[b])-sum(AC[a]))[0],big=am.slice().sort((a,b)=>b.amount-a.amount)[0],dl=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate()+1;
