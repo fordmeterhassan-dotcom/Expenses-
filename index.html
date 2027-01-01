@@ -355,6 +355,10 @@ html #hint path,html #hint.calm path{opacity:0;animation:hup2 5s linear infinite
 .hbi .s3{display:grid;grid-template-columns:repeat(3,1fr);padding:10px 0 11px;border-bottom:1px solid #ffffff24}.hbi .s3 small{display:block;font-size:12px;color:var(--dim)}.hbi .s3 b{font-size:21px;font-weight:300}.hbi .mh{display:flex;justify-content:space-between;align-items:baseline;padding:15px 0 5px;font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--good)}.hbi .mh em{font-size:12px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--dim)}
 .hbi .hr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;padding:10px 0;border-bottom:1px solid #ffffff14}.hbi .hr:last-child{border:0}.hbi .hr b{font-size:16px;font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hbi .hr em{font-size:16.5px;text-align:right;color:var(--ink)}.hbi .hr small{font-size:13px;color:var(--dim)}.hbi .hr small+small{text-align:right}.hbi .hr .gd{color:var(--good)}.hbi .hr .bad{color:#ff8577}.hbi .hr.dn2 em{color:var(--dim);font-weight:400}
 #dbudget .bar i{transition:background-color .3s}#dbudget .brow b{transition:color .3s}
+.wc{border-radius:22px;background:#ffffff0b;padding:10px 12px 14px;margin:0 0 30px}.wc #wow{margin:0 0 10px}.wc .wq{margin:0;gap:6px}.wc .wq button{font-size:12px;letter-spacing:-.1px}#wol{border-radius:22px}@media(max-width:350px){.wc .wq button{white-space:normal;line-height:1.2}}
+#sb{position:fixed;inset:0;z-index:15}#sbd{position:absolute;inset:0;background:var(--g80);touch-action:none}#sbx{position:absolute;overflow:hidden auto;scrollbar-width:none;background:var(--g78);box-shadow:0 0 0 1px #ffffff1f,0 24px 60px #000c;outline:0;overscroll-behavior:contain;touch-action:pan-y}#sbx::-webkit-scrollbar{display:none}
+.tm{position:relative;padding:4px 0}.tm::before{content:'';position:absolute;left:5px;top:18px;bottom:18px;width:1.5px;background:#ffffff26}.tm .bb{position:relative;display:flex;justify-content:space-between;align-items:center;padding:3px 0 3px 27px;font-size:13px;color:var(--dim)}.tm .bb::before{content:'';position:absolute;left:1px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--good)}.tm .bb b{color:var(--ink);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.tm .mv{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:3px 0 3px 27px;padding:8px 13px;border-radius:13px;background:#ffffff10;font-size:15px}.tm .mv>div{min-width:0;overflow-wrap:anywhere}.tm .mv small{display:block;font-size:12.5px;color:var(--dim)}.tm .mv i{font-style:normal;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.tm .mv i.g{color:var(--good)}.hbi .nt9{margin:10px 0 0;padding:10px 0 2px;font-size:12px;line-height:1.5}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;600;700&display=swap"><script>
@@ -441,6 +445,7 @@ hue();setInterval(hue,60000);document.addEventListener('visibilitychange',()=>{i
  </div></div>
 <div id="mpk" hidden><div id="mpw"><div id="mpl" role="listbox" aria-label="Pick a month" tabindex="0"></div></div></div>
 <div id="hb" hidden onclick="if(!event.composedPath().includes(document.getElementById('hbx')))boxClose()"><div id="hbd"></div><div id="hbx" role="dialog" aria-label="Details" tabindex="-1"><div class="hbi"></div></div></div>
+<div id="sb" hidden onclick="if(!event.composedPath().includes(document.getElementById('sbx')))stClose()"><div id="sbd"></div><div id="sbx" role="dialog" aria-label="Payments of the month" tabindex="-1"><div class="hbi"></div></div></div>
 <section id="wo" hidden aria-label="Wallet"><button id="wox" aria-label="Close" onclick="woClose()"><i></i></button><div id="wop" class="pots"></div><div id="wob"></div></section>
 <dialog id="dlg"><form id="dform"></form></dialog>
 
@@ -516,7 +521,7 @@ async function testDo(c,q){
  return {text:TSAY[k][0],say:TSAY[k][1],ok:k==='on'||k==='was1'};
 }
 let SL=null,FREE=0;
-const empty=()=>({exp:[],goals:[],wal:{set:false,bank:0,cash:0},bills:[],ins:[],moves:[],pend:[],lent:[],hist:[],skips:[],notes:[],seen:[],cats:[],rules:[],sug:[],no:[],bd:0,bm:0,want:0,held:'',fb:280,bh:{},demo:false});
+const empty=()=>({exp:[],goals:[],wal:{set:false,bank:0,cash:0},bills:[],ins:[],moves:[],pend:[],lent:[],hist:[],fix:[],skips:[],notes:[],seen:[],cats:[],rules:[],sug:[],no:[],bd:0,bm:0,want:0,held:'',fb:280,bh:{},demo:false});
 /* daily spending leaves out bills, installments, remittance and fuel; fuel has its own monthly budget */
 const daily=e=>!e.bill&&e.category!=='Fuel'&&e.category!=='Remittance';
 /* first run: bring over everything the older version saved */
@@ -605,14 +610,14 @@ function show(n){
 }
 /* each opened page is told to the browser, so the swipe from the left edge closes the top one: details, wallet, entries, page */
 const pageN=()=>Number(document.querySelector('.page.on').id.slice(1)),overNow=()=>HB||WO||!$('mpk').hidden||isFull()||$('sheet').classList.contains('on');
-const navDeep=()=>{const n=pageN();return (n?1:0)+(overNow()?1:0)+(HB&&WO?1:0)+(HB&&BX.h?BX.h==='*'?1:2:0)};
+const navDeep=()=>{const n=pageN();return (n?1:0)+(overNow()?1:0)+(HB&&WO?1:0)+(ST?1:0)+(HB&&BX.h?BX.h==='*'?1:2:0)};
 let navD=0,navWait=0;
 function navSync(){
  if(navWait)return;const d=navDeep();
  try{if(d>navD)while(navD<d)history.pushState({d:++navD},'');else if(d<navD){navWait=1;const k=d-navD;navD=d;history.go(k);setTimeout(()=>{if(navWait){navWait=0;navSync()}},700)}}catch(e){navWait=0}
 }
 function navBack(){
- if(WO)woClose();else if(HB)BX.h?boxUp():boxClose();else if(!$('mpk').hidden)$('mpk').onclick?.();else if(isFull())fmDone();else if($('sheet').classList.contains('on'))sheet(false);else{const n=pageN();if(n)show(0)}
+ if(ST)stClose();else if(WO)woClose();else if(HB)BX.h?boxUp():boxClose();else if(!$('mpk').hidden)$('mpk').onclick?.();else if(isFull())fmDone();else if($('sheet').classList.contains('on'))sheet(false);else{const n=pageN();if(n)show(0)}
 }
 window.addEventListener('popstate',e=>{
  if(navWait){navWait=0;navSync();return}
@@ -771,7 +776,11 @@ function delMove(id){
  if(m.w!==0){if(m.type==='atm'){wmove('card',m.amount);wmove('cash',-m.amount)}else wmove(m.to,-m.amount)}
  S.moves=S.moves.filter(x=>x.id!==id);save();
 }
-async function setBal(){const v=await ask('Your money right now',[['Bank balance (AED)',S.wal.set?S.wal.bank:''],['Cash (AED)',S.wal.set?S.wal.cash:'']]);if(v){S.wal={set:true,bank:N(v[0]),cash:N(v[1]),at:Date.now()};save()}}
+function walSet(bank,cash,at){
+ const t=Date.now();for(const [k,v] of [['bank',bank],['cash',cash]])if(v!==null){const d=r0(v-S.wal[k]);if(d)S.fix.push({id:uid(),ts:t,date:today(),k,d,to:v,first:S.wal.set?0:1});S.wal[k]=v}
+ S.wal.set=true;if(at)S.wal.at=t;
+}
+async function setBal(){const v=await ask('Your money right now',[['Bank balance (AED)',S.wal.set?S.wal.bank:''],['Cash (AED)',S.wal.set?S.wal.cash:'']]);if(v){walSet(N(v[0]),N(v[1]),1);save()}}
 /* money lent: it leaves the balance, is never spending, and comes back with one tap */
 const openLent=()=>S.lent.filter(l=>l.left>0).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1),owedAll=()=>sum(openLent().map(l=>({amount:l.left})));
 const near2=(a,b)=>Math.abs(a-b)<=2*864e5;
@@ -824,7 +833,7 @@ function woRows(k,m){
 function woDraw(){
  if(!WO)return;const c=WO.k==='cash',b=$('wop').querySelector('.pk b');if(b)b.innerHTML=fm(c?S.wal.cash:S.wal.bank)+' <small>AED</small>';
  const ks=monKeys();if(!ks.includes(WO.m))WO.m=ks[ks.length-1];
- rowWheel($('wowl'),ks.map(m=>[monthName(m),fm(woSpent(WO.k,m))+' <small>AED</small>']),ks.indexOf(WO.m),50,i=>{if(WO){WO.m=ks[i];woList(1)}});woList();
+ rowWheel($('wowl'),ks.map(m=>[monthName(m),fm(woSpent(WO.k,m))+' <small>AED</small>']),ks.indexOf(WO.m),50,i=>{if(WO){WO.m=ks[i];woList(1)}},i=>{if(WO){WO.m=ks[i];woList();stOpen(ks[i])}});woList();if(ST)stDraw();
 }
 function woList(soft){
  const r=woRows(WO.k,WO.m);$('wolt').textContent=(WO.k==='cash'?'Cash in and out, ':'Money in and ATM, ')+monthName(WO.m);
@@ -834,14 +843,14 @@ function woList(soft){
 function woOpen(k){
  if(WO)return;const src=$('pots').querySelector(k==='cash'?'.ch':'.cd'),a=src.getBoundingClientRect(),x=src.cloneNode(true);x.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));for(const q of ['role','tabindex','onclick','aria-label'])x.removeAttribute(q);
  x.querySelector('.pk b').style.fontSize='';WO={k,m:today().slice(0,7),x:scrollY};$('wop').replaceChildren(x);
- $('wob').innerHTML='<h3 class="zh">Spent '+(k==='cash'?'in cash':'by card')+'</h3><div id="wow"><div id="wowl" role="listbox" aria-label="Pick a month" tabindex="0"></div></div><div class="wq'+(k==='cash'?' two':'')+'"><button onclick="woBal()">Correct balance</button>'+(k==='cash'?'':'<button onclick="atmAsk()">ATM withdrawal</button>')+'<button onclick="incAsk(\''+(k==='cash'?'cash':'bank')+'\')">Money in</button></div><h3 class="zh" id="wolt"></h3><div id="wol"></div>';
+ $('wob').innerHTML='<h3 class="zh">Spent '+(k==='cash'?'in cash':'by card')+'</h3><div class="wc"><div id="wow"><div id="wowl" role="listbox" aria-label="Pick a month, tap it to see its payments" tabindex="0"></div></div><div class="wq'+(k==='cash'?' two':'')+'"><button onclick="woBal()">Correct balance</button>'+(k==='cash'?'':'<button onclick="atmAsk()">ATM withdrawal</button>')+'<button onclick="incAsk(\''+(k==='cash'?'cash':'bank')+'\')">Money in</button></div></div><h3 class="zh" id="wolt"></h3><div id="wol"></div>';
  const w=$('wo');w.hidden=false;w.scrollTop=0;document.documentElement.classList.add('wo-on');woDraw();navSync();$('wox').focus({preventScroll:true});
  if(still())return;const b=x.getBoundingClientRect(),from='translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale('+a.width/b.width+','+a.height/b.height+')';
  w.animate([{backgroundColor:'#0000',opacity:.4},{opacity:1}],{duration:380});x.animate([{transformOrigin:'0 0',transform:from},{transformOrigin:'0 0',transform:'none'}],{duration:560,easing:'cubic-bezier(.2,.85,.25,1)'});
  [...$('wob').children].forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'none'}],{duration:480,delay:180+i*60,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
 }
 function woClose(fast){
- if(!WO)return;const w=$('wo'),x=$('wop').firstElementChild,src=$('pots').querySelector(WO.k==='cash'?'.ch':'.cd');WO=null;navSync();
+ if(!WO)return;if(ST)stClose(1);const w=$('wo'),x=$('wop').firstElementChild,src=$('pots').querySelector(WO.k==='cash'?'.ch':'.cd');WO=null;navSync();
  const end=()=>{if(WO)return;$('wob').style.opacity='';w.hidden=true;$('wop').replaceChildren();$('wob').innerHTML='';document.documentElement.classList.remove('wo-on')};
  if(fast||still()||!x)return end();src.focus({preventScroll:true});
  const held=x.style.transform||'none';x.style.transform='none';const a=src.getBoundingClientRect(),b=x.getBoundingClientRect();x.animate([{transformOrigin:'0 0',transform:held},{transformOrigin:'0 0',transform:'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale('+a.width/b.width+','+a.height/b.height+')'}],{duration:340,easing:'cubic-bezier(.4,0,.3,1)',fill:'forwards'});
@@ -861,9 +870,43 @@ function woClose(fast){
  };
  z.addEventListener('touchend',end);z.addEventListener('touchcancel',end);
 }
+/* everything that changed one wallet, oldest first, with what was left after it */
+function walRows(k){
+ const c=k==='cash',o=[],at=x=>{const t=x.at||x.ts||0;return t&&ds(new Date(t))===x.date?t:pd(x.date).getTime()+432e5},add=(x,n,s,d)=>o.push({t:at(x),date:x.date,n,s,d,w:x.w?d:0});
+ S.exp.forEach(e=>{if((e.pay==='cash')===c)add(e,e.category,e.item,-e.amount)});
+ S.moves.forEach(x=>{if(x.type==='atm')add(x,c?'From ATM':'ATM withdrawal',c?'Out of your card':'To cash',c?x.amount:-x.amount);else if((x.to==='cash')===c)add(x,'Money in',x.name,x.amount)});
+ S.lent.forEach(l=>{if((l.pay==='cash')===c)add(l,'Lent',l.name,-l.amount);l.back.forEach(b=>{if((b.to==='cash')===c)add(b,'Came back',l.name,b.amount)})});
+ const q=S.fix.filter(f=>f.k===(c?'cash':'bank')),a=S.wal.at||0;
+ q.forEach(f=>o.push({t:f.ts,date:f.date,n:f.first?'Balance set':'Balance corrected',s:'To '+fm(f.to)+' AED',d:f.d,w:f.d}));
+ /* the last correction made before they were written down can still be read from the balance record */
+ if(!c&&a&&!q.some(f=>Math.abs(f.ts-a)<5000)){const h=S.hist.slice().sort((x,y)=>x.t-y.t),i=h.findIndex(x=>x.t>=a-50&&x.t<a+5000);if(i>0){const d=r0(h[i].h-h[i-1].h);if(d)o.push({t:a,date:ds(new Date(a)),n:'Balance corrected',s:'By you',d,w:d})}}
+ o.sort((x,y)=>x.t-y.t);let v=r0((c?S.wal.cash:S.wal.bank)-o.reduce((s,x)=>s+x.w,0));const on=S.fix.find(f=>f.k==='on')?.ts||Date.now();
+ for(const x of o){x.from=v;v=r0(v+x.w);x.left=v;x.sure=x.t>=on}
+ return {o,on,now:v};
+}
+/* one month of a wallet, step by step, in a box over its page */
+let ST=null;
+function stHTML(){
+ const c=WO.k==='cash',{o,on}=walRows(WO.k),r=o.filter(x=>x.date.startsWith(ST.m)),now=ST.m===today().slice(0,7),num=(v,ok)=>!ok&&v<0?'—':fm(v),last=r[r.length-1],head='<div class="bh">'+(c?'Cash':'Card')+' in '+monthName(ST.m)+'<span>'+(now?fm(c?S.wal.cash:S.wal.bank)+' AED now':last?'Left '+num(last.left,last.sure)+' AED':'')+'</span></div>';
+ if(!r.length)return head+'<p>Nothing in this month</p>';
+ const sg=v=>(v>0?'+':'−')+fm(Math.abs(v));
+ return head+'<div class="tm"><div class="bb">You had<b>'+num(r[0].from,r[0].sure)+'</b></div>'+r.map(x=>'<div class="mv"><div>'+esc(x.n)+'<small>'+esc(x.s)+', '+nice(x.date)+(x.w?'':', not taken from balance')+'</small></div><i class="'+(x.d>0?'g':'')+'">'+sg(x.d)+'</i></div><div class="bb">Left<b>'+num(x.left,x.sure)+'</b></div>').join('')+'</div>'+(r.some(x=>!x.sure)?'<p class="nt9">What was left before '+clock(on)+' is worked out backwards. It can be off if the balance was corrected before that.</p>':'');
+}
+function stDraw(){if(!ST||!WO)return;const x=$('sbx'),y=x.scrollTop;x.firstElementChild.innerHTML=stHTML();x.scrollTop=y;const H=Math.min(x.firstElementChild.offsetHeight,innerHeight-80);ST.to.height=x.style.height=H+'px';ST.to.top=x.style.top=Math.max(20,Math.min(ST.t0,innerHeight-H-24))+'px'}
+function stOpen(m){
+ if(ST||!WO)return;const c=$('wowl').querySelector('.mid'),a=c.getBoundingClientRect(),x=$('sbx'),n=x.firstElementChild,W=Math.min(innerWidth-40,440);ST={m};n.style.width=W+'px';n.innerHTML=stHTML();$('sb').hidden=false;
+ const H=Math.min(n.offsetHeight,innerHeight-80),t0=Math.max(20,a.top-60),to={left:Math.max(20,(innerWidth-W)/2)+'px',top:Math.max(20,Math.min(t0,innerHeight-H-24))+'px',width:W+'px',height:H+'px',borderRadius:'20px'},from={left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px',borderRadius:'14px'};
+ Object.assign(x.style,to);x.scrollTop=0;Object.assign(ST,{from,to,t0});navSync();x.focus({preventScroll:true});if(still())return;
+ x.animate([from,to],{duration:460,easing:'cubic-bezier(.2,.85,.25,1)'});n.animate([{opacity:0},{opacity:0,offset:.15},{opacity:1}],{duration:460});$('sbd').animate([{opacity:0},{opacity:1}],{duration:420});
+}
+function stClose(fast){
+ if(!ST)return;const {from,to}=ST,x=$('sbx');ST=null;navSync();const end=()=>{if(!ST)$('sb').hidden=true};if(fast||still())return end();
+ const o={duration:300,easing:'cubic-bezier(.4,0,.3,1)',fill:'forwards'},q=[x.animate([to,from],o),x.animate([{opacity:1},{opacity:1,offset:.7},{opacity:0}],o),x.firstElementChild.animate([{opacity:1},{opacity:0,offset:.6},{opacity:0}],o),$('sbd').animate([{opacity:1},{opacity:0}],o)];setTimeout(()=>{end();q.forEach(a=>a.cancel())},295);
+}
+$('sb').addEventListener('touchmove',e=>{const x=e.target.closest('#sbx');if(e.cancelable&&(!x||x.scrollHeight<=x.clientHeight+1))e.preventDefault();e.stopPropagation()},{passive:false});
 async function woBal(k){
  if(!WO&&!k)return;const c=(k||WO.k)==='cash',v=await ask(c?'Cash you have right now':'Bank balance right now',[['Amount (AED)',c?S.wal.cash:S.wal.bank]]);if(!v||v[0]==='')return;
- if(c)S.wal.cash=N(v[0]);else{S.wal.bank=N(v[0]);S.wal.at=Date.now()}S.wal.set=true;save();
+ if(c)walSet(null,N(v[0]));else walSet(N(v[0]),null,1);save();
 }
 for(const e of $('pots').children)e.addEventListener('keydown',k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();e.click()}});
 async function balWhich(title,f){const c=await menu(title,'',[['Card','card'],['Cash','cash'],['Cancel',null]]);if(c)f(c)}
@@ -1218,7 +1261,7 @@ async function post1(b,link,signal){
 /* combines changes made in two places since the last sync */
 function merge(b,l,s){
  const J=JSON.stringify,out={...empty(),...s};
- for(const k of ['exp','goals','bills','ins','moves','pend','lent','hist','skips','notes','cats','rules','sug']){
+ for(const k of ['exp','goals','bills','ins','moves','pend','lent','hist','fix','skips','notes','cats','rules','sug']){
   const B=new Map((b[k]||[]).map(x=>[x.id,J(x)])),L=new Map((l[k]||[]).map(x=>[x.id,x])),had=new Set((s[k]||[]).map(x=>x.id));
   out[k]=(s[k]||[]).filter(x=>!B.has(x.id)||L.has(x.id)).map(x=>{const y=L.get(x.id);return y&&J(y)!==B.get(x.id)?y:x});
   for(const x of l[k]||[])if(!B.has(x.id)&&!had.has(x.id))out[k].push(x);
@@ -1348,7 +1391,7 @@ function apply(i){
    const e=addExp(i);suggest(e);return e&&e.item+' '+aed(e.amount)+' ('+e.pay+')'}
   case 'atm':return addMove('atm',i.amount)&&aed(i.amount)+' moved from bank to cash';
   case 'income':return addMove('in',i.amount,i.name,i.to)&&(i.name||'Money in')+' '+aed(i.amount)+' added';
-  case 'balance':if(i.bank==null&&i.cash==null)return;S.wal.set=true;S.wal.at=Date.now();if(i.bank!=null)S.wal.bank=N(i.bank);if(i.cash!=null)S.wal.cash=N(i.cash);return 'Balance set';
+  case 'balance':if(i.bank==null&&i.cash==null)return;walSet(i.bank!=null?N(i.bank):null,i.cash!=null?N(i.cash):null,1);return 'Balance set';
   case 'bill':return putBill(i)?'Bill saved: '+i.name:'!'+i.name+' is already there. To change it, tap the three dots next to it in My money';
   case 'installment':return putIns(i)&&i.name+': '+(Math.round(N(i.count))||4)+' installments'+(N(i.paid)?', '+Math.round(N(i.paid))+' already paid':'');
   case 'pay':{const d=dues().find(x=>x.name.toLowerCase()===String(i.name).toLowerCase());if(!d)return;if(i.pay==='cash')d.pay='cash';return doPay(d)?d.name+' paid':'!Set an amount for '+d.name+' first'}
@@ -1917,7 +1960,7 @@ function monthPick(what){
  rowWheel($('mpl'),ks.map(k=>[W[2](k),W[3](k)]),at<0?ks.length-1:at,H,null,pick);m.onclick=shut;$('mpl').focus({preventScroll:true});
  if(!still())$('mpw').animate([{opacity:0},{opacity:1}],{duration:320});
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dlg').open){if(!$('mpk').hidden)$('mpk').onclick?.();else if(WO)woClose();else if(HB)BX.h?boxUp():boxClose()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dlg').open){if(!$('mpk').hidden)$('mpk').onclick?.();else if(ST)stClose();else if(WO)woClose();else if(HB)BX.h?boxUp():boxClose()}});
 function thisMonth(){if(GM)GM='';else open.mon='';open.dayk=0;render()}
 function pickDay(k,stay){open.dayk=!stay&&open.dayk===k?0:k;render()}
 function pick(k,v){open[k]=open[k]===v?'':v;render();}
@@ -1925,7 +1968,8 @@ function tog(k){open[k]=!open[k];render()}
 const stat=(a,b,c)=>'<div class="stat"><span>'+a+'</span><b'+(c?' style="color:'+c+'"':'')+'>'+b+'</b></div>';
 /* what there really was, each time it changed; the line under Spent today reads from here */
 function noteBal(h,f){
- if(!S.wal.set)return;const l=S.hist.reduce((a,x)=>!a||x.t>a.t?x:a,null);if(l&&l.h===h&&l.f===f)return;
+ if(!S.wal.set)return;if(!S.fix.some(x=>x.k==='on')){S.fix.push({id:1,ts:Date.now(),date:today(),k:'on',d:0});try{localStorage.setItem(nameOf(),JSON.stringify(S))}catch(e){}}
+ const l=S.hist.reduce((a,x)=>!a||x.t>a.t?x:a,null);if(l&&l.h===h&&l.f===f)return;
  const now=Date.now();S.hist.push({id:uid(),t:now,h,f});
  if(S.hist.length>700||S.hist.some(x=>now-x.t>90*864e5))S.hist=S.hist.filter(x=>now-x.t<=90*864e5).slice(-600);
  try{localStorage.setItem(nameOf(),JSON.stringify(S))}catch(e){}later();
