@@ -8,6 +8,7 @@ How the numbers go: 1.0, 1.0.1, 1.0.2 ... 1.0.9, then 1.1, 1.1.1 ... Every updat
 - When two different installments have that same amount, it asks in To sort which one was paid.
 - A different amount never marks an installment; the payment goes to To sort.
 - An installment is never marked paid by its date any more, only by the email or by hand. When its date comes it stays in the list in red, with a red sign on the home page too. The Auto paid button for installments is gone. Monthly bills work as before.
+- Installment payments are shown as Installments and no longer as Bills: in the Card and Cash lists, the entries, Categories and the export. Old entries too; amounts did not change.
 
 ## 1.0.2 (1 January 2027)
 

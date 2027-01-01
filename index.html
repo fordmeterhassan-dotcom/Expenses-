@@ -465,7 +465,9 @@ hue();setInterval(hue,60000);document.addEventListener('visibilitychange',()=>{i
 const $=id=>document.getElementById(id);
 const BASE=['Food','Transport','Fuel','Bills','Shopping','Health','Grooming','Entertainment','Tools','Remittance','Other'];
 let CATS=BASE;
-const COL={Food:'#f59e0b',Transport:'#3b82f6',Fuel:'#f97316',Bills:'#ef4444',Shopping:'#a855f7',Health:'#10b981',Grooming:'#ec4899',Entertainment:'#06b6d4',Tools:'#a3e635',Remittance:'#d9c39a',Other:'#94a3b8'};
+/* installments are kept with the bills inside, but shown under their own name */
+const kind=e=>e.bill&&e.bill.part!==undefined||e.qs?'Installments':e.category;
+const COL={Installments:'#c084fc',Food:'#f59e0b',Transport:'#3b82f6',Fuel:'#f97316',Bills:'#ef4444',Shopping:'#a855f7',Health:'#10b981',Grooming:'#ec4899',Entertainment:'#06b6d4',Tools:'#a3e635',Remittance:'#d9c39a',Other:'#94a3b8'};
 const pad=n=>String(n).padStart(2,'0');
 const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>ds(new Date());
@@ -562,7 +564,7 @@ if(!S.fu){S.fu=1;S.exp.forEach(e=>{if(!e.bill&&e.category==='Transport'&&(/\b(fu
 const catOf=n=>CATS.find(c=>c.toLowerCase()===String(n||'').trim().toLowerCase());
 function addCat(n){
  n=String(n||'').replace(/[<>"'&\\`]/g,'').replace(/\s+/g,' ').trim().slice(0,24);if(!n)return '';
- const old=catOf(n);if(old)return old;
+ const old=catOf(n);if(old)return old;if(/^installments?$/i.test(n))return '';
  n=n[0].toUpperCase()+n.slice(1);S.cats.push({id:uid(),name:n});setCats();return n;
 }
 /* the same company, whatever branch number the bank adds */
@@ -923,7 +925,7 @@ function woGlide(to,v,done){
 /* everything that changed one wallet, oldest first, with what was left after it */
 function walRows(k){
  const c=k==='cash',o=[],at=x=>{const t=x.at||x.ts||0;return t&&ds(new Date(t))===x.date?t:pd(x.date).getTime()+432e5},add=(x,n,s,d)=>o.push({t:at(x),date:x.date,n,s,d,w:x.w?d:0});
- S.exp.forEach(e=>{if((e.pay==='cash')===c)add(e,e.category,e.item,-e.amount)});
+ S.exp.forEach(e=>{if((e.pay==='cash')===c)add(e,kind(e),e.item,-e.amount)});
  S.moves.forEach(x=>{if(x.type==='atm')add(x,c?'From ATM':'ATM withdrawal',c?'Out of your card':'To cash',c?x.amount:-x.amount);else if((x.to==='cash')===c)add(x,'Money in',x.name,x.amount)});
  S.lent.forEach(l=>{if((l.pay==='cash')===c)add(l,'Lent',l.name,-l.amount);l.back.forEach(b=>{if((b.to==='cash')===c)add(b,'Came back',l.name,b.amount)})});
  const q=S.fix.filter(f=>f.k===(c?'cash':'bank')),a=S.wal.at||0;
@@ -1856,7 +1858,7 @@ async function speak(from){
 /* assistant: the page does the sums, Claude explains them */
 function facts(){
  const t=today(),y=(()=>{const d=new Date();d.setDate(d.getDate()-1);return ds(d)})(),n=new Date(),m=t.slice(0,7),lm=ds(new Date(n.getFullYear(),n.getMonth()-1,1)).slice(0,7);
- const cat=a=>a.reduce((o,e)=>(o[e.category]=r0((o[e.category]||0)+e.amount),o),{});
+ const cat=a=>a.reduce((o,e)=>(o[kind(e)]=r0((o[kind(e)]||0)+e.amount),o),{});
  const at=k=>S.exp.filter(e=>e.date.startsWith(k)),day=k=>at(k).filter(daily),short=e=>[e.date,e.item,e.amount,e.category,e.pay];
  const md=at(m),norm=md.filter(daily),by={};norm.forEach(e=>by[e.date]=r0((by[e.date]||0)+e.amount));
  const days=Object.keys(by).sort().map(d=>({date:d,spent:by[d],budget:S.bh[d]||null,saved_or_over:S.bh[d]?r0(S.bh[d]-by[d]):null}));
@@ -1906,7 +1908,7 @@ Data: ${JSON.stringify(facts())}`;
 function exportCsv(){
  const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
  const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob(['\ufeffdate,item,amount,category,paid with\n'+S.exp.map(e=>[e.date,q(e.item),e.amount,q(e.category),e.pay].join(',')).join('\n')],{type:'text/csv'}));
+ a.href=URL.createObjectURL(new Blob(['\ufeffdate,item,amount,category,paid with\n'+S.exp.map(e=>[e.date,q(e.item),e.amount,q(kind(e)),e.pay].join(',')).join('\n')],{type:'text/csv'}));
  a.download='expenses.csv';a.click();
 }
 
@@ -1923,7 +1925,7 @@ function budgetHTML(spent,b){
 }
 function rowHTML(e,x){
  const via=e.src==='mail'?'from bank email'+(S.wal.set&&!e.old?e.w?', taken from balance':', not taken from balance':''):e.pay==='cash'?'cash':'card';
- return '<div class="row"><span class="dot" style="background:'+(COL[e.category]||COL.Other)+'"></span><div class="nm">'+esc(e.item)+'<small>'+esc(e.category)+', '+via+'</small></div><span class="amt">'+fm(e.amount)+'</span>'+(x?'<button class="del" aria-label="Delete" onclick="del('+e.id+')">✕</button>':'')+'</div>';
+ return '<div class="row"><span class="dot" style="background:'+(COL[kind(e)]||COL.Other)+'"></span><div class="nm">'+esc(e.item)+'<small>'+esc(kind(e))+', '+via+'</small></div><span class="amt">'+fm(e.amount)+'</span>'+(x?'<button class="del" aria-label="Delete" onclick="del('+e.id+')">✕</button>':'')+'</div>';
 }
 let MONTH={},HX=null,HB=null;
 function moneyTap(e){
@@ -2162,7 +2164,7 @@ function render(){
   const k=open.dayk<=len?open.dayk:0,a=k?v(k):0,l=k?lim(k):0,list=k?day[key(k)]||[]:[];
   const box=!k?'<div class="sub" style="margin-top:10px">Tap a bar to see that day</div>':'<div class="dbox"><h4><button aria-label="Day before" onclick="pickDay('+(k-1)+',1)" '+(k<2?'disabled':'')+'>‹</button><span>'+pd(key(k)).toLocaleDateString('en',{weekday:'short',day:'numeric',month:'short'})+', '+fm(a)+' AED</span><button aria-label="Day after" onclick="pickDay('+(k+1)+',1)" '+(k>=len?'disabled':'')+'>›</button></h4>'
    +(l&&a?'<div style="text-align:center;font-weight:600;color:'+(a>l?'var(--bad)':'var(--good)')+'">'+(a>l?'Over by '+fm(a-l)+' AED':fm(l-a)+' AED under the limit')+'</div>':'')
-   +(list.map(e=>'<div class="line"><span class="dot" style="background:'+(COL[e.category]||COL.Other)+'"></span><div class="nm">'+esc(e.item)+'<small>'+esc(e.category)+'</small></div><span class="amt">'+fm(e.amount)+'</span></div>').join('')||'<div class="none" style="text-align:center">'+(key(k)>t?'This day has not come yet':'No spending')+'</div>')+'</div>';
+   +(list.map(e=>'<div class="line"><span class="dot" style="background:'+(COL[kind(e)]||COL.Other)+'"></span><div class="nm">'+esc(e.item)+'<small>'+esc(kind(e))+'</small></div><span class="amt">'+fm(e.amount)+'</span></div>').join('')||'<div class="none" style="text-align:center">'+(key(k)>t?'This day has not come yet':'No spending')+'</div>')+'</div>';
   $('gmx').textContent=monTitle(cur);$('gml').innerHTML=S.bd?'<i></i>'+fm(S.bd)+' a day':'Set daily limit';
   $('dayg').innerHTML='<div class="plot">'+axis+'<div class="bars">'+cols+'<div class="grid">'+grid+'</div><svg class="lim" viewBox="0 0 '+len+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><path id="limp"/></svg></div></div>'+(past?'<div style="margin-top:8px" class="brow"><b>Total '+fm(sum(Object.values(day).flat()))+' AED</b><button class="link" style="width:auto;color:var(--link);min-height:44px" onclick="thisMonth()">'+(GM&&open.mon?'Back to '+monthName(open.mon):'Back to this month')+'</button></div>':'')+box;
   LIM={l:ls.map(lim),H,top,from:past?0:n.getDate()+(lim(n.getDate())!==S.bd?1:0)};limDraw();}
@@ -2176,15 +2178,15 @@ function render(){
    +(over>0?'<div class="brow"><b style="color:var(--bad)">Overspent '+fm(over)+' AED</b><b>Est. '+new Date().toLocaleString('en',{month:'short'})+' '+fm(plan)+' AED</b></div>':'<div class="brow"><b style="color:var(--good)">'+fm(-over)+' AED left</b><b>Est. '+new Date().toLocaleString('en',{month:'short'})+' '+fm(plan)+' AED</b></div>')
    +'</button><button class="link fuel" data-hold="fb" data-ms="1000" onclick="budTap(event,\'fb\')"><span class="brow" style="margin:0"><b>Fuel</b>'+(fs>S.fb&&S.fb?'<b style="color:var(--bad)">Over by '+fm(fs-S.fb)+' AED</b>':'')+'</span>'+(S.fb?'<span class="plan" style="display:block" role="img" aria-label="Fuel: '+fm(fs)+' of '+fm(S.fb)+' AED"><i class="ok3" style="width:'+S.fb/Math.max(S.fb,fs)*100+'%"></i><i class="go" style="width:'+Math.min(S.fb,fs)/Math.max(S.fb,fs)*100+'%"></i>'+(fs>S.fb?'<i class="ov" style="width:'+(fs-S.fb)/fs*100+'%"></i>':'')+'</span>':'')+'<span class="brow"><span>Spent '+fm(fs)+' AED'+'</span><b>'+(S.fb?'Budget '+fm(S.fb)+' AED':'Tap to set budget')+'</b></span></button>'+(!open.est?'':'<div id="estd" style="margin-top:10px">'+(S.bd?row('Daily spending, whole month',norm,mb):'<div class="pl"><div><span>Daily spending</span><b>No daily limit yet</b></div></div>')+row('Bills this month',pb,tb)+row('Installments this month',pi,ti)+'</div>');}
  const by=(a,f)=>a.reduce((o,e)=>((o[f(e)]=o[f(e)]||[]).push(e),o),{});
- const D=by(open.mon?S.exp.filter(e=>e.date.startsWith(open.mon)):md,e=>e.date),C=by(md,e=>e.category),none='<div class="sub">No entries this month yet</div>',none2=open.mon?'<div class="sub">No entries in '+monthName(open.mon)+'</div>':none;
+ const D=by(open.mon?S.exp.filter(e=>e.date.startsWith(open.mon)):md,e=>e.date),C=by(md,kind),none='<div class="sub">No entries this month yet</div>',none2=open.mon?'<div class="sub">No entries in '+monthName(open.mon)+'</div>':none;
  $('days').innerHTML=Object.keys(D).sort().reverse().map(d=>'<button class="day dn" aria-expanded="'+!!open['d'+d]+'" onclick="tog(\'d'+d+'\')"><span class="n">'+Number(d.slice(8))+'<small>'+pd(d).toLocaleDateString('en',{weekday:'short'})+'</small></span><span class="w">'+esc(D[d].map(e=>e.item).join(', '))+'</span><b>'+fm(sum(D[d]))+' <small>AED '+(open['d'+d]?'▴':'▾')+'</small></b></button>'+(open['d'+d]?'<div class="sm">'+D[d].map(e=>rowHTML(e,1)).join('')+'</div>':'')).join('')||none2;
  const mine=n=>{const c=S.cats.find(x=>x.name===n);return c?' data-hold="cat" data-id="'+c.id+'" data-ms="3000" aria-description="Hold for 3 seconds to rename or remove"':''};
- const cd=CM?S.exp.filter(e=>e.date.startsWith(CM)):md,CA=by(cd,e=>e.category);$('catt').textContent=CM?'Categories in '+monthName(CM):'Categories this month';$('bont').textContent=BM?'Bonus savings in '+monthName(BM):'Bonus savings this month';
+ const cd=CM?S.exp.filter(e=>e.date.startsWith(CM)):md,CA=by(cd,kind);$('catt').textContent=CM?'Categories in '+monthName(CM):'Categories this month';$('bont').textContent=BM?'Bonus savings in '+monthName(BM):'Bonus savings this month';
  const ck=Object.keys(C).sort((a,b)=>sum(C[b])-sum(C[a]));
  $('cats').innerHTML=Object.keys(CA).sort((a,b)=>sum(CA[b])-sum(CA[a])).map(c=>'<button class="day"'+mine(c)+' onclick="tog(\'c'+c+'\')"><span><span class="dot" style="background:'+COL[c]+';display:inline-block;margin-right:8px"></span>'+c+', '+Math.round(sum(CA[c])/(sum(cd)||1)*100)+'% ▾</span><b>'+fm(sum(CA[c]))+' AED</b></button>'+(open['c'+c]?'<div class="sm">'+CA[c].map(e=>rowHTML(e,1)).join('')+'</div>':'')).join('')+(CM?[]:S.cats.filter(c=>!C[c.name])).map(c=>'<button class="day"'+mine(c.name)+' onclick="tog(\'c'+c.name+'\')"><span><span class="dot" style="background:'+COL[c.name]+';display:inline-block;margin-right:8px"></span>'+esc(c.name)+' ▾</span><b>0 AED</b></button>'+(open['c'+c.name]?'<div class="sm"><div class="none">No payments in it this month</div></div>':'')).join('')||none;
  const wk=[6,5,4,3,2,1,0].map(i=>{const d=new Date();d.setDate(d.getDate()-i);return{d,v:sum(S.exp.filter(e=>e.date===ds(d)))}}),mx=Math.max(1,...wk.map(x=>x.v));
  $('chart').innerHTML=wk.map(x=>'<div><span>'+(x.v?Math.round(x.v):'')+'</span><i style="height:'+x.v/mx*85+'px"></i>'+x.d.toLocaleDateString('en',{weekday:'short'}).slice(0,2)+'</div>').join('');
- const now=new Date(),ak=AM||m,am=AM?S.exp.filter(e=>e.date.startsWith(AM)):md,AC=by(am,e=>e.category),ak1=Object.keys(AC).sort((a,b)=>sum(AC[b])-sum(AC[a]))[0],big=am.slice().sort((a,b)=>b.amount-a.amount)[0],dl=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate()+1;
+ const now=new Date(),ak=AM||m,am=AM?S.exp.filter(e=>e.date.startsWith(AM)):md,AC=by(am,kind),ak1=Object.keys(AC).sort((a,b)=>sum(AC[b])-sum(AC[a]))[0],big=am.slice().sort((a,b)=>b.amount-a.amount)[0],dl=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate()+1;
  const ls=sum(S.exp.filter(e=>e.date.startsWith(ds(new Date(+ak.slice(0,4),+ak.slice(5)-2,1)).slice(0,7))));
  $('avgt').textContent=monthName(ak)+' average';$('stats').innerHTML=stat('Daily average',fm(r0(dayAvg(ak)))+' AED')+stat('Top category',ak1||'None')+stat('Biggest expense',big?esc(big.item)+' '+fm(big.amount):'None')+stat(AM?'Month before, total':'Last month total',fm(ls)+' AED')+(S.bd&&!AM?stat('You can spend per day from now',fm(Math.max(0,monthBudget()-norm)/dl)+' AED'):'');
  renderBonus((BM?S.exp.filter(e=>e.date.startsWith(BM)):md).filter(daily),t);renderGoals(gs);
