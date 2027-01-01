@@ -2,7 +2,16 @@
 
 How the numbers go: 1.0, 1.0.1, 1.0.2 ... 1.0.9, then 1.1, 1.1.1 ... Every update raises `VER` in `index.html` and adds its own section on top of this list. Older sections are not changed. Each version is also a commit, so its code can be opened again.
 
+## 1.0.3 (1 January 2027)
+
+- A bank email that names Tabby or Tamara, with exactly the amount of an installment, marks that installment paid. Its name in the app does not matter, and paying early counts. If it was already marked by its date or by hand, the money is not taken twice.
+- When two different installments have that same amount, it asks in To sort which one was paid.
+- A different amount never marks an installment; the payment goes to To sort.
+- Without an email an installment is still marked paid the day after its date, as before.
+
 ## 1.0.2 (1 January 2027)
+
+Code of this version: commit 84f4a0c
 
 - Edit mode is now called "Record only" and is a switch in Settings. It does the same as before: bills and installments change, My money does not. The pencil button on the home page is gone; while it is on, the strip with "Turn off" still shows.
 - No pencil beside the fuel budget and the daily limit. A tap still shows "Hold to change" and holding still opens them.

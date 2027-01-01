@@ -369,6 +369,7 @@ html #hint path,html #hint.calm path{opacity:0;animation:hup2 5s linear infinite
 [data-hold]{position:relative;isolation:isolate;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}[data-hold]::before{content:'';position:absolute;z-index:-1;inset:3px -8px;border-radius:12px;background:color-mix(in srgb,var(--good) 26%,#0000);clip-path:inset(0 100% 0 0 round 12px);opacity:0;transition:opacity .2s}[data-hold].hold::before{opacity:1;clip-path:inset(0 0 0 0 round 12px);transition:clip-path var(--ms,1s) linear .15s,opacity .1s .15s}html [data-hold].day:active,html [data-hold].hold{scale:none}#hlt{position:fixed;z-index:20;right:auto;bottom:auto;width:max-content;height:max-content!important;min-height:0;margin:0;line-height:1.3;padding:8px 13px;border-radius:12px;background:var(--btn);color:var(--ink);font-size:14px;pointer-events:none;box-shadow:0 6px 20px #0008}
 #status.lis,#sstatus.lis{width:max-content;color:transparent;background:linear-gradient(100deg,var(--good) 38%,#fff 50%,var(--good) 62%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;animation:lis 2.1s linear infinite}@keyframes lis{from{background-position:100% 0}to{background-position:0 0}}@media(prefers-reduced-motion:reduce){#status.lis,#sstatus.lis{animation:none}[data-hold].hold::before{transition:none}}
 .rec{display:flex;width:100%;align-items:center;gap:14px;border:0;color:var(--ink);text-align:left;padding:13px 16px}.rec>span{flex:1}.rec b{font-size:16px}.rec small{display:block;margin-top:2px;font-size:13.5px;line-height:1.4;color:var(--dim)}.rec>i{flex:none;position:relative;width:50px;height:30px;border-radius:15px;background:#ffffff24;transition:background .2s}.rec>i::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}.rec[aria-checked=true]>i{background:var(--good)}.rec[aria-checked=true]>i::after{transform:translateX(20px)}@media(prefers-reduced-motion:reduce){.rec>i,.rec>i::after{transition:none}}
+.qw{margin:10px 0 8px!important;font-size:15px;line-height:1.4;color:var(--ink)!important}.qs{margin-bottom:10px}.qs button{display:block!important;flex:1 1 auto;padding:9px 14px!important;text-align:left}.qs b,.qs small{display:block}.qs small{margin-top:2px;font-size:13px;color:var(--dim)}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;600;700&display=swap"><script>
@@ -534,7 +535,7 @@ async function testDo(c,q){
 let SL=null,FREE=0;
 const empty=()=>({exp:[],goals:[],wal:{set:false,bank:0,cash:0},bills:[],ins:[],moves:[],pend:[],lent:[],hist:[],fix:[],skips:[],notes:[],seen:[],cats:[],rules:[],sug:[],no:[],bd:0,bm:0,want:0,held:'',fb:280,bh:{},demo:false});
 /* daily spending leaves out bills, installments, remittance and fuel; fuel has its own monthly budget */
-const daily=e=>!e.bill&&e.category!=='Fuel'&&e.category!=='Remittance';
+const daily=e=>!e.bill&&!e.qs&&e.category!=='Fuel'&&e.category!=='Remittance';
 /* first run: bring over everything the older version saved */
 function first(){
  const s=empty(),g=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -761,7 +762,7 @@ let setDone=null;
 /* a button inside Settings that opens its own question: Settings closes first */
 function setGo(f){const d=setDone;setDone=null;if(d)d(f);else f()}
 /* raise this with every update and write what changed in VERSIONS.md */
-const VER='1.0.2';
+const VER='1.0.3';
 async function settings(){
  box='talk';const L=[['Export CSV',exportCsv],['Close',null]];
  const v=await pop('Settings','<div class="syn cns" id="sync"></div><button type="button" class="syn rec" id="reco" role="switch" aria-checked="'+!!EM+'" onclick="editMode();this.setAttribute(\'aria-checked\',!!EM)"><span><b>Record only</b><small>Bills and installments change, My money does not</small></span><i></i></button><div class="btns" style="flex-direction:column">'+L.map((x,i)=>'<button type="button" data-i="'+i+'">'+x[0]+'</button>').join('')+'</div>',done=>{setDone=done;$('dform').querySelector('h3').insertAdjacentHTML('beforeend','<span class="ver">Version '+VER+'</span>');cnCheck();document.querySelectorAll('#dform [data-i]').forEach(b=>b.onclick=()=>done(L[b.dataset.i][1]))});
@@ -1214,6 +1215,26 @@ async function readBank(m){
  i.target=list[Math.round(N(i.match))-1];if(i.way!=='card'&&i.way!=='transfer')i.way=/\b(transfer|instant payment|aani|iban|remittance)/i.test(m.subject+' '+m.text)?'transfer':'card';i.salary=i.salary===true&&/salar|wage|payroll|wps|راتب/i.test(m.subject+' '+m.text);return i;
 }
 /* the two bills with fixed rules. Anything that looks like them but does not fit goes to To sort or to normal spending, never into the bill */
+const SPLIT=/tabby|tamara|تابي|تمارا|ٹیبی/i,same2=(a,b)=>Math.abs(a-b)<.005;
+/* decided here and not by Claude: the company in the email, and the amount to the fils. The one with the nearest date, paid by its date already or still open */
+function qist(m,i,o){
+ if(i.kind!=='spent'||!SPLIT.test((i.name||'')+' '+m.subject+' '+m.text))return [];
+ const far=d=>Math.abs(pd(d)-pd(o.date))/864e5;
+ return [...S.exp.filter(e=>e.bill&&e.bill.part!==undefined&&!e.mid&&!e.old&&!e.dup&&e.pay!=='cash'&&same2(e.amount,o.amount)&&far(e.bill.due)<=10).map(e=>({id:e.bill.id,name:e.item,amount:e.amount,due:e.bill.due,done:e.id})),
+  ...dues().filter(d=>!d.monthly&&same2(d.amount,o.amount))].sort((a,b)=>far(a.due)-far(b.due));
+}
+/* a payment that fits more than one installment: what it can still be, looked up fresh */
+const qsOf=e=>(e.qs||[]).map(([id,part])=>{
+ const x=S.ins.find(x=>x.id===id),p=x?.parts[part];if(!p)return;
+ const done=S.exp.find(y=>y!==e&&y.bill?.id===id&&y.bill.part===part&&!y.old&&!y.dup);
+ return done?.mid||p.paid&&!done?undefined:{id,part,name:x.name,due:p.due,done};
+}).filter(Boolean);
+function qsPick(e,c){
+ delete e.qs;
+ if(c.done){if(e.w)wmove(e.pay,e.amount);c.done.mid=e.mid;S.exp=S.exp.filter(x=>x!==e);return c.name}
+ e.item=c.name;e.category='Bills';e.bill={id:c.id,part:c.part,due:c.due};delete e.sort;delete e.idea;markDue(c);return c.name;
+}
+function qsTap(id,k){const e=S.exp.find(x=>x.id===id),c=e&&qsOf(e).find(c=>c.id+'-'+c.part===k);if(c){qsPick(e,c);open.srt=0;save()}}
 function knownBill(i,m,o){
  const text=(i.name||'')+' '+m.subject+' '+m.text,g=i.target,b0=g&&(g.done?S.exp.find(x=>x.id===g.done)?.item:g.name)||'',day=o.date;
  const find=(is,ok)=>{
@@ -1231,6 +1252,8 @@ function knownBill(i,m,o){
   if(fit){const f=find(isClaude,3);if(f===null)i.sure=false;if(f!==undefined)return f||undefined}
   else{if(/anthropic|claude/i.test(text)&&S.bills.some(b=>isClaude(b.name)))i.sure=false;if(isClaude(b0))return undefined}
  }
+ if(g&&!same2(g.amount,o.amount)&&(g.done?S.exp.find(x=>x.id===g.done)?.bill?.part!==undefined:!g.monthly)){i.sure=false;return undefined}
+ if(SPLIT.test(i.name||'')&&!coRule(o.item))i.sure=false;
  return g;
 }
 const isFood=n=>/\b(cafeteria|cafe|café|coffee|restaurants?|kitchen|baker(y|ies)|grocer(y|ies)|ba[qk]a?l[ae]?h?a?h?)\b|كافتيريا|مطعم|مخبز|بقالة/i.test(n||'');
@@ -1252,11 +1275,13 @@ function mailIn(i,m){
   if(type==='in'){if(!i.salary){S.pend.push({id:uid(),in:1,mid:m.id,ts:o.ts,date:o.date,item:who(i.name,1),amount:o.amount});return}o.item='Salary'}
   addMove(type,o.amount,o.item,'bank',o);return;
  }
+ const qa=qist(m,i,o).filter((x,n,a)=>a.findIndex(y=>y.id===x.id)===n),q=qa[0];if(q)i.way='card';
+ if(qa.length>1){const e=addExp({...o,category:'Bills',idea:'',sort:1});if(e)e.qs=qa.map(x=>[x.id,x.done?S.exp.find(y=>y.id===x.done).bill.part:x.part]);return}
  if(i.way==='transfer'){const l=S.lent.find(l=>!l.mid&&l.pay==='card'&&l.amount===o.amount&&near2(l.ts,o.ts));if(l){l.mid=m.id;return}}
  /* sent to someone: it waits in To sort, unless the user already wrote it down */
  if(i.way==='transfer'&&!S.exp.some(e=>!e.mid&&!e.dup&&!e.old&&e.pay!=='cash'&&e.amount===o.amount&&Math.abs(e.ts-o.ts)<=(e.bill?3*864e5:18e5))){S.pend.push({id:uid(),mid:m.id,ts:o.ts,date:o.date,item:who(i.name),amount:o.amount});return}
  /* a bill or installment, unless the amount is far from the one expected */
- const g=knownBill(i,m,o),near=g&&(!g.amount||Math.abs(g.amount-o.amount)<=g.amount*.35);
+ const g=q||knownBill(i,m,o),near=g&&(!g.amount||Math.abs(g.amount-o.amount)<=g.amount*.35);
  if(near&&g.done){
   const e=S.exp.find(x=>x.id===g.done);
   if(e&&!e.mid){if(e.w)wmove(e.pay,e.amount-o.amount);else if(o.ts>=(S.wal.at||0))e.w=wmove(e.pay,-o.amount);e.amount=o.amount;e.mid=m.id;return}
@@ -1298,16 +1323,17 @@ function sortHTML(ws){
  const hot=S.pend.slice().sort((a,b)=>b.ts-a.ts).map(p=>box(1,'!',p.item,(p.in?'+':'')+fm(p.amount),(p.unk?'Not understood, ':p.in?'Money in, ':'Transfer, ')+day(p.date)+' '+hr(p.ts),'Sort soon',
   p.in?'<div class="bt '+(openLent().length?'':'two')+'"><button onclick="settleTap('+p.id+',\'add\')">Add</button>'+(openLent().length?'<button onclick="backPend('+p.id+')">Paid back</button>':'')+'<button class="x" onclick="settleTap('+p.id+',\'dismiss\')">Dismiss</button></div>'
   :'<div class="bt'+(p.unk?'':' four')+'">'+cat(p.id)+(p.unk?'<button onclick="settleTap('+p.id+',\'add\')">Money in</button>':'<button onclick="settleTap('+p.id+',\'Remittance\')">Remittance</button>')+(p.unk?'':'<button onclick="lentPend('+p.id+')">Lent</button>')+'<button class="x" onclick="settleTap('+p.id+',\'dismiss\')">Dismiss</button></div>'+(open.srt===p.id?cats(p.id,'settleTap'):''))).join('');
- const cold=ws.map(e=>box(0,e.sort,e.item,fm(e.amount),'Card, '+day(e.date),e.w?'✓ Already taken':S.wal.set&&!e.old?'<span style="color:var(--dim)">Not taken from balance</span>':'','<div class="bt one">'+cat(e.id)+'</div>'+(open.srt===e.id?cats(e.id,'placeTap',1):''))).join('');
+ const cold=ws.map(e=>box(0,e.sort,e.item,fm(e.amount),'Card, '+day(e.date),e.w?'✓ Already taken':S.wal.set&&!e.old?'<span style="color:var(--dim)">Not taken from balance</span>':'',(l=>l.length?'<p class="qw">'+(l.length>1?l.length+' installments have this same amount. Which one did you pay?':'Is it this installment?')+'</p><div class="cs qs">'+l.map(c=>'<button onclick="qsTap('+e.id+',\''+c.id+'-'+c.part+'\')"><b>'+esc(c.name)+'</b><small>'+(c.done?'Marked paid, ':'Due ')+nice(c.due)+'</small></button>').join('')+'</div>':'')(qsOf(e))+'<div class="bt one">'+cat(e.id)+'</div>'+(open.srt===e.id?cats(e.id,'placeTap',1):''))).join('');
  return (hot?'<h4><span class="hh">Not counted yet</span><em>My money not changed</em></h4>'+hot:'')+(gone?'<div class="note"><span>Dismissed: '+esc(gone.item)+', '+fm(gone.amount)+' AED</span><button onclick="unDismiss()">Undo</button></div>':'')+(cold?'<h4><span>Needs a category</span></h4>'+cold:'')||'<div class="sub">Nothing to sort. Bank payments that are not clear will come here.</div>';
 }
 /* to sort: the money is already counted, only its place is missing */
 const waiting=()=>S.exp.filter(e=>e.sort).sort((a,b)=>a.sort-b.sort);
 function place(e,to){
- const k=String(to||'').toLowerCase().trim(),c=CATS.find(c=>c.toLowerCase()===k);
- if(c){e.category=c;delete e.sort;return c}
+ const k=String(to||'').toLowerCase().trim(),qc=e.qs&&qsOf(e).find(c=>c.name.toLowerCase()===k);if(qc)return qsPick(e,qc);
+ const c=CATS.find(c=>c.toLowerCase()===k);
+ if(c){e.category=c;delete e.sort;delete e.qs;return c}
  const d=dues().find(x=>x.name.toLowerCase()===k);if(!d)return '';
- e.category='Bills';e.bill={id:d.id,part:d.part,due:d.due};delete e.sort;markDue(d);return d.name;
+ e.category='Bills';e.bill={id:d.id,part:d.part,due:d.due};delete e.sort;delete e.qs;markDue(d);return d.name;
 }
 function restore(id,put){const s=S.skips.find(x=>x.id===id);S.skips=S.skips.filter(x=>x.id!==id);if(put&&s)addExp(s.o);save()}
 function noteOk(id){S.notes=S.notes.filter(x=>x.id!==id);save()}
