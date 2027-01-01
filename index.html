@@ -612,7 +612,7 @@ function show(n){
 }
 /* each opened page is told to the browser, so the swipe from the left edge closes the top one: details, wallet, entries, page */
 const pageN=()=>Number(document.querySelector('.page.on').id.slice(1)),overNow=()=>HB||WO||!$('mpk').hidden||isFull()||$('sheet').classList.contains('on');
-const navDeep=()=>{const n=pageN();return (n?1:0)+(overNow()?1:0)+(HB&&WO?1:0)+(ST?1:0)+(HB&&BX.h?BX.h==='*'?1:2:0)};
+const navDeep=()=>{const n=pageN();return (n?1:0)+(overNow()?1:0)+(ST?1:0)+(HB&&BX.h?BX.h==='*'?1:2:0)};
 let navD=0,navWait=0;
 function navSync(){
  if(navWait)return;const d=navDeep();
@@ -847,16 +847,16 @@ function woOpen(k){
  if(WO)return;const src=$('pots').querySelector(k==='cash'?'.ch':'.cd'),a=src.getBoundingClientRect(),x=src.cloneNode(true);x.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));for(const q of ['role','tabindex','onclick','aria-label'])x.removeAttribute(q);
  x.querySelector('.pk b').style.fontSize='';WO={k,m:today().slice(0,7),x:scrollY};$('wop').replaceChildren(x);
  woBody(k);
- const w=$('wo');w.hidden=false;w.scrollTop=0;document.documentElement.classList.add('wo-on');woDraw();navSync();$('wox').focus({preventScroll:true});
+ const w=$('wo');w.hidden=false;w.scrollTop=0;document.documentElement.classList.add('wo-on');woDraw();navSync();setTimeout(()=>{if(WO&&HB)boxClose(1)},still()?0:400);$('wox').focus({preventScroll:true});
  if(still())return;const b=x.getBoundingClientRect(),from='translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale('+a.width/b.width+','+a.height/b.height+')';
  w.animate([{backgroundColor:'#0000',opacity:.4},{opacity:1}],{duration:380});x.animate([{transformOrigin:'0 0',transform:from},{transformOrigin:'0 0',transform:'none'}],{duration:560,easing:'cubic-bezier(.2,.85,.25,1)'});
  [...$('wob').children].forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'none'}],{duration:480,delay:180+i*60,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
 }
 function woClose(fast){
- if(!WO)return;if(FL){flipTo(FL.p<.5?0:1);FL=null}if(ST)stClose(1);const w=$('wo'),x=$('wop').firstElementChild,src=$('pots').querySelector(WO.k==='cash'?'.ch':'.cd');WO=null;navSync();
+ if(!WO)return;if(FL){flipTo(FL.p<.5?0:1);FL=null}if(ST)stClose(1);const w=$('wo'),x=$('wop').firstElementChild,src=$('money').querySelector('.bl')||$('money');WO=null;if(HB)boxClose(1);navSync();
  const end=()=>{if(WO)return;$('wob').style.opacity='';w.hidden=true;$('wop').replaceChildren();$('wob').innerHTML='';document.documentElement.classList.remove('wo-on')};
- if(fast||still()||!x)return end();src.focus({preventScroll:true});
- const held=x.style.transform||'none';x.style.transform='none';const a=src.getBoundingClientRect(),b=x.getBoundingClientRect();x.animate([{transformOrigin:'0 0',transform:held},{transformOrigin:'0 0',transform:'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale('+a.width/b.width+','+a.height/b.height+')'}],{duration:340,easing:'cubic-bezier(.4,0,.3,1)',fill:'forwards'});
+ if(fast||still()||!x)return end();$('money').focus({preventScroll:true});
+ const held=x.style.transform||'none';x.style.transform='none';const a=src.getBoundingClientRect(),b=x.getBoundingClientRect();x.animate([{transformOrigin:'0 0',transform:held},{transformOrigin:'0 0',transform:'translate('+(a.left+40-b.width*.09-b.left)+'px,'+(a.top+a.height/2-b.height*.09-b.top)+'px) scale(.18)'}],{duration:340,easing:'cubic-bezier(.4,0,.3,1)',fill:'forwards'});
  const q=w.animate([{opacity:1},{opacity:1,offset:.45},{opacity:0}],{duration:340,fill:'forwards'});setTimeout(()=>{end();q.cancel()},335);
 }
 /* hold the wallet and pull it down: it follows the finger and goes back into its place */
@@ -941,7 +941,6 @@ async function woBal(k){
  if(c)walSet(null,N(v[0]));else walSet(N(v[0]),null,1);save();
 }
 for(const e of $('pots').children)e.addEventListener('keydown',k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();e.click()}});
-async function balWhich(title,f){const c=await menu(title,'',[['Card','card'],['Cash','cash'],['Cancel',null]]);if(c)f(c)}
 async function atmAsk(){const v=await ask('ATM withdrawal',[['Amount (AED)','']]);if(v&&addMove('atm',v[0]))save()}
 async function incAsk(to){const c=to==='cash',v=await ask(c?'Cash you got in hand':'Money into the bank',[['Amount (AED)',''],['From',c?'':'Salary','text']]);if(v&&addMove('in',v[0],v[1],c?'cash':'bank'))save()}
 
@@ -1899,7 +1898,7 @@ function boxHTML(k){
   return '<div class="bh"><span id="bxt" tabindex="0" aria-label="'+boxTitle()+'. Left and right keys change the month">'+boxTitle()+'</span><span id="bxs">Total '+fm(r0(P+L))+' AED</span></div><div id="bxb">'+(rows?'<table class="bt4'+(inst?' i3':'')+'"><thead><tr><td>Name</td><td class="dt">Date</td>'+(inst?'<td class="pt">Part</td>':'')+'<td class="am">AED</td></tr></thead><tbody>'+rows+'</tbody></table><div class="ft"><span>Paid<b>'+fm(P)+'</b></span><span>Left to pay<b>'+fm(L)+'</b></span></div>':'<p>Nothing in this month</p>')+'<button type="button" class="ad" onclick="'+(inst?'insAsk()':'billAsk()')+'">'+(inst?'+ New installment':'+ New bill')+'</button></div>';
  }
  if(k===2)return head('Goals','Kept '+fm(r0(S.goals.reduce((s,g)=>s+g.saved,0)))+' AED')+(S.goals.map(g=>{const q=g.target?Math.min(100,Math.floor(g.saved/g.target*100)):0;return row(esc(g.name),g.target?fm(g.saved)+' of '+fm(g.target)+(g.saved>=g.target?', complete':', '+fm(r0(g.target-g.saved))+' to go'):fm(g.saved)+' kept, no target yet',g.target?q+'%':'','',g.target?q:null)}).join('')||nil('No goals yet'));
- if(k==='bal')return '<div class="bh">Balance<span id="bxs">Total '+fm(r0(S.wal.bank+S.wal.cash))+' AED</span></div><div id="potslot"></div><div class="ac"><button type="button" onclick="atmAsk()">ATM</button><button type="button" onclick="balWhich(\'Where did the money come?\',c=>incAsk(c===\'cash\'?\'cash\':\'bank\'))">Money in</button><button type="button" onclick="balWhich(\'Which one do you want to correct?\',woBal)">Correct</button></div>';
+ if(k==='bal')return '<div class="bh">Balance<span id="bxs">Total '+fm(r0(S.wal.bank+S.wal.cash))+' AED</span></div><div id="potslot"></div>';
  if(BX.h)return lentHist();
  return '<div class="bh"><span class="ti">Owed to me<button type="button" id="owh" aria-label="History" onclick="BX.h=\'*\';boxRedraw(2)">'+CLOCK+'</button></span><span>Total '+fm(owedAll())+' AED</span></div>'+lentTiles();
 }
