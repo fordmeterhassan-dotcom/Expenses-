@@ -27,7 +27,7 @@ h3{margin:0 0 10px;font-size:18px}
 .bar{height:14px;background:var(--line);border-radius:8px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:8px}
 #money{display:block;width:100%;border:0;text-align:left;color:var(--onhero);background:var(--hero)}
-#mw{position:relative}#pen{position:absolute;top:6px;right:6px;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:none;color:var(--herosub);display:grid;place-items:center}#pen.on{background:var(--note);color:var(--notebg)}
+#mw{position:relative}
 #editbar{animation:slidein .3s ease}@keyframes slidein{from{opacity:0;transform:translateY(-16px)}}@media(prefers-reduced-motion:reduce){#editbar{animation:none}}
 #money .big{font-size:52px}#money .sub{color:var(--herosub);font-size:16px}
 #mic{position:relative;z-index:1;width:100%;height:60px;padding:0;font-size:20px;font-weight:600;border:0;border-radius:20px;color:var(--onacc);background:var(--acc);display:flex;align-items:center;justify-content:center}
@@ -167,7 +167,7 @@ html[data-look=zen]{--bg:var(--g4);--card:var(--g4);--ink:var(--g5);--acc:var(--
 html{--ease:cubic-bezier(.2,.85,.25,1);--sp:0}
 #p0>#low:empty{display:none}
 #mw{isolation:isolate}
-#pen{z-index:3}
+
 .pl b,.brow b{white-space:nowrap}
 html[data-nav] .big{overflow-wrap:normal}
 html[data-nav] .banner{color:var(--ink)}
@@ -366,8 +366,9 @@ html #hint path,html #hint.calm path{opacity:0;animation:hup2 5s linear infinite
 #wo{background:none}#wo::before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(90% 46% at 50% 24%,var(--g74),var(--g4));opacity:var(--wbg,1)}
 #dform h3:has(.ver){display:flex;justify-content:space-between;align-items:baseline;gap:12px}.ver{font-size:13px;font-weight:400;letter-spacing:0;color:var(--dim)}
 .syn.cns{padding:4px 16px 14px}.cn{display:flex;width:100%;align-items:center;gap:12px;padding:14px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left}.cn:nth-child(3){border-bottom:0}.cn>i{flex:none;width:11px;height:11px;border-radius:50%;background:var(--dim)}.cn>span{flex:1}.cn>span>span{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 8px}.cn b{font-size:16px}.cn em{font-style:normal;font-weight:600;font-size:14px;color:var(--dim);white-space:nowrap}.cn small{display:block;margin-top:2px;font-size:13.5px;line-height:1.4;color:var(--dim)}.cn svg{flex:none;opacity:.45}.cn.yes>i{background:rgb(74,222,128);box-shadow:0 0 9px rgba(74,222,128,.5)}.cn.yes em{color:rgb(74,222,128)}.cn.no>i{background:rgb(255,122,107);box-shadow:0 0 9px rgba(255,122,107,.5)}.cn.no em{color:rgb(255,122,107)}.cns .btns{margin-top:4px}
-[data-hold]{position:relative;isolation:isolate;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}[data-hold]::before{content:'';position:absolute;z-index:-1;inset:3px -8px;border-radius:12px;background:color-mix(in srgb,var(--good) 26%,#0000);clip-path:inset(0 100% 0 0 round 12px);opacity:0;transition:opacity .2s}[data-hold].hold::before{opacity:1;clip-path:inset(0 0 0 0 round 12px);transition:clip-path var(--ms,1s) linear .15s,opacity .1s .15s}html [data-hold].day:active,html [data-hold].hold{scale:none}.hp{margin-left:7px;opacity:.5;vertical-align:-1px}#hlt{position:fixed;z-index:20;right:auto;bottom:auto;width:max-content;height:max-content!important;min-height:0;margin:0;line-height:1.3;padding:8px 13px;border-radius:12px;background:var(--btn);color:var(--ink);font-size:14px;pointer-events:none;box-shadow:0 6px 20px #0008}
+[data-hold]{position:relative;isolation:isolate;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}[data-hold]::before{content:'';position:absolute;z-index:-1;inset:3px -8px;border-radius:12px;background:color-mix(in srgb,var(--good) 26%,#0000);clip-path:inset(0 100% 0 0 round 12px);opacity:0;transition:opacity .2s}[data-hold].hold::before{opacity:1;clip-path:inset(0 0 0 0 round 12px);transition:clip-path var(--ms,1s) linear .15s,opacity .1s .15s}html [data-hold].day:active,html [data-hold].hold{scale:none}#hlt{position:fixed;z-index:20;right:auto;bottom:auto;width:max-content;height:max-content!important;min-height:0;margin:0;line-height:1.3;padding:8px 13px;border-radius:12px;background:var(--btn);color:var(--ink);font-size:14px;pointer-events:none;box-shadow:0 6px 20px #0008}
 #status.lis,#sstatus.lis{width:max-content;color:transparent;background:linear-gradient(100deg,var(--good) 38%,#fff 50%,var(--good) 62%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;animation:lis 2.1s linear infinite}@keyframes lis{from{background-position:100% 0}to{background-position:0 0}}@media(prefers-reduced-motion:reduce){#status.lis,#sstatus.lis{animation:none}[data-hold].hold::before{transition:none}}
+.rec{display:flex;width:100%;align-items:center;gap:14px;border:0;color:var(--ink);text-align:left;padding:13px 16px}.rec>span{flex:1}.rec b{font-size:16px}.rec small{display:block;margin-top:2px;font-size:13.5px;line-height:1.4;color:var(--dim)}.rec>i{flex:none;position:relative;width:50px;height:30px;border-radius:15px;background:#ffffff24;transition:background .2s}.rec>i::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}.rec[aria-checked=true]>i{background:var(--good)}.rec[aria-checked=true]>i::after{transform:translateX(20px)}@media(prefers-reduced-motion:reduce){.rec>i,.rec>i::after{transition:none}}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;600;700&display=swap"><script>
@@ -395,12 +396,12 @@ hue();setInterval(hue,60000);document.addEventListener('visibilitychange',()=>{i
 <div id="sky" aria-hidden="true"><i></i></div>
 
 <div class="note" id="testbar" role="status" hidden><span><b>Test mode on</b><small>Real money does not change</small></span><button onclick="testOff()">Turn off</button></div>
-<div class="note" id="editbar" role="status" hidden><span><b>Edit mode on</b></span><button onclick="editMode()">Turn off</button></div>
+<div class="note" id="editbar" role="status" hidden><span><b>Record only is on</b></span><button onclick="editMode()">Turn off</button></div>
 <div id="skips"></div>
 
 <div class="page on" id="p0">
  <div id="top"><span>Exp Track</span><button id="gear" class="rnd" aria-label="Settings" onclick="settings()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.34 4.79L10.61 2.10L13.39 2.10L13.66 4.79L15.92 5.72L18.02 4.01L19.99 5.98L18.28 8.08L19.21 10.34L21.90 10.61L21.90 13.39L19.21 13.66L18.28 15.92L19.99 18.02L18.02 19.99L15.92 18.28L13.66 19.21L13.39 21.90L10.61 21.90L10.34 19.21L8.08 18.28L5.98 19.99L4.01 18.02L5.72 15.92L4.79 13.66L2.10 13.39L2.10 10.61L4.79 10.34L5.72 8.08L4.01 5.98L5.98 4.01L8.08 5.72z"/><circle cx="12" cy="12" r="3.2"/></svg></button><button id="bulb" class="rnd" aria-label="Suggestions" onclick="tips()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M8.500 15c-1.500-1.200-2.500-3-2.500-5a6 6 0 0 1 12 0c0 2-1 3.800-2.500 5z"/></svg><i class="badge" id="tipn" hidden></i></button></div>
- <div id="mw"><button class="card" id="money" onclick="moneyTap(event)"></button><button id="pen" aria-label="Edit mode" onclick="editMode()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.500 4.500a2.100 2.100 0 0 1 3 3L8.500 18.500 4 20l1.500-4.500zM14.500 6.500l3 3"/></svg></button></div>
+ <div id="mw"><button class="card" id="money" onclick="moneyTap(event)"></button></div>
  <div class="card" id="sc"><div id="stm" class="sub" tabindex="0" role="group" aria-label="Day shown. Left and right keys change it, Enter opens the calendar"><span id="stl">Spent today</span></div><div class="big" id="total"></div><div id="dbudget"></div></div>
  <div id="low"></div>
  <button id="ent" aria-label="Today's entries" aria-expanded="false" aria-controls="sheet" onclick="sheet(true)"><svg width="30" height="16" viewBox="0 0 30 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 15 4l12 9"/></svg></button>
@@ -598,12 +599,11 @@ async function tips(){
  S.sug=S.sug.filter(q=>q.id!==x.id);save();if(S.sug.length)tips();
 }
 async function catNew(){const v=await ask('New category',[['Name','','text']],'Make');if(v&&addCat(v[0]))save()}
-/* changing needs a hold, so a touch by mistake opens nothing; a small pencil marks what can be held */
-const PEN='<svg class="hp" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.500 4.500a2.100 2.100 0 0 1 3 3L8.500 18.500 4 20l1.500-4.500zM14.500 6.500l3 3"/></svg>';
+/* changing needs a hold, so a touch by mistake opens nothing; a tap says so */
 function budTap(e,k){if(!S[k]||e.detail===0)return setB(k);holdHint(e.currentTarget)}
 let hintT=0;
 function holdHint(el){
- const h=$('hlt'),r=(el.querySelector('.hp')||el).getBoundingClientRect();h.textContent='Hold to change';h.hidden=false;
+ const h=$('hlt'),r=(el.querySelector('.brow:last-child b')||el).getBoundingClientRect();h.textContent='Hold to change';h.hidden=false;
  h.style.left=Math.max(12,Math.min(innerWidth-h.offsetWidth-12,r.right-h.offsetWidth))+'px';h.style.top=Math.max(12,r.top-h.offsetHeight-11)+'px';
  clearTimeout(hintT);hintT=setTimeout(()=>h.hidden=true,1700);
 }
@@ -761,14 +761,14 @@ let setDone=null;
 /* a button inside Settings that opens its own question: Settings closes first */
 function setGo(f){const d=setDone;setDone=null;if(d)d(f);else f()}
 /* raise this with every update and write what changed in VERSIONS.md */
-const VER='1.0.1';
+const VER='1.0.2';
 async function settings(){
  box='talk';const L=[['Export CSV',exportCsv],['Close',null]];
- const v=await pop('Settings','<div class="syn cns" id="sync"></div><div class="btns" style="flex-direction:column">'+L.map((x,i)=>'<button type="button" data-i="'+i+'">'+x[0]+'</button>').join('')+'</div>',done=>{setDone=done;$('dform').querySelector('h3').insertAdjacentHTML('beforeend','<span class="ver">Version '+VER+'</span>');cnCheck();document.querySelectorAll('#dform [data-i]').forEach(b=>b.onclick=()=>done(L[b.dataset.i][1]))});
+ const v=await pop('Settings','<div class="syn cns" id="sync"></div><button type="button" class="syn rec" id="reco" role="switch" aria-checked="'+!!EM+'" onclick="editMode();this.setAttribute(\'aria-checked\',!!EM)"><span><b>Record only</b><small>Bills and installments change, My money does not</small></span><i></i></button><div class="btns" style="flex-direction:column">'+L.map((x,i)=>'<button type="button" data-i="'+i+'">'+x[0]+'</button>').join('')+'</div>',done=>{setDone=done;$('dform').querySelector('h3').insertAdjacentHTML('beforeend','<span class="ver">Version '+VER+'</span>');cnCheck();document.querySelectorAll('#dform [data-i]').forEach(b=>b.onclick=()=>done(L[b.dataset.i][1]))});
  setDone=null;if(v)v();
 }
 
-/* edit mode: bills and installments change, money does not */
+/* Record only: bills and installments change, money does not */
 let EM=null;try{EM=JSON.parse(localStorage.getItem('editmode'))}catch(e){}
 function editMode(){
  EM=EM?null:{b:sum(counted().filter(d=>d.monthly)),i:sum(counted().filter(d=>!d.monthly))};
@@ -1050,7 +1050,7 @@ function autoPaid(){
  }
  if(n)save();
 }
-const effect=()=>EM?'Edit mode is on: your money will not change.':'';
+const effect=()=>EM?'Record only is on: your money will not change.':'';
 async function payDue(id,part){
  const d=dues().find(x=>x.id===id&&x.part===part);if(!d)return;
  if(!d.amount)return billAsk(id);
@@ -1110,7 +1110,7 @@ async function insAsk(){
 const partPaid=(id,i)=>S.exp.find(e=>e.bill?.id===id&&e.bill.part===i);
 async function insMenu(id){
  const x=S.ins.find(q=>q.id===id);if(!x)return;
- const body='<p class="sub">Tick the ones that are paid. '+(EM?effect():'A new tick takes the money from your bank balance. Removing a tick you made here puts it back. For old payments, turn on Edit mode first.')+'</p>'
+ const body='<p class="sub">Tick the ones that are paid. '+(EM?effect():'A new tick takes the money from your bank balance. Removing a tick you made here puts it back. For old payments, turn on Record only in Settings first.')+'</p>'
   +x.parts.map((p,i)=>'<label class="tick"><input type="checkbox" id="t'+i+'"'+(p.paid?' checked':'')+'><span>'+(i+1)+' of '+x.parts.length+', '+nice(p.due)+'</span><b>'+fm(p.amount)+'</b></label>').join('')
   +'<div class="btns" style="margin-top:16px"><button type="button" id="iau">'+(x.auto!==false?'Turn off Auto paid':'Turn on Auto paid')+'</button><button type="button" id="ied">Edit</button><button type="button" id="irm" class="bad">Remove</button></div><div class="btns" style="margin-top:8px"><button type="button" id="dno">Cancel</button><button class="ok">Save</button></div>';
  const v=await pop(x.name,body,done=>{
@@ -2108,7 +2108,7 @@ function render(){
  const all=dues(),h=horizon(),soon=all.filter(d=>d.due<=h),cs=soon.filter(d=>d.monthly),ci=soon.filter(d=>!d.monthly);
  const bt=EM?EM.b:sum(cs),it=EM?EM.i:sum(ci),have=r0(S.wal.bank+S.wal.cash),free=r0(have-bt-it-gs);
  FREE=free;noteBal(have,free);$('low').innerHTML=lowHTML(free);
- $('testbar').hidden=!TM;document.documentElement.classList.toggle('testing',!!TM);$('editbar').hidden=!EM;$('pen').classList.toggle('on',!!EM);$('pen').setAttribute('aria-pressed',!!EM);
+ $('testbar').hidden=!TM;document.documentElement.classList.toggle('testing',!!TM);$('editbar').hidden=!EM;
  $('money').innerHTML=S.wal.set?'<div class="sub">My money</div><div class="big"'+(free<0?' style="color:var(--onbad)"':'')+'>'+fm(free)+' AED</div><div class="sub bl">Balance: '+fm(have)+' AED</div><div class="f4">'+[['Bills',bt],['Installments',it],['Goals',gs],['Owed to me',owedAll()]].map((x,i)=>'<div data-hx="'+i+'"'+(i===0&&!EM&&cs.some(d=>d.due<=t)?' class="hot" aria-label="Bills, one is due"':'')+'><span>'+x[0]+'</span><b class="'+(i===3&&x[1]?'g5':'')+(fm(x[1]).length>6?' lg':'')+'">'+fm(x[1])+'</b></div>').join('')+'</div>':'<div class="sub">My money</div><div class="big" style="font-size:28px">Tap to set your balance</div>';
  $('pots').hidden=!S.wal.set;for(const [k,v] of [['potc',S.wal.bank],['poth',S.wal.cash]]){$(k).innerHTML=fm(v)+' <small>AED</small>';$(k).style.fontSize=fm(v).length>8?'21px':fm(v).length>6?'24px':''}
  woDraw();
@@ -2138,7 +2138,7 @@ function render(){
   const box=!k?'<div class="sub" style="margin-top:10px">Tap a bar to see that day</div>':'<div class="dbox"><h4><button aria-label="Day before" onclick="pickDay('+(k-1)+',1)" '+(k<2?'disabled':'')+'>‹</button><span>'+pd(key(k)).toLocaleDateString('en',{weekday:'short',day:'numeric',month:'short'})+', '+fm(a)+' AED</span><button aria-label="Day after" onclick="pickDay('+(k+1)+',1)" '+(k>=len?'disabled':'')+'>›</button></h4>'
    +(l&&a?'<div style="text-align:center;font-weight:600;color:'+(a>l?'var(--bad)':'var(--good)')+'">'+(a>l?'Over by '+fm(a-l)+' AED':fm(l-a)+' AED under the limit')+'</div>':'')
    +(list.map(e=>'<div class="line"><span class="dot" style="background:'+(COL[e.category]||COL.Other)+'"></span><div class="nm">'+esc(e.item)+'<small>'+esc(e.category)+'</small></div><span class="amt">'+fm(e.amount)+'</span></div>').join('')||'<div class="none" style="text-align:center">'+(key(k)>t?'This day has not come yet':'No spending')+'</div>')+'</div>';
-  $('gmx').textContent=monTitle(cur);$('gml').innerHTML=S.bd?'<i></i>'+fm(S.bd)+' a day'+PEN:'Set daily limit';
+  $('gmx').textContent=monTitle(cur);$('gml').innerHTML=S.bd?'<i></i>'+fm(S.bd)+' a day':'Set daily limit';
   $('dayg').innerHTML='<div class="plot">'+axis+'<div class="bars">'+cols+'<div class="grid">'+grid+'</div><svg class="lim" viewBox="0 0 '+len+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><path id="limp"/></svg></div></div>'+(past?'<div style="margin-top:8px" class="brow"><b>Total '+fm(sum(Object.values(day).flat()))+' AED</b><button class="link" style="width:auto;color:var(--link);min-height:44px" onclick="thisMonth()">'+(GM&&open.mon?'Back to '+monthName(open.mon):'Back to this month')+'</button></div>':'')+box;
   LIM={l:ls.map(lim),H,top,from:past?0:n.getDate()+(lim(n.getDate())!==S.bd?1:0)};limDraw();}
  /* the whole month: daily spending budget, bills and installments, against everything spent so far */
@@ -2149,7 +2149,7 @@ function render(){
   $('est').innerHTML=mk1?'<div class="sub">Spent in '+monthName(mk1)+'</div><div class="big">'+fm(mp.all)+' AED</div><div style="margin-top:12px">'+one('Daily spending',mp.d)+one('Bills',mp.b)+one('Installments',mp.i)+one('Fuel',mp.f)+'</div>':'<button class="link" aria-expanded="'+!!open.est+'" onclick="estTog()"><div class="sub">Spent so far in '+new Date().toLocaleString('en',{month:'long'})+'</div><div class="big"'+(over>0?' style="color:var(--bad)"':'')+'>'+fm(used)+' AED <span style="font-size:22px;color:var(--dim)">'+(open.est?'▴':'▾')+'</span></div>'
    +'<div class="plan" role="img" aria-label="'+fm(used)+' of '+fm(plan)+' AED spent"><i class="ok3" style="width:'+plan/top*100+'%"></i><i class="go" style="width:'+Math.min(used,plan)/top*100+'%"></i>'+(over>0?'<i class="ov" style="width:'+over/top*100+'%"></i>':'')+'</div>'
    +(over>0?'<div class="brow"><b style="color:var(--bad)">Overspent '+fm(over)+' AED</b><b>Est. '+new Date().toLocaleString('en',{month:'short'})+' '+fm(plan)+' AED</b></div>':'<div class="brow"><b style="color:var(--good)">'+fm(-over)+' AED left</b><b>Est. '+new Date().toLocaleString('en',{month:'short'})+' '+fm(plan)+' AED</b></div>')
-   +'</button><button class="link fuel" data-hold="fb" data-ms="1000" onclick="budTap(event,\'fb\')"><span class="brow" style="margin:0"><b>Fuel</b>'+(fs>S.fb&&S.fb?'<b style="color:var(--bad)">Over by '+fm(fs-S.fb)+' AED</b>':'')+'</span>'+(S.fb?'<span class="plan" style="display:block" role="img" aria-label="Fuel: '+fm(fs)+' of '+fm(S.fb)+' AED"><i class="ok3" style="width:'+S.fb/Math.max(S.fb,fs)*100+'%"></i><i class="go" style="width:'+Math.min(S.fb,fs)/Math.max(S.fb,fs)*100+'%"></i>'+(fs>S.fb?'<i class="ov" style="width:'+(fs-S.fb)/fs*100+'%"></i>':'')+'</span>':'')+'<span class="brow"><span>Spent '+fm(fs)+' AED'+'</span><b>'+(S.fb?'Budget '+fm(S.fb)+' AED'+PEN:'Tap to set budget')+'</b></span></button>'+(!open.est?'':'<div id="estd" style="margin-top:10px">'+(S.bd?row('Daily spending, whole month',norm,mb):'<div class="pl"><div><span>Daily spending</span><b>No daily limit yet</b></div></div>')+row('Bills this month',pb,tb)+row('Installments this month',pi,ti)+'</div>');}
+   +'</button><button class="link fuel" data-hold="fb" data-ms="1000" onclick="budTap(event,\'fb\')"><span class="brow" style="margin:0"><b>Fuel</b>'+(fs>S.fb&&S.fb?'<b style="color:var(--bad)">Over by '+fm(fs-S.fb)+' AED</b>':'')+'</span>'+(S.fb?'<span class="plan" style="display:block" role="img" aria-label="Fuel: '+fm(fs)+' of '+fm(S.fb)+' AED"><i class="ok3" style="width:'+S.fb/Math.max(S.fb,fs)*100+'%"></i><i class="go" style="width:'+Math.min(S.fb,fs)/Math.max(S.fb,fs)*100+'%"></i>'+(fs>S.fb?'<i class="ov" style="width:'+(fs-S.fb)/fs*100+'%"></i>':'')+'</span>':'')+'<span class="brow"><span>Spent '+fm(fs)+' AED'+'</span><b>'+(S.fb?'Budget '+fm(S.fb)+' AED':'Tap to set budget')+'</b></span></button>'+(!open.est?'':'<div id="estd" style="margin-top:10px">'+(S.bd?row('Daily spending, whole month',norm,mb):'<div class="pl"><div><span>Daily spending</span><b>No daily limit yet</b></div></div>')+row('Bills this month',pb,tb)+row('Installments this month',pi,ti)+'</div>');}
  const by=(a,f)=>a.reduce((o,e)=>((o[f(e)]=o[f(e)]||[]).push(e),o),{});
  const D=by(open.mon?S.exp.filter(e=>e.date.startsWith(open.mon)):md,e=>e.date),C=by(md,e=>e.category),none='<div class="sub">No entries this month yet</div>',none2=open.mon?'<div class="sub">No entries in '+monthName(open.mon)+'</div>':none;
  $('days').innerHTML=Object.keys(D).sort().reverse().map(d=>'<button class="day dn" aria-expanded="'+!!open['d'+d]+'" onclick="tog(\'d'+d+'\')"><span class="n">'+Number(d.slice(8))+'<small>'+pd(d).toLocaleDateString('en',{weekday:'short'})+'</small></span><span class="w">'+esc(D[d].map(e=>e.item).join(', '))+'</span><b>'+fm(sum(D[d]))+' <small>AED '+(open['d'+d]?'▴':'▾')+'</small></b></button>'+(open['d'+d]?'<div class="sm">'+D[d].map(e=>rowHTML(e,1)).join('')+'</div>':'')).join('')||none2;

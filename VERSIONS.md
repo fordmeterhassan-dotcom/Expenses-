@@ -2,7 +2,14 @@
 
 How the numbers go: 1.0, 1.0.1, 1.0.2 ... 1.0.9, then 1.1, 1.1.1 ... Every update raises `VER` in `index.html` and adds its own section on top of this list. Older sections are not changed. Each version is also a commit, so its code can be opened again.
 
+## 1.0.2 (1 January 2027)
+
+- Edit mode is now called "Record only" and is a switch in Settings. It does the same as before: bills and installments change, My money does not. The pencil button on the home page is gone; while it is on, the strip with "Turn off" still shows.
+- No pencil beside the fuel budget and the daily limit. A tap still shows "Hold to change" and holding still opens them.
+
 ## 1.0.1 (1 January 2027)
+
+Code of this version: commit 9077a16
 
 - Categories: the "Rename or remove category" box is gone. Holding a category made by the user for 3 seconds opens Rename and Remove. The app's own categories stay fixed.
 - The fuel budget and the daily limit open for changing only when held for 1 second. A small pencil marks these two (not the categories), a tap shows "Hold to change", and the box fills while it is held.
