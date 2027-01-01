@@ -41,4 +41,4 @@ The first numbered version. Everything the app can do at this point:
 **Look**
 - Zen design, six colours that follow the time of day, swipe back and swipe down to close, soft tick while pulling.
 - Version number in Settings.
-- Home screen icon: a large gold card with two cream notes behind it, on dark grey.
+- Home screen icon: the green circle with a small rising line inside, on black.
