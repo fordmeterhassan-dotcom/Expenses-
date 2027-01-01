@@ -362,6 +362,7 @@ html #hint path,html #hint.calm path{opacity:0;animation:hup2 5s linear infinite
 .tm .in9{position:relative;background:none}.tm .in9>*{position:relative;z-index:1}.tm .in9::before,.tm .in9::after{content:'';position:absolute;inset:0;border-radius:13px;pointer-events:none}.tm .in9::before{background:var(--good);opacity:.17}.tm .in9::after{border:1.5px solid var(--good);opacity:.6}.tm .in9 i.g{font-size:17px}
 #wop>div{pointer-events:none}#wop>.flip{will-change:transform}#wop>.flip .pc,#wop>.flip .nt{translate:0 var(--sink,0px);clip-path:inset(-12px -12px var(--sink,0px))}#wop>.flip::after{content:'';position:absolute;inset:74px 0 0;z-index:9;border-radius:14px 14px 32px 32px;background:#000;opacity:var(--dark,0);pointer-events:none}
 #wo{background:none}#wo::before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(90% 46% at 50% 24%,var(--g74),var(--g4));opacity:var(--wbg,1)}
+#dform h3:has(.ver){display:flex;justify-content:space-between;align-items:baseline;gap:12px}.ver{font-size:13px;font-weight:400;letter-spacing:0;color:var(--dim)}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;600;700&display=swap"><script>
@@ -730,9 +731,11 @@ function sheet(o){
 let setDone=null;
 /* a button inside Settings that opens its own question: Settings closes first */
 function setGo(f){const d=setDone;setDone=null;if(d)d(f);else f()}
+/* raise this with every update and write what changed in VERSIONS.md */
+const VER='1.0';
 async function settings(){
  box='talk';const L=[['Export CSV',exportCsv],['API key',setKey],['Voice key',setVoiceKey],['Close',null]];
- const v=await pop('Settings','<div class="syn"><b>Bank emails and Google Sheet</b><div id="sync"></div></div><div class="btns" style="flex-direction:column">'+L.map((x,i)=>'<button type="button" data-i="'+i+'">'+x[0]+'</button>').join('')+'</div>',done=>{setDone=done;drawSync();document.querySelectorAll('#dform [data-i]').forEach(b=>b.onclick=()=>done(L[b.dataset.i][1]))});
+ const v=await pop('Settings','<div class="syn"><b>Bank emails and Google Sheet</b><div id="sync"></div></div><div class="btns" style="flex-direction:column">'+L.map((x,i)=>'<button type="button" data-i="'+i+'">'+x[0]+'</button>').join('')+'</div>',done=>{setDone=done;$('dform').querySelector('h3').insertAdjacentHTML('beforeend','<span class="ver">Version '+VER+'</span>');drawSync();document.querySelectorAll('#dform [data-i]').forEach(b=>b.onclick=()=>done(L[b.dataset.i][1]))});
  setDone=null;if(v)v();
 }
 

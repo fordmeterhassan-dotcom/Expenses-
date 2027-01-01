@@ -1,0 +1,43 @@
+# Exp Track versions
+
+How the numbers go: 1.0, 1.0.1, 1.0.2 ... 1.0.9, then 1.1, 1.1.1 ... Every update raises `VER` in `index.html` and adds its own section on top of this list. Older sections are not changed. Each version is also a commit, so its code can be opened again.
+
+## 1.0 (1 January 2027)
+
+The first numbered version. Everything the app can do at this point:
+
+**Home**
+- My money, with unpaid bills, this month's installments and goal money already taken off.
+- Spent today with a bar; the bar follows the daily limit. Pull the words sideways for another day, tap for the calendar.
+- Day line from 12 to 12: theme colour, yellow from 74% of the limit, turning red from 90%.
+- Swipe up for the day's entries.
+- Boxes for Balance, Bills, Installments, Goals and Owed to me. Any month by pulling the month's name.
+
+**Balance, Card and Cash**
+- Wallets for Card and Cash that open, turn from one side to the other, and close by swiping down.
+- A month of a wallet step by step with what was left after each step; money that came in stands out; corrections are written down.
+
+**Bills, installments, lending**
+- Bills and installments paid by themselves on their date or by the matching bank email; paid, unpaid and edit by hand; red dot when due.
+- Money lent, with dates, a sign when it is due, and history.
+
+**Other pages**
+- Month: spent against the estimate, fuel on its own, Spending graph with its own month, Day by day.
+- Categories: To sort with numbers for unclear payments; transfers and money in wait there for a decision. Remittance, Tools, Fuel and Food shops categories.
+- Analytics: savings, daily average without bills, installments and fuel.
+- Goals with progress.
+- Suggestions for new categories, made only after a yes.
+
+**Finance Assistant**
+- Spoken or typed, understands Urdu, Hindi and English, writes in Urdu script, answers aloud in Hindi, asks when a word sounds wrong.
+- Keeps listening in the sphere while other pages are open.
+- Test mode and Edit mode.
+
+**Bank emails and backup**
+- Card payments and salary come in from bank emails, checked on opening and every 30 seconds.
+- Google Sheet backup, the same data wherever the app is connected.
+- Google script of 1 January 2027: looks back two days for missed emails, leaves out code emails and emails without an amount.
+
+**Look**
+- Zen design, six colours that follow the time of day, swipe back and swipe down to close, soft tick while pulling.
+- Version number in Settings.
