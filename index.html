@@ -374,6 +374,7 @@ html #hint path,html #hint.calm path{opacity:0;animation:hup2 5s linear infinite
 .talk .a{position:relative}.talk .a:has(.un){max-width:calc(100% - 56px)}html .talk .a .un{position:absolute;left:calc(100% + 7px);bottom:0;display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:0;padding:0;border-radius:50%;background:var(--btn);color:var(--good)}.talk .a .un:disabled{opacity:.3}.talk .dy{margin:6px 0 12px;text-align:center;font-size:13px;color:var(--dim)}
 #histbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;margin:0 0 12px;padding:10px 14px 12px;border-radius:18px;background:rgb(150,205,255);color:rgb(8,26,44);animation:slidein .3s ease}#histbar b{font-size:17px}#histbar small{display:block;min-height:19px;margin-top:1px;font-size:14px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hbb{display:grid;grid-template-columns:1.15fr 1.15fr 1fr 1fr;gap:6px;margin-top:9px}.hbb button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 4px;border:0;border-radius:12px;background:rgba(8,26,44,.13);color:inherit;font-size:15px;font-weight:600}.hbb button:disabled{opacity:.35}#hok{background:rgb(8,26,44);color:rgb(214,235,255)}#histbar[hidden]{display:none}html.histing body::after{content:'';position:fixed;inset:0;z-index:4;pointer-events:none;border:4px solid rgb(150,205,255);border-radius:var(--scr,0)}@media(prefers-reduced-motion:reduce){#histbar{animation:none}}
 html .sx .alw{grid-column:1/-1;display:flex;align-items:center;gap:11px;width:100%;min-height:46px;margin:10px 0 2px;padding:0;border:0;border-radius:0;box-shadow:none;background:none;color:var(--ink2);font-size:15.5px;font-weight:400;text-align:left}html .sx .alw b{display:inline;font-weight:600;color:var(--ink)}html .sx .alw span{flex:1}html .sx .alw i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;box-shadow:inset 0 0 0 1.8px var(--dim);color:transparent}html .sx .alw[aria-checked=true] i{background:var(--good);box-shadow:none;color:#111}
+html:not(.kbd) :is(button,a,dialog,summary,[tabindex],[role=button]):focus-visible,html:not(.kbd) :is(#gmt:focus-visible #gmx,#stm:focus-visible #stl){outline:0!important}
 .qw{margin:10px 0 8px!important;font-size:15px;line-height:1.4;color:var(--ink)!important}.qs{margin-bottom:10px}.qs button{display:block!important;flex:1 1 auto;padding:9px 14px!important;text-align:left}.qs b,.qs small{display:block}.qs small{margin-top:2px;font-size:13px;color:var(--dim)}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -769,6 +770,8 @@ let box='talk';
 
 /* questions inside the page */
 const TICK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.500L19 7.500"/></svg>';
+addEventListener('keydown',e=>{if(e.key==='Tab'||e.key.startsWith('Arrow')&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName))document.documentElement.classList.add('kbd')},true);
+addEventListener('pointerdown',()=>document.documentElement.classList.remove('kbd'),true);
 function ask(title,fields,ok,check){
  if(HIS&&!HIS.ok){snugNote(LOCK);return Promise.resolve(null)}
  return new Promise(res=>{
@@ -878,7 +881,7 @@ let setDone=null;
 /* a button inside Settings that opens its own question: Settings closes first */
 function setGo(f){const d=setDone;setDone=null;if(d)d(f);else f()}
 /* raise this with every update and write what changed in VERSIONS.md */
-const VER='1.0.7';
+const VER='1.0.8';
 async function settings(){
  box='talk';const L=[['History',histOn],['Export CSV',exportCsv],['Close',null]];
  const v=await pop('Settings','<div class="syn cns" id="sync"></div><button type="button" class="syn rec" id="reco" role="switch" aria-checked="'+!!TM+'" onclick="testTap(this)"><span><b>Test mode</b><small>'+(TM?'On. Everything works like real, and goes back when you turn it off':'Try anything. Your money moves like real, and all goes back when you turn it off')+'</small></span><i></i></button><div class="btns" style="flex-direction:column">'+L.map((x,i)=>'<button type="button" data-i="'+i+'">'+x[0]+'</button>').join('')+'</div>',done=>{setDone=done;$('dform').querySelector('h3').insertAdjacentHTML('beforeend','<span class="ver">Version '+VER+'</span>');cnCheck();document.querySelectorAll('#dform [data-i]').forEach(b=>b.onclick=()=>done(L[b.dataset.i][1]))});

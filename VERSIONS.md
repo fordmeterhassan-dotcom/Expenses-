@@ -2,7 +2,13 @@
 
 How the numbers go: 1.0, 1.0.1, 1.0.2 ... 1.0.9, then 1.1, 1.1.1 ... Every update raises `VER` in `index.html` and adds its own section on top of this list. Older sections are not changed. Each version is also a commit, so its code can be opened again.
 
+## 1.0.8 (2 January 2027)
+
+- The coloured box round "Google Sheet" when Settings opens is gone, and so is the same ring on any other button. It now shows only for someone moving with a keyboard.
+
 ## 1.0.7 (2 January 2027)
+
+Code of this version: commit cb26548
 
 - To sort: a small tick box "Always put (shop) here" above the categories. Ticked, every later bank email of that shop goes to that category by itself, and its other payments still waiting go there too. Not ticked, only this one payment is placed.
 - Not shown for transfers to people, for Tabby and Tamara, and when the email has no shop name. Undo in History takes the tick back too.
