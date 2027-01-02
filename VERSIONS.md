@@ -2,7 +2,14 @@
 
 How the numbers go: 1.0, 1.0.1, 1.0.2 ... 1.0.9, then 1.1, 1.1.1 ... Every update raises `VER` in `index.html` and adds its own section on top of this list. Older sections are not changed. Each version is also a commit, so its code can be opened again.
 
+## 1.0.7 (2 January 2027)
+
+- To sort: a small tick box "Always put (shop) here" above the categories. Ticked, every later bank email of that shop goes to that category by itself, and its other payments still waiting go there too. Not ticked, only this one payment is placed.
+- Not shown for transfers to people, for Tabby and Tamara, and when the email has no shop name. Undo in History takes the tick back too.
+
 ## 1.0.6 (2 January 2027)
+
+Code of this version: commit 56986b4
 
 - History is no longer a list. Settings, History puts a blue strip on top with Undo, Redo, Cancel and Done. Each tap goes one step back or forward and shows it on the real pages, so every page can be opened and looked at. Deleted things come back too: Owed to me, bills, installments, goals, categories and entries.
 - Nothing is real until Done and "Are you sure?". Cancel leaves everything as it was. While the strip is on nothing can be added, and bank emails wait.
