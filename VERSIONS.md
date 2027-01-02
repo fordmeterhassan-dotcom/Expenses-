@@ -2,7 +2,15 @@
 
 How the numbers go: 1.0, 1.0.1, 1.0.2 ... 1.0.9, then 1.1, 1.1.1 ... Every update raises `VER` in `index.html` and adds its own section on top of this list. Older sections are not changed. Each version is also a commit, so its code can be opened again.
 
+## 1.0.9 (2 January 2027)
+
+- Car wash is a built-in category beside Fuel. It is taken from the balance and My money like everything else, but not counted in the daily limit, the daily average or the bonus. Its budget is 90 AED a month (3 washes of 30), with its own bar under Fuel in Month; hold it to change the budget.
+- It is part of the month's total and estimate. Car washes recorded earlier under Transport or Other move there once; balances do not change.
+- Analytics, Daily average: a small line says what is left out, "Excluding bills & ins, fuel, car wash".
+
 ## 1.0.8 (2 January 2027)
+
+Code of this version: commit b0437a3
 
 - The coloured box round "Google Sheet" when Settings opens is gone, and so is the same ring on any other button. It now shows only for someone moving with a keyboard.
 

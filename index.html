@@ -375,6 +375,7 @@ html #hint path,html #hint.calm path{opacity:0;animation:hup2 5s linear infinite
 #histbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;margin:0 0 12px;padding:10px 14px 12px;border-radius:18px;background:rgb(150,205,255);color:rgb(8,26,44);animation:slidein .3s ease}#histbar b{font-size:17px}#histbar small{display:block;min-height:19px;margin-top:1px;font-size:14px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hbb{display:grid;grid-template-columns:1.15fr 1.15fr 1fr 1fr;gap:6px;margin-top:9px}.hbb button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 4px;border:0;border-radius:12px;background:rgba(8,26,44,.13);color:inherit;font-size:15px;font-weight:600}.hbb button:disabled{opacity:.35}#hok{background:rgb(8,26,44);color:rgb(214,235,255)}#histbar[hidden]{display:none}html.histing body::after{content:'';position:fixed;inset:0;z-index:4;pointer-events:none;border:4px solid rgb(150,205,255);border-radius:var(--scr,0)}@media(prefers-reduced-motion:reduce){#histbar{animation:none}}
 html .sx .alw{grid-column:1/-1;display:flex;align-items:center;gap:11px;width:100%;min-height:46px;margin:10px 0 2px;padding:0;border:0;border-radius:0;box-shadow:none;background:none;color:var(--ink2);font-size:15.5px;font-weight:400;text-align:left}html .sx .alw b{display:inline;font-weight:600;color:var(--ink)}html .sx .alw span{flex:1}html .sx .alw i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;box-shadow:inset 0 0 0 1.8px var(--dim);color:transparent}html .sx .alw[aria-checked=true] i{background:var(--good);box-shadow:none;color:#111}
 html:not(.kbd) :is(button,a,dialog,summary,[tabindex],[role=button]):focus-visible,html:not(.kbd) :is(#gmt:focus-visible #gmx,#stm:focus-visible #stl){outline:0!important}
+.exc{display:block;margin-top:2px;font-size:13px;color:var(--dim)}
 .qw{margin:10px 0 8px!important;font-size:15px;line-height:1.4;color:var(--ink)!important}.qs{margin-bottom:10px}.qs button{display:block!important;flex:1 1 auto;padding:9px 14px!important;text-align:left}.qs b,.qs small{display:block}.qs small{margin-top:2px;font-size:13px;color:var(--dim)}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -470,11 +471,11 @@ hue();setInterval(hue,60000);document.addEventListener('visibilitychange',()=>{i
 
 <script>
 const $=id=>document.getElementById(id);
-const BASE=['Food','Transport','Fuel','Bills','Shopping','Health','Grooming','Entertainment','Tools','Remittance','Other'];
+const BASE=['Food','Transport','Fuel','Car wash','Bills','Shopping','Health','Grooming','Entertainment','Tools','Remittance','Other'];
 let CATS=BASE;
 /* installments are kept with the bills inside, but shown under their own name */
 const kind=e=>e.bill&&e.bill.part!==undefined||e.qs?'Installments':e.category;
-const COL={Installments:'#c084fc',Food:'#f59e0b',Transport:'#3b82f6',Fuel:'#f97316',Bills:'#ef4444',Shopping:'#a855f7',Health:'#10b981',Grooming:'#ec4899',Entertainment:'#06b6d4',Tools:'#a3e635',Remittance:'#d9c39a',Other:'#94a3b8'};
+const COL={Installments:'#c084fc',Food:'#f59e0b',Transport:'#3b82f6',Fuel:'#f97316','Car wash':'#38bdf8',Bills:'#ef4444',Shopping:'#a855f7',Health:'#10b981',Grooming:'#ec4899',Entertainment:'#06b6d4',Tools:'#a3e635',Remittance:'#d9c39a',Other:'#94a3b8'};
 const pad=n=>String(n).padStart(2,'0');
 const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>ds(new Date());
@@ -543,9 +544,10 @@ async function testDo(c,q){
  return {text:TSAY[k][0],say:TSAY[k][1],ok:k==='on'||k==='was1'};
 }
 let SL=null,FREE=0;
-const empty=()=>({exp:[],goals:[],wal:{set:false,bank:0,cash:0},bills:[],ins:[],moves:[],pend:[],lent:[],hist:[],fix:[],skips:[],notes:[],seen:[],cats:[],rules:[],sug:[],no:[],bd:0,bm:0,want:0,held:'',fb:280,bh:{},steps:[],redo:[],tw:[],bk:null,demo:false});
+const empty=()=>({exp:[],goals:[],wal:{set:false,bank:0,cash:0},bills:[],ins:[],moves:[],pend:[],lent:[],hist:[],fix:[],skips:[],notes:[],seen:[],cats:[],rules:[],sug:[],no:[],bd:0,bm:0,want:0,held:'',fb:280,cb:90,bh:{},steps:[],redo:[],tw:[],bk:null,demo:false});
 /* daily spending leaves out bills, installments, remittance and fuel; fuel has its own monthly budget */
-const daily=e=>!e.bill&&!e.qs&&e.category!=='Fuel'&&e.category!=='Remittance';
+const daily=e=>!e.bill&&!e.qs&&e.category!=='Fuel'&&e.category!=='Car wash'&&e.category!=='Remittance';
+const washOf=a=>sum(a.filter(e=>!e.bill&&e.category==='Car wash'));
 /* first run: bring over everything the older version saved */
 function first(){
  const s=empty(),g=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -568,6 +570,9 @@ function setCats(){
  S.cats.forEach((c,i)=>COL[c.name]=EXTRA[i%EXTRA.length]);
 }
 setCats();
+/* once: car washes already recorded elsewhere, or in a category of his own with that name, move to Car wash */
+const isWash=n=>/\bcar ?-?wash|\bauto ?wash|غسيل سيارات/i.test(n||'');
+if(!S.cw){S.cw=1;const same=c=>/^car ?-?wash(ing)?$/i.test(String(c||''));S.exp.forEach(e=>{if(!e.bill&&(same(e.category)||['Transport','Other'].includes(e.category)&&isWash(e.item))){e.category='Car wash';delete e.sort}});S.rules.forEach(r=>{if(same(r.cat))r.cat='Car wash'});S.cats=S.cats.filter(c=>!same(c.name))}
 /* once: fuel already recorded under Transport moves to Fuel */
 if(!S.fu){S.fu=1;S.exp.forEach(e=>{if(!e.bill&&e.category==='Transport'&&(/\b(fuel|petrol|diesel|adnoc|enoc|eppco|emarat)\b/i.test(e.item)||/^(fuel|petrol)$/i.test(e.idea||'')))e.category='Fuel'})}
 const catOf=n=>CATS.find(c=>c.toLowerCase()===String(n||'').trim().toLowerCase());
@@ -646,7 +651,7 @@ async function catEdit(id){
 let open={};
 /* every action by hand or by voice is one step: the records it added, removed and changed, and what it did to each wallet.
    Taking steps back undoes only these, so whatever bank emails brought in between stays by itself */
-const TL=['exp','goals','bills','ins','moves','pend','lent','fix','skips','cats','rules','sug'],TS=['bd','bm','want','held','fb'],J2=JSON.stringify,cp=x=>JSON.parse(J2(x)),wmeta=w=>J2({set:!!w.set,at:w.at||0,ak:w.ak||null}),real=(k,x)=>k!=='fix'||x.k!=='on',keysOf=(a,b)=>[...new Set([...Object.keys(a),...Object.keys(b)])];
+const TL=['exp','goals','bills','ins','moves','pend','lent','fix','skips','cats','rules','sug'],TS=['bd','bm','want','held','fb','cb'],J2=JSON.stringify,cp=x=>JSON.parse(J2(x)),wmeta=w=>J2({set:!!w.set,at:w.at||0,ak:w.ak||null}),real=(k,x)=>k!=='fix'||x.k!=='on',keysOf=(a,b)=>[...new Set([...Object.keys(a),...Object.keys(b)])];
 const flow=d=>{const o={bank:0,cash:0};for(const c of cuts(d).values())o[c.k]=r0(o[c.k]+c.n);return o};
 const withS=(d,f)=>{const o=S;S=d;try{return f()}finally{S=o}},freeNow=()=>r0(S.wal.bank+S.wal.cash-sum(counted())-S.goals.reduce((s,g)=>s+g.saved,0));
 let PV=null,lastStep=null;
@@ -688,7 +693,7 @@ function stepNames(l,s){
   for(const c of g(k).c)if(!bills.has(c.id))o.push(k==='goals'&&'saved' in c.a?c.o+': '+(c.a.saved>c.b.saved?'added ':'took out ')+A(Math.abs(r0(c.a.saved-c.b.saved))):k==='ins'&&J2((c.a.parts||[]).map(p=>p.paid))!==J2((c.b.parts||[]).map(p=>p.paid))&&(c.a.parts||[]).length===(c.b.parts||[]).length?c.o+': paid or unpaid':t+' changed: '+c.o);
  }
  for(const x of g('cats').a)o.unshift('New category: '+x.name);for(const x of g('cats').d)if(!g('cats').a.length)o.unshift('Category removed: '+x.name);
- if(s.bd)o.push('Daily limit '+A(s.bd[1]||0));if(s.fb)o.push('Fuel budget '+A(s.fb[1]||0));
+ if(s.bd)o.push('Daily limit '+A(s.bd[1]||0));if(s.fb)o.push('Fuel budget '+A(s.fb[1]||0));if(s.cb)o.push('Car wash budget '+A(s.cb[1]||0));
  return o;
 }
 /* takes one step back in a copy of the data. late: bank emails that came after the chosen moment. They stay, and so does how they were sorted */
@@ -881,7 +886,7 @@ let setDone=null;
 /* a button inside Settings that opens its own question: Settings closes first */
 function setGo(f){const d=setDone;setDone=null;if(d)d(f);else f()}
 /* raise this with every update and write what changed in VERSIONS.md */
-const VER='1.0.8';
+const VER='1.0.9';
 async function settings(){
  box='talk';const L=[['History',histOn],['Export CSV',exportCsv],['Close',null]];
  const v=await pop('Settings','<div class="syn cns" id="sync"></div><button type="button" class="syn rec" id="reco" role="switch" aria-checked="'+!!TM+'" onclick="testTap(this)"><span><b>Test mode</b><small>'+(TM?'On. Everything works like real, and goes back when you turn it off':'Try anything. Your money moves like real, and all goes back when you turn it off')+'</small></span><i></i></button><div class="btns" style="flex-direction:column">'+L.map((x,i)=>'<button type="button" data-i="'+i+'">'+x[0]+'</button>').join('')+'</div>',done=>{setDone=done;$('dform').querySelector('h3').insertAdjacentHTML('beforeend','<span class="ver">Version '+VER+'</span>');cnCheck();document.querySelectorAll('#dform [data-i]').forEach(b=>b.onclick=()=>done(L[b.dataset.i][1]))});
@@ -1337,7 +1342,7 @@ function dayLim(d){
 /* what the money really allows per day until the month ends: balance less unpaid bills, installments, goals and the fuel still to come */
 function allowed(free){
  const t=today(),n=new Date(),m=t.slice(0,7),end=new Date(n.getFullYear(),n.getMonth()+1,0),days=end.getDate()-n.getDate()+1;
- const fuel=Math.max(0,S.fb-sum(S.exp.filter(e=>!e.bill&&e.category==='Fuel'&&e.date.startsWith(m)))),spent=sum(S.exp.filter(e=>daily(e)&&e.date===t)),room=r0(free-fuel+spent);
+ const fuel=Math.max(0,S.fb-sum(S.exp.filter(e=>!e.bill&&e.category==='Fuel'&&e.date.startsWith(m))))+Math.max(0,S.cb-washOf(S.exp.filter(e=>e.date.startsWith(m)))),spent=sum(S.exp.filter(e=>daily(e)&&e.date===t)),room=r0(free-fuel+spent);
  /* over today's limit: the rest is shared by the days after today */
  const over=!!S.bd&&spent>dayLim(t),left=over?days-1:days,rest=over?r0(room-spent):room;
  return {day:left?Math.floor(rest/left):S.bd,room:rest,days:left,over,end:end.toLocaleDateString('en',{day:'numeric',month:'short'})};
@@ -1347,7 +1352,7 @@ function lowHTML(free){
  const a=LOW=allowed(free),hid=localStorage.getItem('lowhide')===today()+' '+a.day,b=(t,x)=>'<div class="note" style="flex-wrap:wrap"><span style="flex:1 0 100%">'+t+'</span>'+x+'</div>',no='<button onclick="lowHide()">Not now</button>';
  if(a.day<S.bd){
   if(hid)return '';
-  return a.day<1?b((a.over?'You went over today. ':'')+'Bills, goals and fuel need all your money. Nothing is left for daily spending until '+a.end+'.',no)
+  return a.day<1?b((a.over?'You went over today. ':'')+'Bills, goals, fuel and car wash need all your money. Nothing is left for daily spending until '+a.end+'.',no)
    :b((a.over?'You went over today. From tomorrow your':'Your')+' money allows only <b>'+fm(a.day)+' AED a day</b> until '+a.end+'. Your limit is '+fm(S.bd)+'.','<button onclick="lowSet('+a.day+','+(a.over?1:0)+')">Make it '+fm(a.day)+'</button>'+no);
  }
  return S.want>S.bd&&a.day>=S.want&&!hid?b('You have more money now. You can go back to <b>'+fm(S.want)+' AED a day</b>.','<button onclick="lowSet('+S.want+','+(a.over?1:0)+')">Make it '+fm(S.want)+'</button>'+no):'';
@@ -1363,7 +1368,7 @@ function setDaily(v,later){
  S.held=later?t+' '+now:'';
  S.bd=v;if(v)S.bh[t]=later?now:v;
 }
-async function setB(k){const v=await ask((k==='bd'?'Daily':k==='fb'?'Monthly fuel':'Monthly')+' budget',[['Amount (AED)',S[k]||'']]);if(v){const n=Math.max(0,N(v[0]));if(k==='bd')setDaily(n);else S[k]=n;save()}}
+async function setB(k){const v=await ask((k==='bd'?'Daily':k==='fb'?'Monthly fuel':k==='cb'?'Monthly car wash':'Monthly')+' budget',[['Amount (AED)',S[k]||'']]);if(v){const n=Math.max(0,N(v[0]));if(k==='bd')setDaily(n);else S[k]=n;save()}}
 
 /* bank emails: Claude reads each one, the page decides what to do with it */
 /* what this email could be paying: open bills and installments near its date, and ones already marked by hand */
@@ -1426,7 +1431,7 @@ function knownBill(i,m,o){
 const isFood=n=>/\b(cafeteria|cafe|café|coffee|restaurants?|kitchen|baker(y|ies)|grocer(y|ies)|ba[qk]a?l[ae]?h?a?h?)\b|كافتيريا|مطعم|مخبز|بقالة/i.test(n||'');
 function mailIn(i,m){
  const o={src:'mail',mid:m.id,ts:m.time,date:ds(new Date(m.time)),item:i.name||'Card payment',amount:N(i.amount),category:i.category,idea:i.idea};
- const ru=coRule(o.item)||(i.kind==='spent'&&i.way!=='transfer'&&isFood(i.name)?{cat:'Food'}:null);if(ru){if(i.way!=='transfer'){o.category=catOf(ru.cat);o.idea='';i={...i,sure:true,category:o.category}}}
+ const ru=coRule(o.item)||(i.kind==='spent'&&i.way!=='transfer'&&isWash(i.name)?{cat:'Car wash'}:i.kind==='spent'&&i.way!=='transfer'&&isFood(i.name)?{cat:'Food'}:null);if(ru){if(i.way!=='transfer'){o.category=catOf(ru.cat);o.idea='';i={...i,sure:true,category:o.category}}}
  if(i.kind==='none')return;
  if(i.kind==='unknown'&&!(o.amount>0)){const a=/(?:AED|Dhs?\.?)\s*([\d,]+(?:\.\d+)?)|([\d,]+(?:\.\d+)?)\s*(?:AED|Dhs?\b)/i.exec(m.subject+' '+m.text);o.amount=a?N((a[1]||a[2]).replace(/,/g,'')):0}
  const cur=i.kind==='unknown'&&!(o.amount>0)?'(amount not clear)':String(i.currency||'AED').toUpperCase();
@@ -1641,7 +1646,7 @@ function merge(b,l,s){
  }
  out.steps=out.steps.sort((x,y)=>(x.q||x.t)-(y.q||y.t)).slice(-20);out.redo=out.redo.sort((x,y)=>x.id-y.id).slice(-20);
  mergeWal(out,b,l,s);once(out);
- for(const k of ['bd','bm','want','held','fb','fu'])out[k]=l[k]!==b[k]?l[k]:s[k];
+ for(const k of ['bd','bm','want','held','fb','cb','fu','cw'])out[k]=l[k]!==b[k]?l[k]:s[k]??l[k];
  out.bk=!s.bk||l.bk&&l.bk.t>s.bk.t?l.bk||null:s.bk;out.bh={...s.bh,...l.bh};out.no=[...new Set([...(s.no||[]),...(l.no||[])])];out.seen=[...new Set([...(s.seen||[]),...(l.seen||[])])].slice(-400);
  return out;
 }
@@ -1767,7 +1772,7 @@ function why(e){
 let shown=[];
 function recent(){const l=S.exp.filter(e=>!e.bill).slice(-150);shown=l.map(e=>e.id);return l}
 function rules(text){return [`You manage a personal money log in UAE dirhams (AED). The user writes Urdu, Hindi, English or a mix, often from speech recognition. Today is ${today()}. Reply with ONLY a JSON array with one object per thing said. Allowed objects:
-{"type":"expense","item":"short English name","amount":number,"category":"${CATS.join('|')}","pay":"card|cash","idea":"","time":"HH:MM"} money spent. time (24 hours) only if the user says at what time today they paid, otherwise leave it out. pay is "card" unless cash is mentioned. Meals, tea, groceries are Food; taxi, metro, parking are Transport; fuel or petrol for the car is Fuel; clothes, gadgets are Shopping; medicine, doctor, gym are Health; haircut, salon, perfume are Grooming; movies, games are Entertainment; tools, hardware, equipment are Tools; money sent home, to family or to another country is Remittance. ${special()} ${ideaRule()}
+{"type":"expense","item":"short English name","amount":number,"category":"${CATS.join('|')}","pay":"card|cash","idea":"","time":"HH:MM"} money spent. time (24 hours) only if the user says at what time today they paid, otherwise leave it out. pay is "card" unless cash is mentioned. Meals, tea, groceries are Food; taxi, metro, parking are Transport; fuel or petrol for the car is Fuel; washing or cleaning the car is Car wash; clothes, gadgets are Shopping; medicine, doctor, gym are Health; haircut, salon, perfume are Grooming; movies, games are Entertainment; tools, hardware, equipment are Tools; money sent home, to family or to another country is Remittance. ${special()} ${ideaRule()}
 {"type":"atm","amount":number} cash taken out of the bank, never an expense.
 {"type":"income","amount":number,"name":"short English name","to":"bank|cash"} money received, such as salary.
 {"type":"balance","bank":number,"cash":number} the user states how much they have now. Leave out the one not stated.
@@ -1781,7 +1786,7 @@ function rules(text){return [`You manage a personal money log in UAE dirhams (AE
 {"type":"newcat","name":"short English name"} only when the user asks to make a new category. Put it before any object that uses it.
 {"type":"move","k":[numbers],"to":"category name","always":""} the user wants payments already recorded to go to another category. k are from the recorded payments list. When they ask for all payments of one company, list every one and put that company's name in always, so later ones go there too.
 {"type":"unpay","name":"exact name from the paid list"} the user says a bill or installment was marked paid by mistake.
-{"type":"budget","daily":number,"monthly":number,"fuel":number} the user sets a daily limit, a monthly spending limit, or a monthly fuel budget. Leave out the one not stated.
+{"type":"budget","daily":number,"monthly":number,"fuel":number,"wash":number} the user sets a daily limit, a monthly spending limit, a monthly fuel budget, or a monthly car wash budget. Leave out the one not stated.
 {"type":"delete","id":number} the user wants a wrong entry removed. Use an id from today's entries.
 {"type":"undo"} the user wants the last thing you recorded taken back, such as "undo", "wapas karo", "cancel that". Use it alone with the reply object.
 {"type":"question"} the user asks anything about their money, wants a briefing or advice, or is just talking. Never log anything for a question.
@@ -1819,7 +1824,7 @@ function apply(i){
    if(!l.length&&!i.always)return '!No payment was found to move';
    return l.length+' payment'+(l.length===1?'':'s')+' moved to '+c+(i.always?', later ones from '+i.always+' too':'')}
   case 'unpay':{const e=S.exp.filter(x=>x.bill&&x.item.toLowerCase()===String(i.name).toLowerCase()).at(-1);if(!e)return;del(e.id);return e.item+' marked unpaid'}
-  case 'budget':{const o=[];if(N(i.daily)>0){setDaily(N(i.daily));o.push('Daily budget '+aed(i.daily))}if(N(i.monthly)>0&&!o.length&&!(N(i.fuel)>0))return '!The monthly budget makes itself from the daily limit. Change the daily limit instead.';if(N(i.fuel)>0){S.fb=N(i.fuel);o.push('Fuel budget '+aed(i.fuel))}return o.join(', ')}
+  case 'budget':{const o=[];if(N(i.daily)>0){setDaily(N(i.daily));o.push('Daily budget '+aed(i.daily))}if(N(i.monthly)>0&&!o.length&&!(N(i.fuel)>0)&&!(N(i.wash)>0))return '!The monthly budget makes itself from the daily limit. Change the daily limit instead.';if(N(i.fuel)>0){S.fb=N(i.fuel);o.push('Fuel budget '+aed(i.fuel))}if(N(i.wash)>0){S.cb=N(i.wash);o.push('Car wash budget '+aed(i.wash))}return o.join(', ')}
   case 'delete':{const e=S.exp.find(x=>x.id===Number(i.id)&&x.date===today());if(!e)return;del(e.id);return 'Removed '+e.item+' '+aed(e.amount)}
   case 'goal':putGoal(i);return 'Goal updated: '+i.name;
  }
@@ -2140,6 +2145,7 @@ function facts(){
   today_spending:{total:st,daily_budget:dayLim(t)||null,left_or_over:S.bd?r0(dayLim(t)-st):null,daily_budget_from_tomorrow:S.bd||null,by_category:cat(day(t)),entries:day(t).map(short)},
   yesterday:{total:sum(day(y)),by_category:cat(day(y))},
   this_month:{total_with_bills:sum(md),daily_spending_only:sum(norm),monthly_budget_for_daily_spending:monthBudget()||null,monthly_budget_note:'made by itself from the daily limit of each day',estimated_month_total:MONTH.plan,spent_of_estimate:MONTH.used,budget_left:S.bd?r0(monthBudget()-sum(norm)):null,by_category:cat(md),days_with_entries:days.length,average_on_days_with_entries:r0(sum(norm)/(days.length||1)),day_of_month:n.getDate(),days_in_month:len,bonus_savings:r0(days.reduce((s,d)=>s+(d.saved_or_over||0),0)),days},
+  car_wash_this_month:{note:'car wash is outside the daily limit and has its own monthly budget',budget:S.cb||null,times:md.filter(e=>e.category==='Car wash').length,spent:washOf(md),left_or_over:S.cb?r0(S.cb-washOf(md)):null},
   fuel_this_month:{note:'fuel is outside the daily limit and has its own monthly budget',budget:S.fb||null,spent:sum(md.filter(e=>e.category==='Fuel')),left_or_over:S.fb?r0(S.fb-sum(md.filter(e=>e.category==='Fuel'))):null,entries:md.filter(e=>e.category==='Fuel').map(short)},
   last_month:{total:sum(at(lm)),by_category:cat(at(lm))},
   money:S.wal.set?{bank:S.wal.bank,cash:S.wal.cash,unpaid_bills_and_installments:bills,reserved_for_goals:goals,left_to_use:r0(S.wal.bank+S.wal.cash-bills-goals)}:'balance not entered yet',
@@ -2399,9 +2405,9 @@ function rowWheel(el,rows,at,h,stop,pick){
 }
 /* everything spent in one month, in its parts; the same parts as the total of this month */
 function monthParts(k){
- const a=S.exp.filter(e=>e.date.startsWith(k)),d=sum(a.filter(daily)),b=sum(a.filter(e=>e.bill&&e.bill.part==null)),f=sum(a.filter(e=>!e.bill&&e.category==='Fuel'));let i=sum(a.filter(e=>e.bill&&e.bill.part!=null));
+ const a=S.exp.filter(e=>e.date.startsWith(k)),d=sum(a.filter(daily)),b=sum(a.filter(e=>e.bill&&e.bill.part==null)),f=sum(a.filter(e=>!e.bill&&e.category==='Fuel'));const c=washOf(a);let i=sum(a.filter(e=>e.bill&&e.bill.part!=null));
  S.ins.forEach(x=>x.parts.forEach((p,n)=>{if(p.paid&&p.due.startsWith(k)&&!partPaid(x.id,n))i+=p.amount}));
- return {d,b,i:r0(i),f,all:r0(d+b+i+f)};
+ return {d,b,i:r0(i),f,c,all:r0(d+b+i+f+c)};
 }
 /* daily spending over the days of the month: up to today in this one, and from the first entry in the month the app began */
 function dayAvg(k){
@@ -2493,14 +2499,15 @@ function render(){
   $('dayg').innerHTML='<div class="plot">'+axis+'<div class="bars">'+cols+'<div class="grid">'+grid+'</div><svg class="lim" viewBox="0 0 '+len+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><path id="limp"/></svg></div></div>'+(past?'<div style="margin-top:8px" class="brow"><b>Total '+fm(sum(Object.values(day).flat()))+' AED</b><button class="link" style="width:auto;color:var(--link);min-height:44px" onclick="thisMonth()">'+(GM&&open.mon?'Back to '+monthName(open.mon):'Back to this month')+'</button></div>':'')+box;
   LIM={l:ls.map(lim),H,top,from:past?0:n.getDate()+(lim(n.getDate())!==S.bd?1:0)};limDraw();}
  /* the whole month: daily spending budget, bills and installments, against everything spent so far */
- {const pb=sum(paid),pi=sum(ip),tb=r0(pb+sum(cs)),ti=r0(pi+sum(ci)),fs=sum(md.filter(e=>!e.bill&&e.category==='Fuel')),mb=monthBudget(),plan=r0(mb+tb+ti+S.fb),used=r0(norm+pb+pi+fs),over=r0(used-plan),top=Math.max(plan,used,1);MONTH={plan,used};
+ {const pb=sum(paid),pi=sum(ip),tb=r0(pb+sum(cs)),ti=r0(pi+sum(ci)),fs=sum(md.filter(e=>!e.bill&&e.category==='Fuel')),mb=monthBudget(),ws=washOf(md),plan=r0(mb+tb+ti+S.fb+S.cb),used=r0(norm+pb+pi+fs+ws),over=r0(used-plan),top=Math.max(plan,used,1);MONTH={plan,used};
   const row=(n,a,b)=>'<div class="pl"><div><span>'+n+'</span><b>'+fm(b)+' AED</b></div><div class="sub"><span>Gone so far</span><span'+(a>b?' style="color:var(--bad)"':'')+'>'+fm(a)+' AED</span></div></div>';
   const mk1=open.mon&&open.mon!==m?open.mon:'';$('mont').textContent=mk1?monthName(mk1):'This month';$('mrest').hidden=!!open.est&&!mk1;
+  const bar=(k,n,fs,b)=>'<button class="link fuel" data-hold="'+k+'" data-ms="1000" onclick="budTap(event,\''+k+'\')"><span class="brow" style="margin:0"><b>'+n+'</b>'+(fs>b&&b?'<b style="color:var(--bad)">Over by '+fm(fs-b)+' AED</b>':'')+'</span>'+(b?'<span class="plan" style="display:block" role="img" aria-label="'+n+': '+fm(fs)+' of '+fm(b)+' AED"><i class="ok3" style="width:'+b/Math.max(b,fs)*100+'%"></i><i class="go" style="width:'+Math.min(b,fs)/Math.max(b,fs)*100+'%"></i>'+(fs>b?'<i class="ov" style="width:'+(fs-b)/fs*100+'%"></i>':'')+'</span>':'')+'<span class="brow"><span>Spent '+fm(fs)+' AED</span><b>'+(b?'Budget '+fm(b)+' AED':'Hold to set budget')+'</b></span></button>';
   const mp=mk1&&monthParts(mk1),one=(n,a)=>'<div class="pl"><div><span>'+n+'</span><b>'+fm(a)+' AED</b></div></div>';
-  $('est').innerHTML=mk1?'<div class="sub">Spent in '+monthName(mk1)+'</div><div class="big">'+fm(mp.all)+' AED</div><div style="margin-top:12px">'+one('Daily spending',mp.d)+one('Bills',mp.b)+one('Installments',mp.i)+one('Fuel',mp.f)+'</div>':'<button class="link" aria-expanded="'+!!open.est+'" onclick="estTog()"><div class="sub">Spent so far in '+new Date().toLocaleString('en',{month:'long'})+'</div><div class="big"'+(over>0?' style="color:var(--bad)"':'')+'>'+fm(used)+' AED <span style="font-size:22px;color:var(--dim)">'+(open.est?'▴':'▾')+'</span></div>'
+  $('est').innerHTML=mk1?'<div class="sub">Spent in '+monthName(mk1)+'</div><div class="big">'+fm(mp.all)+' AED</div><div style="margin-top:12px">'+one('Daily spending',mp.d)+one('Bills',mp.b)+one('Installments',mp.i)+one('Fuel',mp.f)+one('Car wash',mp.c)+'</div>':'<button class="link" aria-expanded="'+!!open.est+'" onclick="estTog()"><div class="sub">Spent so far in '+new Date().toLocaleString('en',{month:'long'})+'</div><div class="big"'+(over>0?' style="color:var(--bad)"':'')+'>'+fm(used)+' AED <span style="font-size:22px;color:var(--dim)">'+(open.est?'▴':'▾')+'</span></div>'
    +'<div class="plan" role="img" aria-label="'+fm(used)+' of '+fm(plan)+' AED spent"><i class="ok3" style="width:'+plan/top*100+'%"></i><i class="go" style="width:'+Math.min(used,plan)/top*100+'%"></i>'+(over>0?'<i class="ov" style="width:'+over/top*100+'%"></i>':'')+'</div>'
    +(over>0?'<div class="brow"><b style="color:var(--bad)">Overspent '+fm(over)+' AED</b><b>Est. '+new Date().toLocaleString('en',{month:'short'})+' '+fm(plan)+' AED</b></div>':'<div class="brow"><b style="color:var(--good)">'+fm(-over)+' AED left</b><b>Est. '+new Date().toLocaleString('en',{month:'short'})+' '+fm(plan)+' AED</b></div>')
-   +'</button><button class="link fuel" data-hold="fb" data-ms="1000" onclick="budTap(event,\'fb\')"><span class="brow" style="margin:0"><b>Fuel</b>'+(fs>S.fb&&S.fb?'<b style="color:var(--bad)">Over by '+fm(fs-S.fb)+' AED</b>':'')+'</span>'+(S.fb?'<span class="plan" style="display:block" role="img" aria-label="Fuel: '+fm(fs)+' of '+fm(S.fb)+' AED"><i class="ok3" style="width:'+S.fb/Math.max(S.fb,fs)*100+'%"></i><i class="go" style="width:'+Math.min(S.fb,fs)/Math.max(S.fb,fs)*100+'%"></i>'+(fs>S.fb?'<i class="ov" style="width:'+(fs-S.fb)/fs*100+'%"></i>':'')+'</span>':'')+'<span class="brow"><span>Spent '+fm(fs)+' AED'+'</span><b>'+(S.fb?'Budget '+fm(S.fb)+' AED':'Tap to set budget')+'</b></span></button>'+(!open.est?'':'<div id="estd" style="margin-top:10px">'+(S.bd?row('Daily spending, whole month',norm,mb):'<div class="pl"><div><span>Daily spending</span><b>No daily limit yet</b></div></div>')+row('Bills this month',pb,tb)+row('Installments this month',pi,ti)+'</div>');}
+   +'</button>'+bar('fb','Fuel',fs,S.fb)+bar('cb','Car wash',ws,S.cb)+(!open.est?'':'<div id="estd" style="margin-top:10px">'+(S.bd?row('Daily spending, whole month',norm,mb):'<div class="pl"><div><span>Daily spending</span><b>No daily limit yet</b></div></div>')+row('Bills this month',pb,tb)+row('Installments this month',pi,ti)+'</div>');}
  const by=(a,f)=>a.reduce((o,e)=>((o[f(e)]=o[f(e)]||[]).push(e),o),{});
  const D=by(open.mon?S.exp.filter(e=>e.date.startsWith(open.mon)):md,e=>e.date),C=by(md,kind),none='<div class="sub">No entries this month yet</div>',none2=open.mon?'<div class="sub">No entries in '+monthName(open.mon)+'</div>':none;
  $('days').innerHTML=Object.keys(D).sort().reverse().map(d=>'<button class="day dn" aria-expanded="'+!!open['d'+d]+'" onclick="tog(\'d'+d+'\')"><span class="n">'+Number(d.slice(8))+'<small>'+pd(d).toLocaleDateString('en',{weekday:'short'})+'</small></span><span class="w">'+esc(D[d].map(e=>e.item).join(', '))+'</span><b>'+fm(sum(D[d]))+' <small>AED '+(open['d'+d]?'▴':'▾')+'</small></b></button>'+(open['d'+d]?'<div class="sm">'+D[d].map(e=>rowHTML(e,1)).join('')+'</div>':'')).join('')||none2;
@@ -2512,7 +2519,7 @@ function render(){
  $('chart').innerHTML=wk.map(x=>'<div><span>'+(x.v?Math.round(x.v):'')+'</span><i style="height:'+x.v/mx*85+'px"></i>'+x.d.toLocaleDateString('en',{weekday:'short'}).slice(0,2)+'</div>').join('');
  const now=new Date(),ak=AM||m,am=AM?S.exp.filter(e=>e.date.startsWith(AM)):md,AC=by(am,kind),ak1=Object.keys(AC).sort((a,b)=>sum(AC[b])-sum(AC[a]))[0],big=am.slice().sort((a,b)=>b.amount-a.amount)[0],dl=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate()+1;
  const ls=sum(S.exp.filter(e=>e.date.startsWith(ds(new Date(+ak.slice(0,4),+ak.slice(5)-2,1)).slice(0,7))));
- $('avgt').textContent=monthName(ak)+' average';$('stats').innerHTML=stat('Daily average',fm(r0(dayAvg(ak)))+' AED')+stat('Top category',ak1||'None')+stat('Biggest expense',big?esc(big.item)+' '+fm(big.amount):'None')+stat(AM?'Month before, total':'Last month total',fm(ls)+' AED')+(S.bd&&!AM?stat('You can spend per day from now',fm(Math.max(0,monthBudget()-norm)/dl)+' AED'):'');
+ $('avgt').textContent=monthName(ak)+' average';$('stats').innerHTML=stat('Daily average<small class="exc">Excluding bills &amp; ins, fuel, car wash</small>',fm(r0(dayAvg(ak)))+' AED')+stat('Top category',ak1||'None')+stat('Biggest expense',big?esc(big.item)+' '+fm(big.amount):'None')+stat(AM?'Month before, total':'Last month total',fm(ls)+' AED')+(S.bd&&!AM?stat('You can spend per day from now',fm(Math.max(0,monthBudget()-norm)/dl)+' AED'):'');
  renderBonus((BM?S.exp.filter(e=>e.date.startsWith(BM)):md).filter(daily),t);renderGoals(gs);
 }
 function bonusOf(k){const by={};S.exp.forEach(e=>{if(daily(e)&&e.date.startsWith(k)&&(S.bh[e.date]||0))by[e.date]=(by[e.date]||0)+e.amount});const d=Object.keys(by);return d.length?r0(d.reduce((a,x)=>a+S.bh[x]-by[x],0)):null}
