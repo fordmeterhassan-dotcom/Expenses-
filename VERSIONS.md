@@ -2,7 +2,22 @@
 
 How the numbers go: 1.0, 1.0.1, 1.0.2 ... 1.0.9, then 1.1, 1.1.1 ... Every update raises `VER` in `index.html` and adds its own section on top of this list. Older sections are not changed. Each version is also a commit, so its code can be opened again.
 
+## 1.0.5 (2 January 2027)
+
+- Lend money: two boxes, Cash and Card, under Back by. Then "Is everything correct?". Returned and Part work the same way.
+- To sort, "Paid back": always asks which person it was, then "Are you sure?".
+- Owed to me: hold a box for 2 seconds to delete the entry. What was not given back returns to where it came from, unless the balance was corrected after the lending.
+- "Are you sure?" before everything done by hand that moves money or deletes something. Not for entries told to the Finance Assistant.
+- Record only is gone. Its switch in Settings is now Test mode: try anything, it all goes away when it is turned off.
+- Settings, History: the last 20 steps. Tapping one shows the money at that time, what would be taken back and what stays. "Go back to here" takes his own steps back; bank emails stay. Going back is a step too, so it can be undone.
+- Finance Assistant: an arrow beside every answer that changed something takes back just that one; saying "undo" does the same. The answer also names the category.
+- The talk is kept for good, in its own Google Sheet "Exp Track Chat" (needs the new Google code; until then it waits on the phone). The same talk shows in both places.
+- A transfer that comes in two emails, from Mashreq Digital at once and Mashreq Alert hours later, is counted once. They are paired one to one; one without a partner waits in To sort.
+- After a card email the bank's Available limit is compared with Card. If they differ, To sort asks where the money went. Card is never changed without a yes.
+
 ## 1.0.4 (2 January 2027)
+
+Code of this version: commit 4a5b9ab
 
 - The app can be open in two places (Safari and the home screen) without taking a payment twice. One bank email is one payment, and a bill or installment is paid once for its date, whichever place read it.
 - A corrected balance stays corrected: what the other place still had from before the correction is not taken again. Card and Cash each remember their own time of correction.
