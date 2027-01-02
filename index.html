@@ -372,6 +372,7 @@ html #hint path,html #hint.calm path{opacity:0;animation:hup2 5s linear infinite
 .pk2{display:flex;gap:26px;margin:0 0 14px}.pk2 button{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 6px 0 0;border:0;background:none;color:var(--ink2);font:inherit}.pk2 i{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;box-shadow:inset 0 0 0 1.8px var(--dim);color:transparent}.pk2 [aria-checked=true]{color:var(--ink)}.pk2 [aria-checked=true] i{background:var(--good);box-shadow:none;color:#111}#aerr{margin:0 0 10px;min-height:0;color:var(--bad);font-size:14.5px}#aerr:empty{display:none}.sr{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}.sr span{color:var(--dim)}.sr b{font-weight:600;text-align:right;overflow-wrap:anywhere}
 .hsl{margin-top:6px}.hs{display:block;width:100%;padding:11px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left}.hs small{display:block;font-size:13px;color:var(--dim)}.hs b{display:block;margin-top:2px;font-size:16px;font-weight:500;overflow-wrap:anywhere}.ht{width:100%;margin-top:10px;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}.ht td,.ht th{padding:8px 0 8px 10px;border-bottom:1px solid var(--line);text-align:right;font-weight:400}.ht th{padding-left:0;text-align:left;color:var(--dim)}.ht thead td{font-size:12.5px;color:var(--dim)}.ht td:last-child{font-weight:600}.hh4{margin:18px 0 6px;font-size:14px;font-weight:600;color:var(--good)}.hu{margin:0;padding-left:18px;font-size:15px;line-height:1.55}.hu li::marker{color:var(--bad)}.hu.ok li::marker{color:var(--good)}#dform details{border-bottom:1px solid var(--line)}#dform summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;cursor:pointer;list-style:none}#dform summary::-webkit-details-marker{display:none}#dform summary span{color:var(--dim);font-size:14px}#dform summary span::after{content:' ▾'}#dform details[open] summary span::after{content:' ▴'}#dform details .sr{font-size:14.5px;padding:8px 0}#dform details .sr:last-child{border:0}.hb2{position:sticky;bottom:-20px;margin:14px -20px -20px;padding:12px 20px 20px;background:var(--pop)}
 .talk .a{position:relative}.talk .a:has(.un){max-width:calc(100% - 56px)}html .talk .a .un{position:absolute;left:calc(100% + 7px);bottom:0;display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:0;padding:0;border-radius:50%;background:var(--btn);color:var(--good)}.talk .a .un:disabled{opacity:.3}.talk .dy{margin:6px 0 12px;text-align:center;font-size:13px;color:var(--dim)}
+#histbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;margin:0 0 12px;padding:10px 14px 12px;border-radius:18px;background:rgb(150,205,255);color:rgb(8,26,44);animation:slidein .3s ease}#histbar b{font-size:17px}#histbar small{display:block;min-height:19px;margin-top:1px;font-size:14px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hbb{display:grid;grid-template-columns:1.15fr 1.15fr 1fr 1fr;gap:6px;margin-top:9px}.hbb button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 4px;border:0;border-radius:12px;background:rgba(8,26,44,.13);color:inherit;font-size:15px;font-weight:600}.hbb button:disabled{opacity:.35}#hok{background:rgb(8,26,44);color:rgb(214,235,255)}#histbar[hidden]{display:none}html.histing body::after{content:'';position:fixed;inset:0;z-index:4;pointer-events:none;border:4px solid rgb(150,205,255);border-radius:var(--scr,0)}@media(prefers-reduced-motion:reduce){#histbar{animation:none}}
 .qw{margin:10px 0 8px!important;font-size:15px;line-height:1.4;color:var(--ink)!important}.qs{margin-bottom:10px}.qs button{display:block!important;flex:1 1 auto;padding:9px 14px!important;text-align:left}.qs b,.qs small{display:block}.qs small{margin-top:2px;font-size:13px;color:var(--dim)}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -399,7 +400,8 @@ hue();setInterval(hue,60000);document.addEventListener('visibilitychange',()=>{i
 </script></head><body>
 <div id="sky" aria-hidden="true"><i></i></div>
 
-<div class="note" id="testbar" role="status" hidden><span><b>Test mode on</b><small>Real money does not change</small></span><button onclick="testOff()">Turn off</button></div>
+<div id="histbar" role="status" hidden><div><b>History</b><small id="hwhat"></small></div><div class="hbb"><button id="hun" onclick="histGo(1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7 4.500 11.500 9 16"/><path d="M5 11.500h9.500a5 5 0 0 1 0 10H12"/></svg>Undo</button><button id="hre" onclick="histGo(0)">Redo<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7l4.500 4.500L15 16"/><path d="M19 11.500H9.500a5 5 0 0 0 0 10H12"/></svg></button><button onclick="histEnd(0)">Cancel</button><button id="hok" onclick="histEnd(1)">Done</button></div></div>
+<div class="note" id="testbar" role="status" hidden><span><b>Test mode on</b><small>Everything works like real. Turn off and it all goes back</small></span><button onclick="testOff()">Turn off</button></div>
 
 <div id="skips"></div>
 
@@ -511,8 +513,8 @@ async function testMode(on){
  return true;
 }
 let testing=false;
-async function testTap(b){if(testing||busy)return;testing=true;const ok=await testMode(!TM);testing=false;b.setAttribute('aria-checked',!!TM);b.querySelector('small').textContent=!ok?'It is syncing right now. Please try again in a moment.':TM?'On. Real money does not change':'Off. Everything is back as it was'}
-async function testOff(){if(!busy&&await testMode(false))snugNote('Test mode is off. Everything is back as it was.')}
+async function testTap(b){if(testing||busy)return;testing=true;const ok=await testMode(!TM);testing=false;b.setAttribute('aria-checked',!!TM);b.querySelector('small').textContent=!ok?'It is syncing right now. Please try again in a moment.':TM?'On. Everything works like real, and goes back when you turn it off':'Off. Everything is back as it was'}
+async function testOff(){if(HIS)return snugNote(LOCK);if(!busy&&await testMode(false))snugNote('Test mode is off. Everything is back as it was.')}
 function snugNote(t){const d=document.createElement('div');d.id='tmsg';d.setAttribute('role','status');d.textContent=t;$('tmsg')?.remove();document.body.append(d);setTimeout(()=>d.remove(),3600)}
 /* "test mode on" and "test mode off" are understood on the phone itself, in Hindi, Urdu and English */
 const TW='(?:tests?|testing|टेस्ट|टैस्ट|टेस्टिंग|ٹیسٹ|ٹیسٹنگ|ٹسٹ)[\\s\\-]*(?:mode|mod|mood|मोड|मूड|موڈ|مود|موڑ)';
@@ -539,7 +541,7 @@ async function testDo(c,q){
  return {text:TSAY[k][0],say:TSAY[k][1],ok:k==='on'||k==='was1'};
 }
 let SL=null,FREE=0;
-const empty=()=>({exp:[],goals:[],wal:{set:false,bank:0,cash:0},bills:[],ins:[],moves:[],pend:[],lent:[],hist:[],fix:[],skips:[],notes:[],seen:[],cats:[],rules:[],sug:[],no:[],bd:0,bm:0,want:0,held:'',fb:280,bh:{},steps:[],tw:[],bk:null,demo:false});
+const empty=()=>({exp:[],goals:[],wal:{set:false,bank:0,cash:0},bills:[],ins:[],moves:[],pend:[],lent:[],hist:[],fix:[],skips:[],notes:[],seen:[],cats:[],rules:[],sug:[],no:[],bd:0,bm:0,want:0,held:'',fb:280,bh:{},steps:[],redo:[],tw:[],bk:null,demo:false});
 /* daily spending leaves out bills, installments, remittance and fuel; fuel has its own monthly budget */
 const daily=e=>!e.bill&&!e.qs&&e.category!=='Fuel'&&e.category!=='Remittance';
 /* first run: bring over everything the older version saved */
@@ -733,17 +735,9 @@ function fitAll(D){
  }
  once(D);return D;
 }
-let UNB=[];const sigOf=d=>J2([TL.map(k=>d[k]),TS.map(k=>d[k]),d.wal.bank,d.wal.cash]);
-/* the data as it would be right after step i; -1 is before the first one that is kept */
-function backTo(i){
- const D=cp(S),q=S.steps,T=i<0?q[0].t-1:q[i].t,late=new Set(),after=q.slice(i+1);
- for(const s of after)for(const p of s.l.pend?.d||[])if(p.mid&&p.id>T*100)late.add(p.mid);
- for(const e of D.exp)if(e.mid&&e.id>T*100)late.add(e.mid);
- UNB=[];for(const s of after.slice().reverse()){const a=sigOf(D);unstep(D,s,T,late);if(sigOf(D)!==a)UNB.push(s)}
- return fitAll(D);
-}
-function save(auto,name){S.sug=S.sug.filter(x=>x.cat?!catOf(x.cat):!coRule(x.co));lastStep=auto===1?null:stepOf(name);if(lastStep)S.steps=[...S.steps,lastStep].slice(-20);keep();render();later();return lastStep}
-function keep(){mark();try{localStorage.setItem(nameOf(),JSON.stringify(S))}catch(e){say('Could not save on this phone')}}
+const sigOf=d=>J2([TL.map(k=>d[k]),TS.map(k=>d[k]),d.wal.bank,d.wal.cash]);
+function save(auto,name){if(HIS){S=JSON.parse(HIS.view);render();if(auto!==1)snugNote(LOCK);return lastStep=null}S.sug=S.sug.filter(x=>x.cat?!catOf(x.cat):!coRule(x.co));lastStep=auto===1?null:stepOf(name);if(lastStep)S.steps=[...S.steps,lastStep].slice(-20);keep();render();later();return lastStep}
+function keep(){if(HIS)return;mark();try{localStorage.setItem(nameOf(),JSON.stringify(S))}catch(e){say('Could not save on this phone')}}
 function show(n){
  if(CM||BM||AM||DS||GM||open.mon){CM=BM=AM=DS=GM=open.mon='';open.dayk=0;render()}if(WO)woClose(1);if(HB)boxClose(1);
  for(let i=0;i<5;i++)$('p'+i).classList.toggle('on',i===n);
@@ -775,6 +769,7 @@ let box='talk';
 /* questions inside the page */
 const TICK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.500L19 7.500"/></svg>';
 function ask(title,fields,ok,check){
+ if(HIS&&!HIS.ok){snugNote(LOCK);return Promise.resolve(null)}
  return new Promise(res=>{
   $('dform').innerHTML='<h3>'+esc(title)+'</h3>'+fields.map((f,i)=>f[2]==='pay'?'<div class="pk2" role="radiogroup" aria-label="'+esc(f[0])+'">'+[['cash','Cash'],['card','Card']].map(x=>'<button type="button" role="radio" data-p="'+i+'" data-v="'+x[0]+'" aria-checked="'+(f[1]===x[0])+'"><i>'+TICK+'</i>'+x[1]+'</button>').join('')+'</div><input type="hidden" id="f'+i+'" value="'+esc(f[1]??'')+'">':'<label>'+esc(f[0])+'<input id="f'+i+'" '+(f[2]==='text'?'':f[2]==='date'?'type="date"':'inputmode="decimal"')+' value="'+esc(f[1]??'')+'"></label>').join('')+(check?'<p id="aerr" role="alert"></p>':'')+'<div class="btns"><button type="button" id="dno">Cancel</button><button class="ok">'+(ok||'Save')+'</button></div>';
   let out=null;
@@ -789,6 +784,7 @@ function ask(title,fields,ok,check){
 
 /* a dialog with its own contents; done(value) closes it */
 function pop(title,body,setup){
+ if(HIS&&!HIS.ok){snugNote(LOCK);return Promise.resolve(null)}
  return new Promise(res=>{
   let out=null;
   $('dform').innerHTML='<h3>'+esc(title)+'</h3>'+body;
@@ -881,39 +877,44 @@ let setDone=null;
 /* a button inside Settings that opens its own question: Settings closes first */
 function setGo(f){const d=setDone;setDone=null;if(d)d(f);else f()}
 /* raise this with every update and write what changed in VERSIONS.md */
-const VER='1.0.5';
+const VER='1.0.6';
 async function settings(){
- box='talk';const L=[['History',histAsk],['Export CSV',exportCsv],['Close',null]];
- const v=await pop('Settings','<div class="syn cns" id="sync"></div><button type="button" class="syn rec" id="reco" role="switch" aria-checked="'+!!TM+'" onclick="testTap(this)"><span><b>Test mode</b><small>Try anything. It all goes away when you turn it off</small></span><i></i></button><div class="btns" style="flex-direction:column">'+L.map((x,i)=>'<button type="button" data-i="'+i+'">'+x[0]+'</button>').join('')+'</div>',done=>{setDone=done;$('dform').querySelector('h3').insertAdjacentHTML('beforeend','<span class="ver">Version '+VER+'</span>');cnCheck();document.querySelectorAll('#dform [data-i]').forEach(b=>b.onclick=()=>done(L[b.dataset.i][1]))});
+ box='talk';const L=[['History',histOn],['Export CSV',exportCsv],['Close',null]];
+ const v=await pop('Settings','<div class="syn cns" id="sync"></div><button type="button" class="syn rec" id="reco" role="switch" aria-checked="'+!!TM+'" onclick="testTap(this)"><span><b>Test mode</b><small>'+(TM?'On. Everything works like real, and goes back when you turn it off':'Try anything. Your money moves like real, and all goes back when you turn it off')+'</small></span><i></i></button><div class="btns" style="flex-direction:column">'+L.map((x,i)=>'<button type="button" data-i="'+i+'">'+x[0]+'</button>').join('')+'</div>',done=>{setDone=done;$('dform').querySelector('h3').insertAdjacentHTML('beforeend','<span class="ver">Version '+VER+'</span>');cnCheck();document.querySelectorAll('#dform [data-i]').forEach(b=>b.onclick=()=>done(L[b.dataset.i][1]))});
  setDone=null;if(v)v();
 }
 
 try{localStorage.removeItem('editmode')}catch(e){}
-/* the last 20 steps. Tapping one only shows how everything was; nothing changes before "Go back to here" and one more yes */
-async function histAsk(){
- for(;;){
-  const q=S.steps,line=(i,n,t)=>'<button type="button" class="hs" data-i="'+i+'"><small>'+t+'</small><b>'+esc(n)+'</b></button>';
-  const v=await pop('History',(q.length?'<p class="sub">Tap one to see your money at that time. Nothing changes until you say so.</p><div class="hsl">'+q.map((s,i)=>line(i,s.n,clock(s.t)+(i===q.length-1?', now':''))).reverse().join('')+line(-1,'Before all of these','Start')+'</div>':'<p class="sub">Nothing yet. Everything you change from now on is kept here, the last 20 steps.</p>')+'<div class="btns" style="margin-top:16px"><button type="button" id="dno">Close</button></div>',done=>{$('dno').onclick=()=>done(null);document.querySelectorAll('#dform [data-i]').forEach(b=>b.onclick=()=>done(b.dataset.i))});
-  if(v===null)return;const i=+v,id=q[i]?.id??q[0].id;if(!await histLook(i))continue;
-  /* the other place may have added something in the meantime */
-  const at=S.steps.findIndex(s=>s.id===id);if(at<0)return;const j=i<0?-1:at,n=j<0?'Went back to the start':'Went back to '+clock(S.steps[j].t);
-  S=backTo(j);open={};gone=null;save(0,n);snugNote('Done. Everything is as it was.');return;
- }
+/* History: a strip with Undo and Redo. Every step is shown on the real pages, on a copy; only Done makes it the real data.
+   What was undone is kept in S.redo, also after Done, so it can come back later without touching what was added in between */
+let HIS=null;const LOCK='Press Done or Cancel in the History strip first.';
+const clockS=t=>ds(new Date(t))===today()?new Date(t).toLocaleTimeString('en',{hour:'numeric',minute:'2-digit'}):clock(t);
+async function histOn(){
+ if(HIS)return;if(busy||call)return snugNote('The assistant is still working. Please try again in a moment.');
+ for(let i=0;syncing&&i<100;i++)await nap(200);if(syncing)return snugNote('It is syncing right now. Please try again in a moment.');
+ if(!S.steps.length&&!S.redo.length)return snugNote('Nothing to undo yet.');
+ clearTimeout(timer);HIS={real:J2(S),free:FREE,bank:S.wal.bank,cash:S.wal.cash,n:0,t:''};histView();
 }
-function histLook(i){
- const q=S.steps,s=q[i],T=s?s.t:q[0].t-1,after=q.slice(i+1),D=backTo(i),und=UNB,free=withS(D,freeNow),m=s?s.m:null,t=today(),mo=t.slice(0,7),A=n=>fm(n)+' AED';
- const row=(n,a,b,c)=>'<tr><th scope="row">'+n+'</th>'+(m?'<td>'+a+'</td>':'')+'<td>'+b+'</td>'+(after.length?'<td>'+c+'</td>':'')+'</tr>';
- const list=(n,a,tot)=>'<details><summary>'+n+'<span>'+(tot??a.length)+'</span></summary>'+(a.map(r=>'<div class="sr"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>').join('')||'<p class="sub">Nothing</p>')+'</details>';
- const ex=c=>D.exp.filter(e=>(e.pay==='cash')===c&&e.date.startsWith(mo)).reverse(),er=a=>a.map(e=>[e.item+', '+nice(e.date),A(e.amount)]),cn=withS(D,counted),paid=D.exp.filter(e=>e.bill&&e.bill.part==null&&e.date.startsWith(mo)).map(e=>[e.item+', paid '+nice(e.date),A(e.amount)]),due=a=>a.map(d=>[d.name+', due '+nice(d.due),d.amount?A(d.amount):'Not set']);
- const ins=D.ins.map(x=>[x.name+', '+x.parts.filter(p=>p.paid).length+' of '+x.parts.length+' paid',A(sum(x.parts.filter(p=>!p.paid)))+' left']);
- const stay=[...D.exp.filter(e=>(e.c||0)>T&&(e.mid||e.bill)),...D.moves.filter(x=>(x.c||0)>T&&x.mid),...D.lent.flatMap(l=>(l.back||[]).filter(b=>b.mid&&b.id>T*100).map(b=>({item:l.name+' paid back',amount:b.amount}))),...D.pend.filter(p=>p.id>T*100)].map(x=>[x.item||x.name||'ATM withdrawal',A(x.amount)]);
- const back=und.flatMap(s=>s.x?s.x:[s.n]);
- return pop(s?s.n:'Before all of these','<p class="sub">'+(s?clock(s.t):'Before '+clock(q[0].t))+(after.length?'':'. This is where you are now.')+'</p><table class="ht"><thead><tr><td></td>'+(m?'<td>Then</td>':'')+'<td>Now</td>'+(after.length?'<td>If you go back</td>':'')+'</tr></thead><tbody>'
-  +row('My money',m&&fm(m.f),fm(FREE),fm(free))+row('Card',m&&fm(m.b),fm(S.wal.bank),fm(D.wal.bank))+row('Cash',m&&fm(m.c),fm(S.wal.cash),fm(D.wal.cash))+'</tbody></table>'
-  +(after.length?'<h4 class="hh4">Will be taken back</h4><ul class="hu">'+(back.map(x=>'<li>'+esc(x)+'</li>').join('')||'<li>Nothing of your own</li>')+'</ul>'+(stay.length?'<h4 class="hh4">Stays, it came from the bank or by its date</h4><ul class="hu ok">'+stay.map(x=>'<li>'+esc(x[0]+' '+x[1])+'</li>').join('')+'</ul>':''):'')
-  +'<h4 class="hh4">'+(after.length?'How it will be':'How it is')+'</h4>'+list('Card entries',er(ex(false)),A(sum(ex(false))))+list('Cash entries',er(ex(true)),A(sum(ex(true))))+list('Bills',[...paid,...due(cn.filter(d=>d.monthly))],paid.length+' paid, '+cn.filter(d=>d.monthly).length+' to pay')+list('Installments',ins,A(sum(cn.filter(d=>!d.monthly)))+' due')+list('Owed to me',D.lent.filter(l=>l.left>0).map(l=>[l.name,A(l.left)]),A(sum(D.lent.map(l=>({amount:l.left})))))+list('Goals',D.goals.map(g=>[g.name,A(g.saved)]))+list('To sort',D.pend.map(p=>[p.item,A(p.amount)]))
-  +'<div class="btns hb2"><button type="button" id="dno">Back</button>'+(after.length?'<button type="button" id="dyes" class="ok">Go back to here</button>':'')+'</div>',done=>{$('dno').onclick=()=>done(false);if($('dyes'))$('dyes').onclick=()=>done(true);$('dlg').scrollTop=0})
- .then(x=>x&&sure('Are you sure?',[(und.length===1?'1 step is':und.length+' steps are')+' taken back. You can undo this from History too.','Your money will be',['My money',A(free)],['Card',A(D.wal.bank)],['Cash',A(D.wal.cash)]],'Go back'));
+function histView(){HIS.view=J2(S);open={};setCats();render();histDraw()}
+function histDraw(){
+ $('histbar').hidden=!HIS;document.documentElement.classList.toggle('histing',!!HIS);if(!HIS)return;
+ $('hwhat').textContent=HIS.t||'Tap Undo to go back one step';$('hun').disabled=!S.steps.length;$('hre').disabled=!S.redo.length;$('hok').disabled=J2(S)===HIS.real;
+}
+/* the step that was taken back with an arrow in the talk gets its arrow again, and the other way round */
+const arrowOf=(s,on)=>{if(s.o){const x=S.steps.find(x=>x.id===s.o);if(x){if(on)x.u=1;else delete x.u}}};
+function histGo(back){
+ if(!HIS||$('dlg').open)return;const q=back?S.steps.at(-1):S.redo.at(-1);if(!q)return;const s=back?q:q.s;
+ mark();S=cp(S);
+ if(back){S.steps.pop();unstep(S,s,1e15,new Set());fitAll(S);arrowOf(s,0);const r=stepOf('undo');S.redo=[...S.redo,{id:uid(),s,r}].slice(-20)}
+ else{S.redo.pop();unstep(S,q.r,null,new Set());fitAll(S);S.steps=[...S.steps,{...s,q:Date.now()}].slice(-20);arrowOf(s,1)}
+ HIS.t=(back?'Undone: ':'Redone: ')+s.n+', '+clockS(s.t);tick();histView();
+}
+async function histEnd(ok){
+ if(!HIS||$('dlg').open)return;
+ if(ok){HIS.ok=1;const A=(a,b)=>fm(a)+(same2(a,b)?'':' → '+fm(b))+' AED',yes=await sure('Are you sure?',[['My money',A(HIS.free,FREE)],['Card',A(HIS.bank,S.wal.bank)],['Cash',A(HIS.cash,S.wal.cash)],'You can bring it back later with Redo in History.'],'Done');if(!HIS)return;HIS.ok=0;if(!yes)return}
+ else S=JSON.parse(HIS.real);
+ HIS=null;open={};gone=null;setCats();keep();render();histDraw();if(ok)later();snugNote(ok?'Done.':'Nothing was changed.');
+ if(!TM&&LS('link'))sync(true);
 }
 /* wallet */
 /* when this wallet was last typed in. Whatever was paid before that is already inside the typed number */
@@ -1202,7 +1203,7 @@ function markDue(d){
 }
 /* once the day has passed, an auto paid bill counts as paid (installments wait for their email); the bank email later only confirms it */
 function autoPaid(){
- let n=0;
+ if(HIS)return;let n=0;
  for(let k=0;k<200;k++){
   const d=dues().find(d=>d.auto&&d.amount>0&&d.due<today());if(!d)break;
   const id=Number(d.due.replace(/-/g,''))*1e7+d.id%1e7;
@@ -1545,7 +1546,7 @@ function noteOk(id){S.notes=S.notes.filter(x=>x.id!==id);save()}
 /* Google Sheet: one copy of the data for every place the app is opened */
 const LS=k=>localStorage.getItem(k);
 let syncing=false,timer=0,lastSync='',shOk=null;
-function later(){if(LS('link')&&!TM){clearTimeout(timer);timer=setTimeout(()=>sync(mailDue),1500)}}
+function later(){if(LS('link')&&!TM&&!HIS){clearTimeout(timer);timer=setTimeout(()=>sync(mailDue),1500)}}
 let inAir=null,mailDue=false,lastTry=0;const badAt={},badN={};
 async function post(b,link){
  /* a request that never comes back (the phone slept in between) must not block the next check */
@@ -1555,6 +1556,7 @@ async function post(b,link){
 /* opening, coming back to the page, or 30 seconds passed */
 let GS=0;
 function peek(back){
+ if(HIS)return;
  if(!document.hidden&&!busy&&GS!==S.pend.length+(bankGap()?1:0))render();
  if(document.hidden)return;if(!LS('link')||TM){autoPaid();return}
  if(back&&syncing&&inAir&&Date.now()-lastTry>4000){mailDue=true;inAir.abort();return}
@@ -1620,19 +1622,19 @@ function once(d){
 /* combines changes made in two places since the last sync */
 function merge(b,l,s){
  const J=JSON.stringify,out={...empty(),...s};
- for(const k of ['exp','goals','bills','ins','moves','pend','lent','hist','fix','skips','notes','cats','rules','sug','steps','tw']){
+ for(const k of ['exp','goals','bills','ins','moves','pend','lent','hist','fix','skips','notes','cats','rules','sug','steps','redo','tw']){
   const B=new Map((b[k]||[]).map(x=>[x.id,J(x)])),L=new Map((l[k]||[]).map(x=>[x.id,x])),had=new Set((s[k]||[]).map(x=>x.id));
   out[k]=(s[k]||[]).filter(x=>!B.has(x.id)||L.has(x.id)).map(x=>{const y=L.get(x.id);return y&&J(y)!==B.get(x.id)?y:x});
   for(const x of l[k]||[])if(!B.has(x.id)&&!had.has(x.id))out[k].push(x);
  }
- out.steps=out.steps.sort((x,y)=>x.t-y.t).slice(-20);
+ out.steps=out.steps.sort((x,y)=>(x.q||x.t)-(y.q||y.t)).slice(-20);out.redo=out.redo.sort((x,y)=>x.id-y.id).slice(-20);
  mergeWal(out,b,l,s);once(out);
  for(const k of ['bd','bm','want','held','fb','fu'])out[k]=l[k]!==b[k]?l[k]:s[k];
  out.bk=!s.bk||l.bk&&l.bk.t>s.bk.t?l.bk||null:s.bk;out.bh={...s.bh,...l.bh};out.no=[...new Set([...(s.no||[]),...(l.no||[])])];out.seen=[...new Set([...(s.seen||[]),...(l.seen||[])])].slice(-400);
  return out;
 }
 async function sync(mail){
- if(TM){autoPaid();return}
+ if(HIS)return;if(TM){autoPaid();return}
  if(!LS('link')||syncing){if(syncing){if(mail)mailDue=true;later()}return}
  syncing=true;clearTimeout(timer);let again=false;if(mail){mailDue=false;lastTry=Date.now()}
  try{
@@ -1835,7 +1837,7 @@ function undoSaid(q,qb,b,spoke){
  if(spoke&&!quiet()&&(box==='stalk'||isFull()||call)){voiced=true;hush();read({text:x,say:sy},1)}down();unthink();busy=false;
 }
 async function send(q,ask,spoke){
- q=q.trim();if(!q||busy)return;busy=true;hush();say(spoke?'Thinking...':'');
+ if(HIS){say('');return snugNote(LOCK)}q=q.trim();if(!q||busy)return;busy=true;hush();say(spoke?'Thinking...':'');
  $('txt').value='';const qb=bubble('q',urduOf(q)),b=bubble('a','...');
  try{
   let text='',aloud='',notes=[],st=null;
@@ -1929,7 +1931,7 @@ function volTap(){localStorage.setItem('quiet',quiet()?'0':'1');hush();volDraw()
 /* iPhones only allow sound that starts from a tap, so the tap that ends the recording opens it */
 function unlock(){if(quiet())return;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 volDraw();
-function fmTap(){if(isFull())return speak();if(!call){sound();unlock()}fmOpen(true)}
+function fmTap(){if(HIS)return snugNote(LOCK);if(isFull())return speak();if(!call){sound();unlock()}fmOpen(true)}
 /* the call: listens, answers and listens again by itself. The page can be swiped down to the sphere and the call goes on */
 let call=null,beat=null,voiced=false;
 const nap=t=>new Promise(r=>setTimeout(r,t)),PAUSE=1400,CALLREST=120;
@@ -2092,6 +2094,7 @@ function fold(dy){
  b.addEventListener('contextmenu',e=>e.preventDefault());
 }
 async function speak(from){
+ if(HIS)return snugNote(LOCK);
  if(!from)return callTap();
  if(rec){unlock();rec.stop();return}
  if(busy)return;
@@ -2178,10 +2181,10 @@ function undoStep(id){
  const s=S.steps.find(s=>s.id===id);if(!s||s.u)return {k:'none'};
  const D=cp(S);unstep(D,s,null,new Set());fitAll(D);
  if(sigOf(D)===sigOf(S))return {k:(s.l.exp?.a||[]).some(r=>!r.mid&&S.exp.find(x=>x.id===r.id)?.mid)?'bank':'no'};
- D.steps.find(x=>x.id===id).u=1;S=D;open={};save(0,'Undone: '+s.n);return {k:'ok',n:(s.x||[s.n]).map(x=>'↩ '+x)};
+ D.steps.find(x=>x.id===id).u=1;S=D;open={};const us=save(0,'Undone: '+s.n);if(us){us.o=id;keep()}return {k:'ok',n:(s.x||[s.n]).map(x=>'↩ '+x)};
 }
 function undoTap(id,near){
- if(busy)return;const was=box;box=near?.closest('#stalk')?'stalk':'talk';const r=undoStep(id),[x,sy]=USAY[r.k],m=chatPut('a',x,{sy,n:r.n});paint(bubble('a',''),m);down();box=was;
+ if(HIS)return snugNote(LOCK);if(busy)return;const was=box;box=near?.closest('#stalk')?'stalk':'talk';const r=undoStep(id),[x,sy]=USAY[r.k],m=chatPut('a',x,{sy,n:r.n});paint(bubble('a',''),m);down();box=was;
  chat.push({role:'assistant',content:x+(r.n?' '+r.n.join(', '):'')});chat=chat.slice(-20);
 }
 const UNDO=/^(?:please |پلیز |प्लीज़ )?(?:undo|un do|انڈو|ان ڈو|انڈُو|अनडू|अन डू|अंडू|अन्डू|अनडु)(?: it| that| کرو| کر دو| کردو| کر دیں| करो| कर दो| करदो| कर दीजिए| karo| kar do)?[.!।۔]?$/iu;
@@ -2423,7 +2426,7 @@ function tog(k){open[k]=!open[k];render()}
 const stat=(a,b,c)=>'<div class="stat"><span>'+a+'</span><b'+(c?' style="color:'+c+'"':'')+'>'+b+'</b></div>';
 /* what there really was, each time it changed; the line under Spent today reads from here */
 function noteBal(h,f){
- if(!S.wal.set)return;if(!S.fix.some(x=>x.k==='on')){S.fix.push({id:1,ts:Date.now(),date:today(),k:'on',d:0});try{localStorage.setItem(nameOf(),JSON.stringify(S))}catch(e){}}
+ if(HIS)return; if(!S.wal.set)return;if(!S.fix.some(x=>x.k==='on')){S.fix.push({id:1,ts:Date.now(),date:today(),k:'on',d:0});try{localStorage.setItem(nameOf(),JSON.stringify(S))}catch(e){}}
  const l=S.hist.reduce((a,x)=>!a||x.t>a.t?x:a,null);if(l&&l.h===h&&l.f===f)return;
  const now=Date.now();S.hist.push({id:uid(),t:now,h,f});
  if(S.hist.length>700||S.hist.some(x=>now-x.t>90*864e5))S.hist=S.hist.filter(x=>now-x.t<=90*864e5).slice(-600);
@@ -2664,7 +2667,7 @@ save();drawSync();
 arrive();playLogo();
 if(LS('link'))sync(true);else autoPaid();
 /* leaving the page: send what was just written now, so the other place can pick it up */
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)peek(1);else if(LS('link')&&!TM&&!syncing&&(JSON.stringify(S)!==LS('base')||unsent().length)){clearTimeout(timer);sync(false)}});window.addEventListener('pageshow',e=>{if(e.persisted)peek(1)});window.addEventListener('online',()=>peek(1));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)peek(1);else if(LS('link')&&!TM&&!HIS&&!syncing&&(JSON.stringify(S)!==LS('base')||unsent().length)){clearTimeout(timer);sync(false)}});window.addEventListener('pageshow',e=>{if(e.persisted)peek(1)});window.addEventListener('online',()=>peek(1));
 setInterval(()=>peek(),30000);
 </script>
 </body></html>

@@ -2,7 +2,16 @@
 
 How the numbers go: 1.0, 1.0.1, 1.0.2 ... 1.0.9, then 1.1, 1.1.1 ... Every update raises `VER` in `index.html` and adds its own section on top of this list. Older sections are not changed. Each version is also a commit, so its code can be opened again.
 
+## 1.0.6 (2 January 2027)
+
+- History is no longer a list. Settings, History puts a blue strip on top with Undo, Redo, Cancel and Done. Each tap goes one step back or forward and shows it on the real pages, so every page can be opened and looked at. Deleted things come back too: Owed to me, bills, installments, goals, categories and entries.
+- Nothing is real until Done and "Are you sure?". Cancel leaves everything as it was. While the strip is on nothing can be added, and bank emails wait.
+- Redo also works later, after Done; entries added in between stay. It keeps the last 20 steps. What came from bank emails stays.
+- Test mode: the words now say what it does. Everything moves like real and goes back when it is turned off.
+
 ## 1.0.5 (2 January 2027)
+
+Code of this version: commit 5a2d058
 
 - Lend money: two boxes, Cash and Card, under Back by. Then "Is everything correct?". Returned and Part work the same way.
 - To sort, "Paid back": always asks which person it was, then "Are you sure?".
