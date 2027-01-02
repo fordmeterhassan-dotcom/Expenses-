@@ -4,8 +4,9 @@ How the numbers go: 1.0, 1.0.1, 1.0.2 ... 1.0.9, then 1.1, 1.1.1 ... Every updat
 
 ## 1.0.9 (2 January 2027)
 
-- Car wash is a built-in category beside Fuel. It is taken from the balance and My money like everything else, but not counted in the daily limit, the daily average or the bonus. Its budget is 90 AED a month (3 washes of 30), with its own bar under Fuel in Month; hold it to change the budget.
-- It is part of the month's total and estimate. Car washes recorded earlier under Transport or Other move there once; balances do not change.
+- Car wash is a built-in category. It is taken from the balance and My money like everything else, but not counted in the daily limit, the daily average or the bonus.
+- It has no fixed budget (the first code of 1.0.9 had 90 AED): what was spent is what counts. Month, tap "Spent so far": a line "Car wash this month" with the amount and how many times. After a whole month it also says what is usual, the average of up to three months, and the estimate of the month uses that.
+- Car washes recorded earlier under Transport or Other move there once; balances do not change.
 - Analytics, Daily average: a small line says what is left out, "Excluding bills & ins, fuel, car wash".
 
 ## 1.0.8 (2 January 2027)
