@@ -2,7 +2,16 @@
 
 How the numbers go: 1.0, 1.0.1, 1.0.2 ... 1.0.9, then 1.1, 1.1.1 ... Every update raises `VER` in `index.html` and adds its own section on top of this list. Older sections are not changed. Each version is also a commit, so its code can be opened again.
 
+## 1.1.1 (2 January 2027)
+
+- Savings on the home page, under Bills, Installments, Goals and Owed to me, in the size of Balance. It is the balance (card and cash) less unpaid bills and installments, the daily limit of the days that are left, and the fuel budget that is left (and the usual car wash, once there is a usual one). Tapping it shows the sum line by line.
+- What is not spent of a day's limit joins Savings when the day is over, what is left of the fuel budget when the month is over, a cancelled bill at once. Goals are inside Savings.
+- The salary starts a month: only when it is in, the month's money is held back, once. Before that Savings stays as it was. From the 25th on a salary belongs to the next month. January 2027 counts as started.
+- Salary into the bank and salary in cash are one account. Words that count: Salary, Cash salary, wages, payroll, and the same in Urdu and Hindi. Money in To sort has a Salary button too.
+
 ## 1.1 (2 January 2027)
+
+Code of this version: commit 4570d7c
 
 - New built-in category: Customer car parking, for customers' cars paid with his own card. Cut from the balance and My money, part of the month's total, but not of the daily limit, the daily average or the bonus. Month, tap "Spent so far": "Customer car parking this month" under Car wash, with the amount and how many times.
 - His own monthly parking: a bank email from TAMM, Mawaqif, Q Mobility or DARB between 391 and 409 AED marks the bill "Mawaqif parking" as paid. The bill now waits for that email and is no longer marked by its date. Names and amounts are in `PARK` in the code.
