@@ -2,7 +2,16 @@
 
 How the numbers go: 1.0, 1.0.1, 1.0.2 ... 1.0.9, then 1.1, 1.1.1 ... Every update raises `VER` in `index.html` and adds its own section on top of this list. Older sections are not changed. Each version is also a commit, so its code can be opened again.
 
+## 1.1 (2 January 2027)
+
+- New built-in category: Customer car parking, for customers' cars paid with his own card. Cut from the balance and My money, part of the month's total, but not of the daily limit, the daily average or the bonus. Month, tap "Spent so far": "Customer car parking this month" under Car wash, with the amount and how many times.
+- His own monthly parking: a bank email from TAMM, Mawaqif, Q Mobility or DARB between 391 and 409 AED marks the bill "Mawaqif parking" as paid. The bill now waits for that email and is no longer marked by its date. Names and amounts are in `PARK` in the code.
+- Every other email from these names goes to To sort, with Transport and Customer car parking first. No "Always" box there, because own and customers' parking come from the same company.
+- Tolls, DARB and Salik: To sort too, and here the "Always" box is shown.
+
 ## 1.0.9 (2 January 2027)
+
+Code of this version: commit 919a2e1
 
 - Car wash is a built-in category. It is taken from the balance and My money like everything else, but not counted in the daily limit, the daily average or the bonus.
 - It has no fixed budget (the first code of 1.0.9 had 90 AED): what was spent is what counts. Month, tap "Spent so far": a line "Car wash this month" with the amount and how many times. After a whole month it also says what is usual, the average of up to three months, and the estimate of the month uses that.
