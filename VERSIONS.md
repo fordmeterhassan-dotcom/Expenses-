@@ -2,7 +2,16 @@
 
 How the numbers go: 1.0, 1.0.1, 1.0.2 ... 1.0.9, then 1.1, 1.1.1 ... Every update raises `VER` in `index.html` and adds its own section on top of this list. Older sections are not changed. Each version is also a commit, so its code can be opened again.
 
+## 1.0.4 (2 January 2027)
+
+- The app can be open in two places (Safari and the home screen) without taking a payment twice. One bank email is one payment, and a bill or installment is paid once for its date, whichever place read it.
+- A corrected balance stays corrected: what the other place still had from before the correction is not taken again. Card and Cash each remember their own time of correction.
+- Deleting or changing an entry from before the last correction no longer moves the balance.
+- A payment that is already in the list twice is removed once at opening, with a note on the home page.
+
 ## 1.0.3 (1 January 2027)
+
+Code of this version: commit 0e183a8
 
 - A bank email that names Tabby or Tamara, with exactly the amount of an installment, marks that installment paid. Its name in the app does not matter, and paying early counts. If it was already marked by its date or by hand, the money is not taken twice.
 - When two different installments have that same amount, it asks in To sort which one was paid.

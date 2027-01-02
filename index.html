@@ -551,6 +551,7 @@ function first(){
 let S;try{S=JSON.parse(localStorage.getItem(nameOf()))}catch(e){}
 if(TM&&!S){TM=null;localStorage.removeItem('trial');try{S=JSON.parse(localStorage.getItem('exptrack2'))}catch(e){}}
 S=S?Object.assign(empty(),S):first();
+let healed=[];
 /* the person's own categories sit between the fixed ones and Other */
 const EXTRA=['#fb7185','#38bdf8','#c084fc','#facc15','#2dd4bf','#fdba74','#818cf8','#4ade80','#f0abfc'];
 function setCats(){
@@ -764,7 +765,7 @@ let setDone=null;
 /* a button inside Settings that opens its own question: Settings closes first */
 function setGo(f){const d=setDone;setDone=null;if(d)d(f);else f()}
 /* raise this with every update and write what changed in VERSIONS.md */
-const VER='1.0.3';
+const VER='1.0.4';
 async function settings(){
  box='talk';const L=[['Export CSV',exportCsv],['Close',null]];
  const v=await pop('Settings','<div class="syn cns" id="sync"></div><button type="button" class="syn rec" id="reco" role="switch" aria-checked="'+!!EM+'" onclick="editMode();this.setAttribute(\'aria-checked\',!!EM)"><span><b>Record only</b><small>Bills and installments change, My money does not</small></span><i></i></button><div class="btns" style="flex-direction:column">'+L.map((x,i)=>'<button type="button" data-i="'+i+'">'+x[0]+'</button>').join('')+'</div>',done=>{setDone=done;$('dform').querySelector('h3').insertAdjacentHTML('beforeend','<span class="ver">Version '+VER+'</span>');cnCheck();document.querySelectorAll('#dform [data-i]').forEach(b=>b.onclick=()=>done(L[b.dataset.i][1]))});
@@ -779,21 +780,25 @@ function editMode(){
 }
 
 /* wallet */
+/* when this wallet was last typed in. Whatever was paid before that is already inside the typed number */
+const typedAt=(w,k)=>(k==='cash'?w?.ak?.cash:w?.ak?.bank)??w?.at??0,walOf=p=>p==='cash'?'cash':'bank',cutAt=x=>x.ct||x.ts||0;
+/* undoes or changes a cut, unless the balance was typed after it */
+function unCut(x,pay,amt){if(x.w&&cutAt(x)>=typedAt(S.wal,walOf(pay)))wmove(pay,amt)}
 function wmove(pay,amt){if(!S.wal.set)return 0;const k=pay==='cash'?'cash':'bank';S.wal[k]=r0(S.wal[k]+amt);return 1}
 function addExp(o){
  const e={id:o.id||uid(),date:o.date||today(),ts:o.ts||Date.now(),item:String(o.item||'Expense'),amount:N(o.amount),category:CATS.includes(o.category)?o.category:'Other',pay:o.pay==='cash'?'cash':'card'};
  if(e.amount<=0)return null;
  {const m=/^(\d{1,2}):(\d{2})$/.exec(o.time||'');if(m&&e.date===today()){const d=new Date();d.setHours(+m[1],+m[2],0,0);if(d.getTime()<=Date.now())e.at=d.getTime()}}
  if(o.src)e.src=o.src;if(o.mid)e.mid=o.mid;if(o.bill)e.bill=o.bill;if(o.old)e.old=1;if(o.idea)e.idea=String(o.idea).slice(0,24);if(o.sort)e.sort=1+Math.max(0,...S.exp.map(x=>x.sort||0));
- e.w=o.old||e.ts<(S.wal.at||0)?0:wmove(e.pay,-e.amount);e.c=Date.now();S.exp.push(e);return e;
+ e.w=o.old||e.ts<typedAt(S.wal,walOf(e.pay))?0:wmove(e.pay,-e.amount);e.c=Date.now();S.exp.push(e);return e;
 }
 /* a bank email older than the last balance you typed: ask whether that balance already had it */
 const unsure=()=>S.wal.set?S.exp.filter(e=>e.mid&&!e.w&&!e.wok&&!e.old&&e.pay!=='cash'&&Date.now()-e.ts<3*864e5):[];
 const clock=x=>new Date(x).toLocaleString('en',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
-function cutNow(id,take){const e=S.exp.find(x=>x.id===id);if(!e||e.w||e.wok)return;if(take)e.w=wmove('card',-e.amount);else e.wok=1;save()}
+function cutNow(id,take){const e=S.exp.find(x=>x.id===id);if(!e||e.w||e.wok)return;if(take){e.w=wmove('card',-e.amount);e.ct=Date.now()}else e.wok=1;save()}
 function del(id){
  const e=S.exp.find(x=>x.id===id);if(!e)return;
- if(e.w&&!(EM&&e.bill))wmove(e.pay,e.amount);
+ if(!(EM&&e.bill))unCut(e,e.pay,e.amount);
  if(e.bill){
   const b=S.bills.find(x=>x.id===e.bill.id);if(b){if(e.bill.due<b.next)b.next=e.bill.due;if(e.bill.due<today())b.hold=e.bill.due}
   const p=S.ins.find(x=>x.id===e.bill.id)?.parts[e.bill.part];if(p){p.paid=false;if(e.bill.due<today())p.hold=1}
@@ -805,18 +810,18 @@ function addMove(type,amt,name,to,o){
  amt=N(amt);if(amt<=0)return false;
  if(!o)S.wal.set=true;
  const twin=!o&&type==='in'&&to!=='cash'?S.pend.find(p=>p.in&&p.amount===amt&&Date.now()-p.ts<=2*864e5):null;if(twin)S.pend=S.pend.filter(p=>p!==twin);
- const w=!o||(S.wal.set&&o.ts>=(S.wal.at||0))?1:0;
- if(w){if(type==='atm'){wmove('card',-amt);wmove('cash',amt);const x=$('pots');x.classList.remove('atm');void x.offsetWidth;x.classList.add('atm');clearTimeout(atmT);atmT=setTimeout(()=>x.classList.remove('atm'),2500)}else wmove(to,amt)}
- S.moves.push({id:uid(),c:Date.now(),date:o?.date||today(),ts:o?.ts||Date.now(),mid:o?.mid||twin?.mid,w,type,amount:amt,name:name||'Money in',to:to==='cash'?'cash':'bank'});return true;
+ const took=k=>!o||(S.wal.set&&o.ts>=typedAt(S.wal,k))?1:0,w=took(type==='atm'?'bank':walOf(to)),wc=type==='atm'?took('cash'):undefined;
+ if(w||wc){if(type==='atm'){if(w)wmove('card',-amt);if(wc)wmove('cash',amt);const x=$('pots');x.classList.remove('atm');void x.offsetWidth;x.classList.add('atm');clearTimeout(atmT);atmT=setTimeout(()=>x.classList.remove('atm'),2500)}else wmove(to,amt)}
+ S.moves.push({id:uid(),c:Date.now(),date:o?.date||today(),ts:o?.ts||Date.now(),mid:o?.mid||twin?.mid,w,wc,type,amount:amt,name:name||'Money in',to:to==='cash'?'cash':'bank'});return true;
 }
 function delMove(id){
  const m=S.moves.find(x=>x.id===id);if(!m)return;
- if(m.w!==0){if(m.type==='atm'){wmove('card',m.amount);wmove('cash',-m.amount)}else wmove(m.to,-m.amount)}
+ if(m.w!==0||m.wc){const x={...m,w:1};if(m.type==='atm'){if(m.w!==0)unCut(x,'card',m.amount);if((m.wc??m.w)!==0)unCut(x,'cash',-m.amount)}else unCut(x,m.to,-m.amount)}
  S.moves=S.moves.filter(x=>x.id!==id);save();
 }
 function walSet(bank,cash,at){
  const t=Date.now();for(const [k,v] of [['bank',bank],['cash',cash]])if(v!==null){const d=r0(v-S.wal[k]);if(d)S.fix.push({id:uid(),ts:t,date:today(),k,d,to:v,first:S.wal.set?0:1});S.wal[k]=v}
- S.wal.set=true;if(at)S.wal.at=t;
+ S.wal.set=true;if(at){const a=S.wal.at||0;S.wal.ak={bank:bank===null?S.wal.ak?.bank??a:t,cash:cash===null?S.wal.ak?.cash??a:t};S.wal.at=t}
 }
 async function setBal(){const v=await ask('Your money right now',[['Bank balance (AED)',S.wal.set?S.wal.bank:''],['Cash (AED)',S.wal.set?S.wal.cash:'']]);if(v){walSet(N(v[0]),N(v[1]),1);save()}}
 /* money lent: it leaves the balance, is never spending, and comes back with one tap */
@@ -826,12 +831,12 @@ function lend(o){
  const a=N(o.amount);if(a<=0)return null;const pay=o.pay==='cash'?'cash':'card';let mid=o.mid;
  if(!mid&&pay==='card'){const p=S.pend.find(p=>!p.in&&p.amount===a&&near2(p.ts,Date.now()));if(p){mid=p.mid;S.pend=S.pend.filter(x=>x!==p)}}
  const ts=o.ts||Date.now(),l={id:uid(),name:String(o.name||'Someone').trim().slice(0,40)||'Someone',amount:a,left:a,pay,due:/^\d{4}-\d\d-\d\d$/.test(o.due||'')?o.due:'',ts,date:o.date||today(),back:[]};
- if(mid)l.mid=mid;l.w=o.ts&&ts<(S.wal.at||0)?0:wmove(pay,-a);S.lent.push(l);return l;
+ if(mid)l.mid=mid;l.w=o.ts&&ts<typedAt(S.wal,walOf(pay))?0:wmove(pay,-a);S.lent.push(l);return l;
 }
 function payBack(id,amt,to,o){
  const l=S.lent.find(x=>x.id===id);if(!l)return 0;const a=Math.min(l.left,N(amt));if(a<=0)return 0;to=to==='cash'?'cash':'bank';let mid=o?.mid;
  if(!mid&&to==='bank'){const p=S.pend.find(p=>(p.in||p.unk)&&p.amount===a&&near2(p.ts,Date.now()));if(p){mid=p.mid;S.pend=S.pend.filter(x=>x!==p)}}
- const ts=o?.ts||Date.now();l.left=r0(l.left-a);l.back.push({id:uid(),amount:a,to,ts,date:o?.date||today(),mid,w:o?.ts&&ts<(S.wal.at||0)?0:wmove(to,a)});return a;
+ const ts=o?.ts||Date.now();l.left=r0(l.left-a);l.back.push({id:uid(),amount:a,to,ts,date:o?.date||today(),mid,w:o?.ts&&ts<typedAt(S.wal,walOf(to))?0:wmove(to,a)});return a;
 }
 const whenBack=l=>{if(!l.due)return ['No date',0];const d=Math.round((pd(l.due)-pd(today()))/864e5),n=Math.abs(d);return d<0?['Late by '+n+(n===1?' day':' days'),1]:d===0?['Due today',1]:[n+(n===1?' day left':' days left'),0]};
 const LF=(n,a,d)=>[['Who',n||'','text'],['Amount (AED)',a||''],['Back by (you can leave it empty)',d||'','date']];
@@ -847,8 +852,8 @@ async function backAsk(id,part){
 async function lentEdit(id){
  const l=S.lent.find(x=>x.id===id);if(!l)return;
  const c=await menu(l.name+', '+fm(l.left)+' AED','',[['Change name, amount or date','e'],['Remove','r','bad'],['Cancel',null]]);
- if(c==='e'){const v=await ask('Edit',LF(l.name,l.amount,l.due)),x=S.lent.find(x=>x.id===id);if(!v||!x)return;const a=N(v[1]),d=r0(a-x.amount);if(v[0])x.name=v[0].slice(0,40);x.due=v[2]||'';if(a>0&&x.left+d>=0){if(x.w)wmove(x.pay,-d);x.amount=a;x.left=r0(x.left+d)}save()}
- if(c==='r'&&await ask('Remove '+l.name+'? '+(l.w?fm(l.left)+' AED goes back into your balance.':'Your balance does not change.'),[],'Remove')){const x=S.lent.find(x=>x.id===id);if(x){if(x.w)wmove(x.pay,x.left);S.lent=S.lent.filter(q=>q!==x);save()}}
+ if(c==='e'){const v=await ask('Edit',LF(l.name,l.amount,l.due)),x=S.lent.find(x=>x.id===id);if(!v||!x)return;const a=N(v[1]),d=r0(a-x.amount);if(v[0])x.name=v[0].slice(0,40);x.due=v[2]||'';if(a>0&&x.left+d>=0){unCut(x,x.pay,-d);x.amount=a;x.left=r0(x.left+d)}save()}
+ if(c==='r'&&await ask('Remove '+l.name+'? '+(l.w?fm(l.left)+' AED goes back into your balance.':'Your balance does not change.'),[],'Remove')){const x=S.lent.find(x=>x.id===id);if(x){unCut(x,x.pay,x.left);S.lent=S.lent.filter(q=>q!==x);save()}}
 }
 /* a transfer in To sort that was money lent, or money coming back */
 async function lentPend(id){
@@ -924,9 +929,9 @@ function woGlide(to,v,done){
 }
 /* everything that changed one wallet, oldest first, with what was left after it */
 function walRows(k){
- const c=k==='cash',o=[],at=x=>{const t=x.at||x.ts||0;return t&&ds(new Date(t))===x.date?t:pd(x.date).getTime()+432e5},add=(x,n,s,d)=>o.push({t:at(x),date:x.date,n,s,d,w:x.w?d:0});
+ const c=k==='cash',o=[],at=x=>{const t=x.at||x.ts||0;return t&&ds(new Date(t))===x.date?t:pd(x.date).getTime()+432e5},add=(x,n,s,d,y=x.w)=>o.push({t:at(x),date:x.date,n,s,d,w:y?d:0});
  S.exp.forEach(e=>{if((e.pay==='cash')===c)add(e,kind(e),e.item,-e.amount)});
- S.moves.forEach(x=>{if(x.type==='atm')add(x,c?'From ATM':'ATM withdrawal',c?'Out of your card':'To cash',c?x.amount:-x.amount);else if((x.to==='cash')===c)add(x,'Money in',x.name,x.amount)});
+ S.moves.forEach(x=>{if(x.type==='atm')add(x,c?'From ATM':'ATM withdrawal',c?'Out of your card':'To cash',c?x.amount:-x.amount,c?x.wc??x.w:x.w);else if((x.to==='cash')===c)add(x,'Money in',x.name,x.amount)});
  S.lent.forEach(l=>{if((l.pay==='cash')===c)add(l,'Lent',l.name,-l.amount);l.back.forEach(b=>{if((b.to==='cash')===c)add(b,'Came back',l.name,b.amount)})});
  const q=S.fix.filter(f=>f.k===(c?'cash':'bank')),a=S.wal.at||0;
  q.forEach(f=>o.push({t:f.ts,date:f.date,n:f.first?'Balance set':'Balance corrected',s:'To '+fm(f.to)+' AED',d:f.d,w:f.d}));
@@ -1087,7 +1092,7 @@ async function paidMenu(eid){
   const b=S.bills.find(x=>x.id===e.bill.id),v=await ask('Edit '+e.item,[['Amount paid this time (AED)',e.amount],...(b?[['Amount every month (AED)',b.amount||'']]:[])]);
   if(!v)return;
   const x=S.exp.find(x=>x.id===eid),n=N(v[0]),y=S.bills.find(q=>q.id===e.bill.id);
-  if(x&&n>0){if(x.w&&!EM)wmove(x.pay,x.amount-n);x.amount=n}
+  if(x&&n>0){if(!EM)unCut(x,x.pay,x.amount-n);x.amount=n}
   if(y&&v[1]!=null)y.amount=Math.max(0,N(v[1]));
   save();
  }
@@ -1232,7 +1237,7 @@ const qsOf=e=>(e.qs||[]).map(([id,part])=>{
 }).filter(Boolean);
 function qsPick(e,c){
  delete e.qs;
- if(c.done){if(e.w)wmove(e.pay,e.amount);c.done.mid=e.mid;S.exp=S.exp.filter(x=>x!==e);return c.name}
+ if(c.done){unCut(e,e.pay,e.amount);c.done.mid=e.mid;S.exp=S.exp.filter(x=>x!==e);return c.name}
  e.item=c.name;e.category='Bills';e.bill={id:c.id,part:c.part,due:c.due};delete e.sort;delete e.idea;markDue(c);return c.name;
 }
 function qsTap(id,k){const e=S.exp.find(x=>x.id===id),c=e&&qsOf(e).find(c=>c.id+'-'+c.part===k);if(c){qsPick(e,c);open.srt=0;save()}}
@@ -1285,14 +1290,14 @@ function mailIn(i,m){
  const g=q||knownBill(i,m,o),near=g&&(!g.amount||Math.abs(g.amount-o.amount)<=g.amount*.35);
  if(near&&g.done){
   const e=S.exp.find(x=>x.id===g.done);
-  if(e&&!e.mid){if(e.w)wmove(e.pay,e.amount-o.amount);else if(o.ts>=(S.wal.at||0))e.w=wmove(e.pay,-o.amount);e.amount=o.amount;e.mid=m.id;return}
+  if(e&&!e.mid){if(e.w)unCut(e,e.pay,e.amount-o.amount);else if(o.ts>=typedAt(S.wal,walOf(e.pay)))e.w=wmove(e.pay,-o.amount);e.amount=o.amount;e.mid=m.id;return}
  }else if(near){
   const d=dues().find(x=>x.id===g.id&&x.part===g.part);
   if(d){const {item,amount,category,...x}=o;d.amount=o.amount;const b=S.bills.find(b=>b.id===d.id);if(b&&!b.amount)b.amount=o.amount;delete x.idea;doPay(d,x);return}
  }
  /* the same payment, already spoken or marked Paid */
  const t=S.exp.find(e=>!e.mid&&!e.dup&&!e.old&&e.pay!=='cash'&&e.amount===o.amount&&Math.abs(e.ts-o.ts)<=(e.bill?3*864e5:18e5));
- if(t){t.dup=1;if(!t.bill)S.skips.push({id:uid(),o});return}
+ if(t){t.dup=1;t.mid=m.id;if(!t.bill)S.skips.push({id:uid(),o});return}
  suggest(addExp({...o,sort:!i.sure||!CATS.includes(i.category)||(g&&!near)}));
 }
 
@@ -1305,7 +1310,7 @@ function settle(id,to,o){
  if(k==='dismiss')done='dismissed, nothing changed';
  else if(k==='paidback'&&(p.in||p.unk)){const l=openLent().find(q=>q.id===Number(o?.id));if(!l)return '';const a=payBack(l.id,p.amount,'bank',x);if(p.amount>a)addMove('in',r0(p.amount-a),'From '+l.name,'bank',x);done=l.name+' paid back'}
  else if(p.in||p.unk&&k==='add'){if(k!=='add')return '';if(p.unk)p.item='Money came in';addMove('in',p.amount,p.item,'bank',x);done='added to the bank';
-  if(S.wal.set&&p.ts<(S.wal.at||0)){S.notes.push({id:uid(),text:p.item+' '+fm(p.amount)+' AED came before you typed your balance ('+clock(S.wal.at)+'), so the balance was not changed again.'});done='saved, the balance you typed later already has it'}}
+  if(S.wal.set&&p.ts<typedAt(S.wal,'bank')){S.notes.push({id:uid(),text:p.item+' '+fm(p.amount)+' AED came before you typed your balance ('+clock(S.wal.at)+'), so the balance was not changed again.'});done='saved, the balance you typed later already has it'}}
  else if(k==='lent'&&!p.in){const l=lend({...x,...o,name:o?.name||p.item.replace(/^Sent to (an account)?/,''),amount:p.amount,pay:'card'});if(!l)return '';done='lent to '+l.name}
  else{const c=catOf(k);if(p.unk)p.item='Bank payment';
   if(c){addExp({...x,id:p.id,item:p.item,amount:p.amount,category:c});done=c}
@@ -1315,7 +1320,7 @@ function settle(id,to,o){
 function settleTap(id,to){if(settle(id,to))save()}
 function unDismiss(){if(gone){if(!S.pend.some(p=>p.id===gone.id))S.pend.push(gone);gone=null;save()}}
 function placeTap(id,to){const e=S.exp.find(x=>x.id===id);if(e&&place(e,to)){open.srt=0;save()}}
-async function amtAsk(id){const e=S.exp.find(x=>x.id===id);if(!e)return;const v=await ask('Amount of '+e.item,[['Amount (AED)',e.amount]]),x=S.exp.find(x=>x.id===id);if(v&&x&&N(v[0])>0){if(x.w)wmove(x.pay,x.amount-N(v[0]));x.amount=N(v[0]);save()}}
+async function amtAsk(id){const e=S.exp.find(x=>x.id===id);if(!e)return;const v=await ask('Amount of '+e.item,[['Amount (AED)',e.amount]]),x=S.exp.find(x=>x.id===id);if(v&&x&&N(v[0])>0){unCut(x,x.pay,x.amount-N(v[0]));x.amount=N(v[0]);save()}}
 function sortHTML(ws){
  const t=today(),y=ds(new Date(new Date().setDate(new Date().getDate()-1))),day=d=>d===t?'today':d===y?'yesterday':nice(d),hr=x=>new Date(x).toLocaleTimeString('en',{hour:'numeric',minute:'2-digit'});
  const cats=(id,f,own)=>'<div class="cs">'+CATS.filter(c=>own||c!=='Remittance').map(c=>'<button data-c="'+c+'" onclick="'+f+'('+id+',this.dataset.c)"><i style="background:'+COL[c]+'"></i>'+c+'</button>').join('')+'</div>'+((n=>n.length?'<p>Or it paid one of these</p><div class="cs">'+n.map(n=>'<button data-c="'+esc(n)+'" onclick="'+f+'('+id+',this.dataset.c)">'+esc(n)+'</button>').join('')+'</div>':'')([...new Set(dues().map(d=>d.name))]))+(own?'<div class="cs"><button class="x" onclick="amtAsk('+id+')">Change amount</button></div>':'');
@@ -1336,7 +1341,7 @@ function place(e,to){
  const d=dues().find(x=>x.name.toLowerCase()===k);if(!d)return '';
  e.category='Bills';e.bill={id:d.id,part:d.part,due:d.due};delete e.sort;delete e.qs;markDue(d);return d.name;
 }
-function restore(id,put){const s=S.skips.find(x=>x.id===id);S.skips=S.skips.filter(x=>x.id!==id);if(put&&s)addExp(s.o);save()}
+function restore(id,put){const s=S.skips.find(x=>x.id===id);S.skips=S.skips.filter(x=>x.id!==id);if(put&&s)addExp({...s.o,mid:undefined});save()}
 function noteOk(id){S.notes=S.notes.filter(x=>x.id!==id);save()}
 
 /* Google Sheet: one copy of the data for every place the app is opened */
@@ -1362,6 +1367,54 @@ async function post1(b,link,signal){
  if(j.error)throw {message:'Google: '+j.error};
  return j;
 }
+/* every movement of money in a copy of the data, by wallet: what it did and when it was taken */
+function cuts(d){
+ const o=new Map(),add=(id,k,x,n)=>{if(x.w)o.set(id+k,{k,n,t:cutAt(x),x})};
+ for(const e of d.exp||[])add('e'+e.id,walOf(e.pay),e,-e.amount);
+ for(const m of d.moves||[]){const x={...m,w:m.w!==0};if(m.type==='atm'){add('m'+m.id,'bank',x,-m.amount);add('m'+m.id,'cash',{...m,w:(m.wc??m.w)!==0},m.amount)}else add('m'+m.id,walOf(m.to),x,m.amount)}
+ for(const y of d.lent||[]){add('l'+y.id,walOf(y.pay),y,-y.amount);for(const q of y.back||[])add('b'+q.id,walOf(q.to),q,q.amount)}
+ return o;
+}
+/* the balance after two places come together. b: what both had before, l: here, s: the Sheet */
+function mergeWal(out,b,l,s){
+ const zero={bank:0,cash:0},bw={...zero,...b.wal},lw={...zero,...l.wal},sw={...zero,...s.wal},B=cuts(b),L=cuts(l),T=cuts(s),w=out.wal={...sw,set:!!(sw.set||lw.set),at:Math.max(sw.at||0,lw.at||0)},ak={};
+ const find=key=>{const t=key[0],id=key.replace(/^.|bank$|cash$/g,'');return t==='e'?out.exp.find(x=>String(x.id)===id):t==='m'?out.moves.find(x=>String(x.id)===id):t==='l'?out.lent.find(x=>String(x.id)===id):out.lent.flatMap(x=>x.back||[]).find(x=>String(x.id)===id)};
+ for(const k of ['bank','cash']){
+  const tl=typedAt(lw,k),ts=typedAt(sw,k),top=Math.max(tl,ts);ak[k]=top;
+  if(top>typedAt(bw,k)){
+   /* typed in one of them: that number is right, and only what the other one paid after it still counts */
+   const mine=tl>=ts,X=mine?L:T,Y=mine?T:L;let v=(mine?lw:sw)[k];
+   for(const [key,c] of Y)if(c.k===k&&!X.has(key)&&!B.has(key)){if(c.t>=top)v+=c.n;else{const x=find(key);if(x){if(k==='cash'&&x.type==='atm')x.wc=0;else{if(x.type==='atm'&&x.wc===undefined)x.wc=x.w===0?0:1;x.w=0}}}}
+   w[k]=r0(v);
+  }else{
+   let v=sw[k]+lw[k]-bw[k];
+   for(const [key,c] of L)if(c.k===k&&T.has(key)&&!B.has(key))v-=c.n;
+   for(const [key,c] of B)if(c.k===k&&!L.has(key)&&!T.has(key)&&c.t>=top)v+=c.n;
+   w[k]=r0(v);
+  }
+ }
+ if(lw.ak||sw.ak)w.ak=ak;
+}
+/* one bank email is one payment, and a bill is paid once for its date: the extra one goes, with its money */
+function once(d){
+ const gone=[],seen=new Map(),worth=e=>(e.mid?8:0)+(e.bill?4:0)+(e.sort?0:2)+(e.src?0:1);
+ const drop=(a,b)=>{
+  const [keep,out]=worth(a)>worth(b)||worth(a)===worth(b)&&a.id<b.id?[a,b]:[b,a],k=walOf(out.pay);
+  if(out.w&&!keep.w&&!keep.old&&walOf(keep.pay)===k){keep.w=1;if(keep.amount!==out.amount&&cutAt(out)>=typedAt(d.wal,k))d.wal[k]=r0(d.wal[k]+out.amount-keep.amount)}
+  else if(out.w&&cutAt(out)>=typedAt(d.wal,k))d.wal[k]=r0(d.wal[k]+out.amount);
+  if(!keep.mid&&out.mid)keep.mid=out.mid;gone.push(out);return keep;
+ };
+ for(const key of [e=>e.mid&&'m'+e.mid,e=>e.bill&&!e.old&&'b'+e.bill.id+'/'+e.bill.part+'/'+e.bill.due]){
+  seen.clear();const out=new Set();
+  for(const e of d.exp){const q=key(e);if(!q)continue;const h=seen.get(q);if(!h){seen.set(q,e);continue}const keep=drop(h,e);out.add(keep===h?e:h);seen.set(q,keep)}
+  if(out.size)d.exp=d.exp.filter(e=>!out.has(e));
+ }
+ const ms=new Map();d.moves=d.moves.filter(m=>{if(!m.mid)return true;if(!ms.has(m.mid)){ms.set(m.mid,m);return true}
+  for(const [k,n,y] of m.type==='atm'?[['bank',m.amount,m.w],['cash',-m.amount,m.wc??m.w]]:[[walOf(m.to),-m.amount,m.w]])if(y!==0&&cutAt(m)>=typedAt(d.wal,k))d.wal[k]=r0(d.wal[k]+n);gone.push({item:m.name,amount:m.amount});return false});
+ const used=new Set([...d.exp,...d.moves,...d.lent,...d.lent.flatMap(x=>x.back||[])].map(x=>x.mid).filter(Boolean)),ps=new Set();
+ d.pend=d.pend.filter(p=>!p.mid||!used.has(p.mid)&&!ps.has(p.mid)&&ps.add(p.mid));
+ return gone;
+}
 /* combines changes made in two places since the last sync */
 function merge(b,l,s){
  const J=JSON.stringify,out={...empty(),...s};
@@ -1370,10 +1423,7 @@ function merge(b,l,s){
   out[k]=(s[k]||[]).filter(x=>!B.has(x.id)||L.has(x.id)).map(x=>{const y=L.get(x.id);return y&&J(y)!==B.get(x.id)?y:x});
   for(const x of l[k]||[])if(!B.has(x.id)&&!had.has(x.id))out[k].push(x);
  }
- const w=s.wal||{},lw=l.wal,bw=b.wal||{bank:0,cash:0};
- out.wal={set:!!(w.set||lw.set),bank:r0((w.bank||0)+lw.bank-bw.bank),cash:r0((w.cash||0)+lw.cash-bw.cash),at:Math.max(w.at||0,lw.at||0)};
- const B0=new Set((b.exp||[]).map(x=>x.id)),T0=new Set((s.exp||[]).map(x=>x.id));
- for(const x of l.exp||[])if(!B0.has(x.id)&&T0.has(x.id)&&x.w){const k=x.pay==='cash'?'cash':'bank';out.wal[k]=r0(out.wal[k]+x.amount)}
+ mergeWal(out,b,l,s);once(out);
  for(const k of ['bd','bm','want','held','fb','fu'])out[k]=l[k]!==b[k]?l[k]:s[k];
  out.bh={...s.bh,...l.bh};out.no=[...new Set([...(s.no||[]),...(l.no||[])])];out.seen=[...new Set([...(s.seen||[]),...(l.seen||[])])].slice(-400);
  return out;
@@ -2350,6 +2400,7 @@ function slideStep(n){
  for(const n of ['pointerup','pointercancel','lostpointercapture'])z.addEventListener(n,end);
  z.addEventListener('touchmove',e=>{if(on){if(e.cancelable)e.preventDefault();e.stopPropagation()}},{passive:false});
 }
+healed=once(S);for(const g of healed)S.notes.push({id:g.id||uid(),text:g.item+' '+fm(g.amount)+' AED was in the list twice, from the two places the app is open. One is removed.'});
 save();drawSync();
 arrive();playLogo();
 if(LS('link'))sync(true);else autoPaid();
